@@ -8,7 +8,8 @@ import { reviewRow } from "../components/review-row.js";
 import { answerButton } from "../components/answer.js";
 import { pageHead } from "../components/page-head.js";
 import { panel } from "../components/panel.js";
-import { buttonEdge, buttonAction } from "../components/button.js";
+import { backLink } from "../components/back-link.js";
+import { buttonEdge, buttonAction, buttonLink } from "../components/button.js";
 
 function illustration(key) {
   // Локальная векторная схема: без внешних ресурсов и пользовательской разметки.

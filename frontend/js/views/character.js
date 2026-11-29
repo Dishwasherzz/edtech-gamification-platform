@@ -4,7 +4,7 @@ import { element, escapeHtml as e, render } from "../ui.js";
 import { heroCard } from "../components/cards.js";
 import { pageHead } from "../components/page-head.js";
 import { panel } from "../components/panel.js";
-import { buttonEdge } from "../components/button.js";
+import { buttonAction } from "../components/button.js";
 
 const HERO_LABELS = { phase: "Мужской персонаж", ampere: "Женский персонаж" };
 

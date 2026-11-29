@@ -4,7 +4,7 @@ import { element, escapeHtml as e, render, progressBar } from "../ui.js";
 import { rewardStat } from "../components/reward-stat.js";
 import { pageHead } from "../components/page-head.js";
 import { panel } from "../components/panel.js";
-import { buttonEdge, buttonLink } from "../components/button.js";
+import { buttonEdge, buttonLink, buttonAction } from "../components/button.js";
 import { companionCharacter } from "../assets.js";
 import { mascotPanel, mountMascot } from "../mascot.js";
 

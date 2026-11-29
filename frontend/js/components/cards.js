@@ -12,7 +12,7 @@ export function heroCard({ hero, checked, labels }) {
   const characterName = hero.key.includes("ampere") || hero.key.includes("female") ? "female" : "male";
   return `
     <section class="character-card${checked ? " selected" : ""}" data-hero="${e(hero.key)}" role="radio" aria-checked="${checked ? "true" : "false"}" tabindex="0">
-      <input type="radio" name="hero" value="${e(hero.key)}" ${checked ? "checked" : ""}" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
+      <input type="radio" name="hero" value="${e(hero.key)}" ${checked ? "checked" : ""} style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
       <div class="character-art ${characterName}">
         <img class="character-img character-full" src="/assets/characters/${characterName}_full_front.png" alt="${label}" width="152" height="360">
       </div>

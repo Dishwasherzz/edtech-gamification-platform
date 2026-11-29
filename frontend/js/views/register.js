@@ -121,6 +121,7 @@ export async function renderRegister() {
       hint.classList.remove("error");
       checkRow?.classList.remove("check-error");
     };
+    if (checkbox.checked) checkbox.onchange();
   }
 
   return bindForm(root, async values => {
