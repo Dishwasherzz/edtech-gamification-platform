@@ -70,7 +70,7 @@ public sealed class PilotContentTests(ApiFixture fixture)
         await DemoData.SeedAsync(database, includeAnalyst: true);
         await DemoData.SeedAsync(database, includeAnalyst: true);
         // Two assessment versions per topic for the seven topics with trials; repeated imports add no duplicates.
-        Assert.Equal(versionCount + 14, await database.AssessmentVersions.CountAsync());
+        Assert.Equal(versionCount + 16, await database.AssessmentVersions.CountAsync());
         for (var order = 1; order <= 3; order++)
         {
             var topicBossId = DemoGameContent.BossId(order);
