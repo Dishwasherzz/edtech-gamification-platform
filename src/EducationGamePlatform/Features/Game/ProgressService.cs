@@ -17,6 +17,12 @@ public sealed class ProgressService(AppDbContext database)
             .OrderBy(topic => topic.SortOrder).ThenBy(topic => topic.Id)
             .Select(topic => new { topic.Id, topic.Title, topic.Description, topic.SortOrder, topic.Subtitle, topic.IconKey,
                 Lessons = topic.Lessons.Count(lesson => lesson.IsPublished),
+                HasAssessments = topic.Assessments.Any(assessment => assessment.IsPublished),
+                FirstAssessmentAt = topic.Assessments.SelectMany(assessment => assessment.Versions)
+                    .Min(version => version.PublishedAt),
+                LastReadAt = database.LessonProgress.Where(progress => progress.UserId == userId &&
+                    progress.Lesson.TopicId == topic.Id && progress.Lesson.IsPublished)
+                    .Max(progress => (DateTimeOffset?)progress.CompletedAt),
                 Read = database.LessonProgress.Count(progress => progress.UserId == userId &&
                     progress.Lesson.TopicId == topic.Id && progress.Lesson.IsPublished) }).ToListAsync(token);
         var completed = await database.TopicProgress.Where(progress => progress.UserId == userId &&
@@ -25,7 +31,10 @@ public sealed class ProgressService(AppDbContext database)
         var result = new List<TopicState>();
         foreach (var topic in topics)
         {
-            var passed = completed.Contains(topic.Id);
+            // Preserve reading completions earned before the topic's first assessment was published.
+            var passed = completed.Contains(topic.Id) ||
+                (topic.Lessons > 0 && topic.Read == topic.Lessons &&
+                    (!topic.HasAssessments || topic.LastReadAt < topic.FirstAssessmentAt));
             result.Add(new(topic.Id, topic.Title, topic.Description, topic.SortOrder, topic.Lessons, topic.Read,
                 passed ? "Completed" : previousPassed ? "Available" : "Locked", topic.Lessons > 0 && topic.Read == topic.Lessons,
                 topic.Subtitle, topic.IconKey));
