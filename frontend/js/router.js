@@ -82,7 +82,8 @@ export async function handleRoute() {
   const url = new URL((window.location.hash || "#/").slice(1), window.location.origin);
   const parts = url.pathname.split("/").filter(Boolean);
   const root = parts[0] ?? "";
-  const publicDesign = !state.isAuth && (root === "" ||
+  const accountDeleted = root === "account" && parts[1] === "deleted";
+  const publicDesign = !state.isAuth && !accountDeleted && (root === "" ||
     (root === "auth" && parts[1] === "register") || !PUBLIC_ROOTS.has(root));
   document.body.classList.toggle("is-public-design", publicDesign);
 
