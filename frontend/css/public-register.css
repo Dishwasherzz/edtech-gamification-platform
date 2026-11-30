@@ -94,10 +94,18 @@
 
 .public-design.cv-register-page .cv-form__back { align-self: center; display: flex; align-items: center; min-height: 40px; font-size: 14px; }
 
+.public-design.cv-login-page .cv-login__lead { color: var(--text-soft); font-size: 18px; }
+
+.public-design.cv-login-page .cv-login__illustration { display: block; width: 100%; max-width: 570px; height: auto; margin: 4px auto 0; }
+
+.public-design.cv-login-page .cv-login__forgot { align-self: flex-end; display: flex; align-items: center; min-height: 40px; font-size: 14px; margin-top: -8px; }
+
 @media (max-width: 960px) {
 .public-design.cv-register-page .cv-main { grid-template-columns: minmax(0, 520px); justify-content: center; gap: 40px; padding-top: 36px; }
 
 .public-design.cv-register-page .cv-medallion { max-width: 360px; }
+
+.public-design.cv-login-page .cv-login__illustration { max-width: 360px; }
 
 }
 

@@ -1,7 +1,7 @@
 import { element } from "../ui.js";
 
 // Shared shell from the supplied public-page design. Existing application routes and API stay in use.
-export function publicShell(content, { registration = false } = {}) {
+export function publicShell(content, { registration = false, login = false } = {}) {
   const root = element(`
     <header class="cv-header">
     <div class="cv-header__frame">
@@ -9,12 +9,12 @@ export function publicShell(content, { registration = false } = {}) {
       <button class="cv-burger" type="button" aria-expanded="false" aria-controls="cv-public-menu" aria-label="Меню"><span></span><span></span><span></span></button>
       <div class="cv-menu" id="cv-public-menu">
         <nav class="cv-menu__nav" aria-label="Основная навигация">
-          <a href="#/"${registration ? "" : ' aria-current="page"'}>Главная</a>
+          <a href="#/"${registration || login ? "" : ' aria-current="page"'}>Главная</a>
           <a href="#/demo">Пример уровня</a>
           <a href="#/instructions">Инструкция</a>
         </nav>
         <div class="cv-menu__auth">
-          <a class="cv-chip" href="#/auth">Войти</a>
+          <a class="cv-chip" href="#/auth"${login ? ' aria-current="page"' : ""}>Войти</a>
           <a class="cv-chip cv-chip--accent" href="#/auth/register"${registration ? ' aria-current="page"' : ""}>Регистрация</a>
         </div>
       </div>
@@ -42,7 +42,7 @@ export function publicShell(content, { registration = false } = {}) {
     </div>
   </footer>
   `);
-  root.className = `public-design cv-${registration ? "register" : "home"}-page`;
+  root.className = `public-design cv-${registration || login ? "register" : "home"}-page${login ? " cv-login-page" : ""}`;
   const burger = root.querySelector(".cv-burger");
   const menu = root.querySelector(".cv-menu");
   function setOpen(open) {

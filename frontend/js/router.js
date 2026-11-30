@@ -84,7 +84,7 @@ export async function handleRoute() {
   const root = parts[0] ?? "";
   const accountDeleted = root === "account" && parts[1] === "deleted";
   const publicDesign = !state.isAuth && !accountDeleted && (root === "" ||
-    (root === "auth" && parts[1] === "register") || !PUBLIC_ROOTS.has(root));
+    (root === "auth" && (!parts[1] || parts[1] === "register")) || !PUBLIC_ROOTS.has(root));
   document.body.classList.toggle("is-public-design", publicDesign);
 
   // Сайдбар и member-навигация нужны только авторизованному участнику.
