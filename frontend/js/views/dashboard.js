@@ -1,3 +1,4 @@
+import { publicHome } from "../components/public-shell.js";
 import { api } from "../api.js";
 import { state, refreshProfile } from "../state.js";
 import { element, escapeHtml as e, progressBar, statusName } from "../ui.js";
@@ -12,55 +13,7 @@ import { mascotPanel, mountMascot } from "../mascot.js";
 
 // Гостевая главная: механика курса, пример уровня и маршрут без аккаунта.
 async function renderGuestHome() {
-  const courses = await api.publicCourses().catch(() => []);
-  const lists = await Promise.all(courses.map(course => api.publicTopics(course.id).catch(() => [])));
-  const topics = lists.flat();
-
-  return element(`
-    <section class="landing-hero">
-      <div class="hero-backdrop" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <h1>Электротехника в испытаниях</h1>
-        <p>Изучайте схемы, решайте задачи в бою с боссом и принимайте решения в аварийных сценариях.</p>
-        <div class="actions">
-          ${buttonLink({ href: "#/auth", label: "Начать обучение" })}
-          <a class="link action-link" href="#/instructions">Как устроен курс</a>
-        </div>
-      </div>
-
-      <div class="demo-level">
-        <span class="demo-badge">Пример уровня · без входа</span>
-        <h2>Постоянный ток</h2>
-        <p class="muted">Вычислите ток в цепи и посмотрите, как ответ влияет на HP босса.</p>
-        <div class="circuit" aria-label="Пример цепи: источник 12 вольт и сопротивление 6 ом">
-          <span class="circuit-node">12 В</span>
-          <span aria-hidden="true">──</span>
-          <span class="circuit-node">6 Ом</span>
-        </div>
-        <div class="between"><span class="small">HP босса</span><span class="num">100%</span></div>
-        <div class="bar"><div class="bar-fill" style="width:100%"></div></div>
-        <div class="actions">${buttonLink({ href: "#/demo", label: "Открыть пример", kind: "blue" })}</div>
-      </div>
-    </section>
-
-    <section class="stack">
-      <div class="between">
-        <h2>Маршрут курса</h2>
-        <span class="small">${topics.length ? `${topics.length} темы · тест или авария в каждой` : "Темы пока не опубликованы."}</span>
-      </div>
-      ${topics.length ? `<div class="grid3">${topics.map(topic => panel({
-        title: topic.title,
-        children: `
-          <p class="muted">${e(topic.subtitle ?? topic.description)}</p>
-          <div class="skeleton"></div>
-          <div class="skeleton mid"></div>
-          <div class="skeleton short"></div>
-        `
-      })).join("")}</div>` : panel({ children: `<p class="muted">Пока нет опубликованных тем.</p>` })}
-    </section>
-
-    <p class="small">Без профиля, настроек и спутника. «Пример уровня» не требует регистрации.</p>
-  `);
+  return publicHome();
 }
 
 // Гость открыл личный раздел: главная страница под затемнением и входом.

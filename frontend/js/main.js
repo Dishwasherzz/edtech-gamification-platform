@@ -25,7 +25,8 @@ async function logout() {
   try {
     await api.logout();
     clearSession();
-    window.location.hash = "#/";
+    if (window.location.hash === "#/") await handleRoute();
+    else window.location.hash = "#/";
   } catch (error) {
     document.getElementById("global-error").textContent = error.message;
   }

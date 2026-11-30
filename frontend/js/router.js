@@ -82,6 +82,9 @@ export async function handleRoute() {
   const url = new URL((window.location.hash || "#/").slice(1), window.location.origin);
   const parts = url.pathname.split("/").filter(Boolean);
   const root = parts[0] ?? "";
+  const publicDesign = !state.isAuth && (root === "" ||
+    (root === "auth" && parts[1] === "register") || !PUBLIC_ROOTS.has(root));
+  document.body.classList.toggle("is-public-design", publicDesign);
 
   // Сайдбар и member-навигация нужны только авторизованному участнику.
   // Гостевые, auth-, demo-, consent- и session-экраны показываются без сайдбара (как в макетах).

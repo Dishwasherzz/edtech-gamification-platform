@@ -1,0 +1,134 @@
+.public-design.cv-home-page .cv-home {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 56px;
+}
+
+.public-design.cv-home-page .cv-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  align-items: center;
+  gap: 56px;
+  padding: 64px 0 72px;
+}
+
+.public-design.cv-home-page .cv-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+
+.public-design.cv-home-page .cv-hero__title { font-size: clamp(30px, 5vw, 64px); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; }
+
+.public-design.cv-home-page .cv-hero__title span { display: block; }
+
+.public-design.cv-home-page .cv-hero__lead { max-width: 480px; font-size: 18px; line-height: 1.6; color: var(--text-soft); }
+
+.public-design.cv-home-page .cv-hero__cta { min-width: 220px; }
+
+.public-design.cv-home-page .cv-level,
+.public-design.cv-home-page .cv-level__body {
+  clip-path: polygon(0 32px, 32px 0, 58% 0, calc(58% + 16px) 14px, calc(100% - 32px) 14px, 100% 46px,
+                     100% calc(100% - 32px), calc(100% - 32px) 100%, 32px 100%, 0 calc(100% - 32px));
+}
+
+.public-design.cv-home-page .cv-level { padding: 2px; background: linear-gradient(160deg, #2e9bff, #0a6cc4 55%, #2e9bff); scroll-margin-top: 24px; }
+
+.public-design.cv-home-page .cv-level__body {
+  display: flex; flex-direction: column;
+  padding: 32px 32px 28px;
+  background: linear-gradient(165deg, #12395f, #0f1c34 60%, #101426);
+}
+
+.public-design.cv-home-page .cv-level__eyebrow { margin-bottom: 8px; font-size: 13px; font-weight: 500; color: #a9d2ff; }
+
+.public-design.cv-home-page .cv-level__title { margin-bottom: 8px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+
+.public-design.cv-home-page .cv-level__task { font-size: 14.5px; line-height: 1.55; color: #d5e4f5; }
+
+.public-design.cv-home-page .cv-level__scene { display: flex; align-items: flex-end; gap: 20px; margin-top: 12px; border-bottom: 2px solid rgb(46 155 255 / .45); }
+
+.public-design.cv-home-page .cv-level__mascot { display: block; margin-left: -32px; width: 160px; height: auto; flex: none; }
+
+.public-design.cv-home-page .cv-level__data { flex: 1; min-width: 0; align-self: center; display: flex; flex-direction: column; gap: 12px; }
+
+.public-design.cv-home-page .cv-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin: 0; }
+
+.public-design.cv-home-page .cv-values__item { position: relative; padding: 10px 8px 12px; border: 1px solid #2e9bff; background: rgb(46 155 255 / .1); text-align: center; }
+
+.public-design.cv-home-page .cv-values__item + .cv-values__item::before { content: ""; position: absolute; right: calc(100% + 1px); top: 50%; width: 28px; height: 2px; background: #2e9bff; }
+
+.public-design.cv-home-page .cv-values dt { font-size: 11px; color: #a9d2ff; }
+
+.public-design.cv-home-page .cv-values dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; white-space: nowrap; }
+
+.public-design.cv-home-page .cv-values__question { padding: 8px; border: 1px dashed rgb(255 108 142 / .8); text-align: center; font-size: 18px; font-weight: 700; color: #ff8ba6; }
+
+.public-design.cv-home-page .cv-hp { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
+
+.public-design.cv-home-page .cv-hp__label { font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+.public-design.cv-home-page .cv-hp__bar { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+
+.public-design.cv-home-page .cv-hp__bar i { height: 20px; background: var(--pink); transform: skewX(-14deg); }
+
+.public-design.cv-home-page .cv-hp__value { font-size: 16px; font-weight: 800; }
+
+.public-design.cv-home-page .cv-level__button { width: 100%; }
+
+.public-design.cv-home-page .cv-route__title { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+
+.public-design.cv-home-page .cv-route__title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--pink), var(--blue) 40%, transparent); }
+
+.public-design.cv-home-page .cv-route__list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+
+.public-design.cv-home-page .cv-step { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 24px 28px 60px; background: rgb(17 18 30 / .86); }
+
+.public-design.cv-home-page .cv-step__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+.public-design.cv-home-page .cv-step__number { font-size: 40px; font-weight: 800; letter-spacing: -.04em; color: var(--pink); }
+
+.public-design.cv-home-page .cv-step__icon { width: 48px; height: 48px; fill: none; stroke: #2e9bff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.public-design.cv-home-page .cv-step h3 { font-size: 19px; font-weight: 700; }
+
+.public-design.cv-home-page .cv-step p { font-size: 14.5px; line-height: 1.55; color: var(--text-soft); }
+
+.public-design.cv-home-page .cv-step__frame { position: absolute; left: 0; bottom: 0; width: 100%; height: 48px; fill: none; stroke: var(--pink); stroke-width: 2; }
+
+.public-design.cv-home-page .cv-step__frame path { vector-effect: non-scaling-stroke; }
+
+@media (max-width: 1100px) {
+.public-design.cv-home-page .cv-hero { grid-template-columns: minmax(0, 560px); justify-content: center; gap: 40px; padding: 40px 0 56px; }
+
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+.public-design.cv-home-page .cv-hero__text { align-items: center; text-align: center; }
+
+}
+
+@media (max-width: 760px) {
+.public-design.cv-home-page .cv-route__list { grid-template-columns: 1fr; gap: 20px; }
+
+}
+
+@media (max-width: 480px) {
+.public-design.cv-home-page .cv-hero { padding-top: 32px; }
+
+.public-design.cv-home-page .cv-level__body { padding: 28px 18px 22px; }
+
+.public-design.cv-home-page .cv-level__scene { gap: 10px; }
+
+.public-design.cv-home-page .cv-level__mascot { margin-left: -18px; width: 108px; }
+
+.public-design.cv-home-page .cv-values { grid-template-columns: 1fr; gap: 8px; }
+
+.public-design.cv-home-page .cv-values__item { padding: 6px 4px 8px; }
+
+.public-design.cv-home-page .cv-values__item + .cv-values__item::before { display: none; }
+
+.public-design.cv-home-page .cv-values dd { font-size: 19px; }
+
+.public-design.cv-home-page .cv-level__data { padding: 12px 0; }
+
+.public-design.cv-home-page .cv-hp { gap: 8px; }
+
+}

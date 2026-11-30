@@ -1,0 +1,45 @@
+/* Keep the supplied public-page design inside its own shell. */
+body.is-public-design > .topbar,
+body.is-public-design > .mobile-sheet,
+body.is-public-design > .site-footer { display: none; }
+body.is-public-design .app-body,
+body.is-public-design .app-body.is-public { display: block; max-width: none; width: 100%; margin: 0; min-height: 0; }
+body.is-public-design .app-body .sidebar { display: none; }
+body.is-public-design .app-body.is-public .content,
+body.is-public-design .app-body .content { max-width: none; width: 100%; padding: 0; margin: 0; min-width: 0; }
+body.is-public-design #app { max-width: none; width: 100%; min-width: 0; }
+body.is-public-design #global-error:empty { display: none; }
+.public-design { line-height: 1.5; isolation: isolate; }
+.public-design p { max-width: none; }
+.public-design h2, .public-design h3 { line-height: 1.25; }
+.public-design a { text-decoration: underline; }
+.public-design .cv-logo,
+.public-design .cv-chip,
+.public-design .cv-btn,
+.public-design .cv-menu__nav a,
+.public-design .cv-footer a,
+.public-design .cv-tabs__item { text-decoration: none; }
+.public-design .cv-logo span { font-weight: 800; }
+.public-design .cv-footer__brand { min-width: 0; }
+.public-design .cv-footer__domain { max-width: 100%; overflow-wrap: anywhere; }
+.public-design .cv-burger { flex: none; }
+.public-design .cv-btn:focus-visible,
+.public-design .cv-chip:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+.public-design input { cursor: text; }
+.public-design [hidden] { display: none !important; }
+.public-design fieldset { display: flex; flex-direction: column; gap: 18px; padding: 0; margin: 0; border: 0; min-width: 0; }
+.public-design .cv-consent__links button { display: inline-flex; align-items: center; min-height: 32px; padding: 0; background: none; border: 0; cursor: pointer; font-size: inherit; text-decoration: underline; text-underline-offset: 4px; color: var(--text-soft); }
+.public-design .cv-consent__links button:hover { color: #ff6c8e; }
+.public-design .cv-submit .error { color: #ff8ba6; }
+.public-design .cv-check-error { outline: 1px solid #ff6c8e; outline-offset: 3px; }
+.public-design input[aria-invalid="true"] { box-shadow: inset 0 -2px #ff6c8e; }
+.public-design .cv-eye { flex: none; }
+.public-design .cv-eye:hover { color: #ff6c8e; }
+.public-design .cv-register-error { margin-bottom: 18px; }
+.public-design .cv-unavailable { color: #ff8ba6; margin-bottom: 18px; }
+@media (max-width: 380px) {
+  .public-design .cv-logo { font-size: 15px; gap: 7px; }
+  .public-design .cv-logo img { width: 34px; height: 34px; }
+  .public-design .cv-footer__brand { gap: 10px; }
+  .public-design .cv-footer__name { font-size: 16px; }
+}

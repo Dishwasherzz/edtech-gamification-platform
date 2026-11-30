@@ -1,0 +1,135 @@
+import { element } from "../ui.js";
+
+// Shared shell from the supplied public-page design. Existing application routes and API stay in use.
+export function publicShell(content, { registration = false } = {}) {
+  const root = element(`
+    <header class="cv-header">
+    <div class="cv-header__frame">
+      <a class="cv-logo" href="#/"><img src="/assets/public-design/logo.png" alt="" width="368" height="360"><span>Электротехника</span></a>
+      <button class="cv-burger" type="button" aria-expanded="false" aria-controls="cv-public-menu" aria-label="Меню"><span></span><span></span><span></span></button>
+      <div class="cv-menu" id="cv-public-menu">
+        <nav class="cv-menu__nav" aria-label="Основная навигация">
+          <a href="#/"${registration ? "" : ' aria-current="page"'}>Главная</a>
+          <a href="#/demo">Пример уровня</a>
+          <a href="#/instructions">Инструкция</a>
+        </nav>
+        <div class="cv-menu__auth">
+          <a class="cv-chip" href="#/auth">Войти</a>
+          <a class="cv-chip cv-chip--accent" href="#/auth/register"${registration ? ' aria-current="page"' : ""}>Регистрация</a>
+        </div>
+      </div>
+    </div>
+  </header>
+    ${content}
+    <footer class="cv-footer">
+    <div class="cv-footer__frame">
+      <div class="cv-footer__col cv-footer__brand">
+        <img src="/assets/public-design/logo.png" alt="" width="368" height="360">
+        <div>
+          <p class="cv-footer__name">Электротехника</p>
+          <a class="cv-footer__domain" href="https://cybervolt.red.tpu.ru">cybervolt.red.tpu.ru</a>
+        </div>
+      </div>
+      <nav class="cv-footer__col cv-footer__nav" aria-label="Разделы в подвале">
+        <a href="#/">Главная</a>
+        <a href="#/demo">Пример уровня</a>
+        <a href="#/instructions">Инструкция</a>
+      </nav>
+      <div class="cv-footer__col cv-footer__legal">
+        <a href="#/consent">Обработка данных</a>
+        <p class="cv-footer__copy">© 2026 Электротехника</p>
+      </div>
+    </div>
+  </footer>
+  `);
+  root.className = `public-design cv-${registration ? "register" : "home"}-page`;
+  const burger = root.querySelector(".cv-burger");
+  const menu = root.querySelector(".cv-menu");
+  function setOpen(open) {
+    menu.classList.toggle("cv-is-open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  }
+  burger.onclick = () => setOpen(burger.getAttribute("aria-expanded") !== "true");
+  menu.addEventListener("click", event => { if (event.target.closest("a")) setOpen(false); });
+  root.addEventListener("keydown", event => {
+    if (event.key === "Escape" && burger.getAttribute("aria-expanded") === "true") {
+      setOpen(false); burger.focus();
+    }
+  });
+  return root;
+}
+
+export function publicHome() {
+  return publicShell(`<div class="cv-home" data-public-home>
+    <section class="cv-hero" aria-labelledby="title">
+      <div class="cv-hero__text">
+        <h1 class="cv-hero__title" id="title">Электротехника <span>в испытаниях</span></h1>
+        <p class="cv-hero__lead">Изучайте схемы, решайте задачи в бою с боссом и принимайте решения в аварийных сценариях.</p>
+        <a class="cv-btn cv-btn--primary cv-hero__cta" href="#/auth/register">Начать обучение</a>
+      </div>
+
+      <article class="cv-level" id="example" aria-labelledby="level-title">
+        <div class="cv-level__body">
+          <p class="cv-level__eyebrow">Пример уровня · без входа</p>
+          <h2 class="cv-level__title" id="level-title">Постоянный ток</h2>
+          <p class="cv-level__task">Вычислите ток в цепи и посмотрите, как ответ влияет на HP&nbsp;босса.</p>
+
+          <div class="cv-level__scene">
+            <img class="cv-level__mascot" src="/assets/public-design/mascot-thinking.png" alt="Персонаж курса задумался над задачей" width="200" height="288">
+            <div class="cv-level__data">
+              <dl class="cv-values">
+                <div class="cv-values__item"><dt>Напряжение</dt><dd>12 В</dd></div>
+                <div class="cv-values__item"><dt>Сопротивление</dt><dd>6 Ом</dd></div>
+              </dl>
+              <p class="cv-values__question">I = ? А</p>
+            </div>
+          </div>
+
+          <div class="cv-hp">
+            <span class="cv-hp__label" id="hp-label">HP босса</span>
+            <div class="cv-hp__bar" role="meter" aria-labelledby="hp-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <strong class="cv-hp__value">100%</strong>
+          </div>
+
+          <a class="cv-btn cv-btn--primary cv-level__button" href="#/demo">Открыть пример</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="cv-route" aria-labelledby="route-title">
+      <h2 class="cv-route__title" id="route-title">Маршрут курса</h2>
+      <ol class="cv-route__list">
+        <li class="cv-step">
+          <div class="cv-step__head">
+            <span class="cv-step__number">01</span>
+            <svg class="cv-step__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M18 13H7v23h14M30 13h11v23H27M21 29v14M27 32v8"/><path d="M18 8h12v10H18z"/></svg>
+          </div>
+          <h3>Схемы</h3>
+          <p>Изучайте схемы.</p>
+          <svg class="cv-step__frame" viewBox="0 0 364 48" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0v24l19 22h75l5-7h128l6 7h111l18-22V0"/></svg>
+        </li>
+        <li class="cv-step">
+          <div class="cv-step__head">
+            <span class="cv-step__number">02</span>
+            <svg class="cv-step__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M27 4 11 27h11l-3 17 18-25H26z"/></svg>
+          </div>
+          <h3>Бой с боссом</h3>
+          <p>Решайте задачи в бою с боссом.</p>
+          <svg class="cv-step__frame" viewBox="0 0 364 48" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0v24l19 22h75l5-7h128l6 7h111l18-22V0"/></svg>
+        </li>
+        <li class="cv-step">
+          <div class="cv-step__head">
+            <span class="cv-step__number">03</span>
+            <svg class="cv-step__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 44 41H4z"/><path d="M24 19v11M24 35v1"/></svg>
+          </div>
+          <h3>Аварийные сценарии</h3>
+          <p>Принимайте решения в аварийных сценариях.</p>
+          <svg class="cv-step__frame" viewBox="0 0 364 48" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0v24l19 22h75l5-7h128l6 7h111l18-22V0"/></svg>
+        </li>
+      </ol>
+    </section>
+  </div>`);
+}
