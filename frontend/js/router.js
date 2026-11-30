@@ -86,6 +86,8 @@ export async function handleRoute() {
   const publicDesign = !state.isAuth && !accountDeleted && (root === "" ||
     (root === "auth" && (!parts[1] || parts[1] === "register")) || !PUBLIC_ROOTS.has(root));
   document.body.classList.toggle("is-public-design", publicDesign);
+  const publicAuth = !state.isAuth && root === "auth" && (!parts[1] || parts[1] === "register");
+  document.body.classList.toggle("is-public-auth", publicAuth);
 
   // Сайдбар и member-навигация нужны только авторизованному участнику.
   // Гостевые, auth-, demo-, consent- и session-экраны показываются без сайдбара (как в макетах).
@@ -100,7 +102,9 @@ export async function handleRoute() {
 
   const app = document.getElementById("app");
   app.setAttribute("aria-busy", "true");
-  render(app, `
+  // Keep the full account layout visible while registration settings are loading.
+  // A short generic skeleton would collapse the page and move its scrollbar/footer.
+  if (!(publicAuth && app.querySelector(".cv-register-page"))) render(app, `
     <div class="stack route-skeleton" aria-label="Загрузка">
       <div class="skeleton short"></div>
       <div class="panel">

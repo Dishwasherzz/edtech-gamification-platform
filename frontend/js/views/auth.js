@@ -2,18 +2,13 @@ import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
 import { errorNotice } from "../ui.js";
 import { bindForm } from "./auth-layout.js";
-import { publicShell } from "../components/public-shell.js";
+import { publicShell, publicAuthHero } from "../components/public-shell.js";
 
 export function renderAuth() {
   const root = publicShell(`
     <div class="cv-main">
-      <section class="cv-hero" aria-labelledby="login-title">
-        <h1 class="cv-hero__title" id="login-title">Вход</h1>
-        <p class="cv-login__lead">Продолжите обучение с сохранённого места.</p>
-        <img class="cv-login__illustration" src="/assets/public-design/mascots-studying.png"
-             width="684" height="617"
-             alt="Два персонажа курса изучают электротехнику: девушка читает учебник, парень рассматривает электрическую схему">
-      </section>
+      ${publicAuthHero({ title: "Вход", id: "login-title", illustration: "mascots-studying.png", width: 684, height: 617,
+        alt: "Два персонажа курса изучают электротехнику: девушка читает учебник, парень рассматривает электрическую схему" })}
 
       <section class="cv-panel" aria-label="Войти в профиль">
         <div class="cv-panel__body">
@@ -24,6 +19,7 @@ export function renderAuth() {
           <div class="cv-register-error">${errorNotice("Не удалось войти")}</div>
           <form class="cv-form" novalidate>
             <fieldset>
+              <div class="cv-form__fields">
               <div class="cv-field">
                 <label class="cv-field__label" for="email">Электронная почта</label>
                 <div class="cv-field__box"><input id="email" name="email" type="email" autocomplete="username" placeholder="name@example.com" maxlength="256" required></div>
@@ -40,6 +36,7 @@ export function renderAuth() {
               <a class="cv-login__forgot" href="#/auth/forgot">Забыли пароль?</a>
               <div class="cv-submit"><button class="cv-submit__button" type="submit">Войти</button></div>
               <a class="cv-form__back" href="#/auth/register">Создать аккаунт</a>
+              </div>
             </fieldset>
           </form>
         </div>

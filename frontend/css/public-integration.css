@@ -1,4 +1,6 @@
 /* Keep the supplied public-page design inside its own shell. */
+html:has(body.is-public-auth) { scrollbar-gutter: stable; }
+body.is-public-auth #app > .public-design { animation: none; }
 body.is-public-design > .topbar,
 body.is-public-design > .mobile-sheet,
 body.is-public-design > .site-footer { display: none; }

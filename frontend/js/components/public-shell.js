@@ -1,4 +1,20 @@
-import { element } from "../ui.js";
+import { element, escapeHtml as e } from "../ui.js";
+
+// Both account screens share the same heading, progress strip and illustration footprint.
+export function publicAuthHero({ title, id, illustration, width, height, alt }) {
+  return `<section class="cv-hero" aria-labelledby="${e(id)}">
+    <ol class="cv-steps" aria-label="Путь к обучению">
+      <li class="cv-steps__item cv-steps__item--active" aria-current="step"><b>01</b> Аккаунт</li>
+      <li class="cv-steps__item"><b>02</b> Персонаж</li>
+      <li class="cv-steps__item"><b>03</b> Обучение</li>
+    </ol>
+    <h1 class="cv-hero__title" id="${e(id)}">${e(title)}</h1>
+    <div class="cv-medallion">
+      <img class="cv-medallion__ring" src="/assets/public-design/ring.svg" alt="" width="460" height="460">
+      <img class="cv-medallion__mascots" src="/assets/public-design/${e(illustration)}" width="${width}" height="${height}" alt="${e(alt)}">
+    </div>
+  </section>`;
+}
 
 // Shared shell from the supplied public-page design. Existing application routes and API stay in use.
 export function publicShell(content, { registration = false, login = false } = {}) {

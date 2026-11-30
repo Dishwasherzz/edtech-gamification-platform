@@ -2,7 +2,7 @@ import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
 import { escapeHtml as e, askDialog, errorNotice } from "../ui.js";
 import { bindForm } from "./auth-layout.js";
-import { publicShell } from "../components/public-shell.js";
+import { publicShell, publicAuthHero } from "../components/public-shell.js";
 
 export async function renderRegister() {
   const config = await api.registration();
@@ -13,19 +13,8 @@ export async function renderRegister() {
 
   const root = publicShell(`
     <div class="cv-main">
-      <section class="cv-hero" aria-labelledby="registration-title">
-        <ol class="cv-steps" aria-label="Шаги регистрации">
-          <li class="cv-steps__item cv-steps__item--active" aria-current="step"><b>01</b> Аккаунт</li>
-          <li class="cv-steps__item"><b>02</b> Персонаж</li>
-          <li class="cv-steps__item"><b>03</b> Обучение</li>
-        </ol>
-        <h1 class="cv-hero__title" id="registration-title">Регистрация</h1>
-        <div class="cv-medallion">
-          <img class="cv-medallion__ring" src="/assets/public-design/ring.svg" alt="" width="460" height="460">
-          <img class="cv-medallion__mascots" src="/assets/public-design/mascots.png" width="596" height="616"
-               alt="Два персонажа курса: девушка с розовой косой и парень в капюшоне с механической рукой">
-        </div>
-      </section>
+      ${publicAuthHero({ title: "Регистрация", id: "registration-title", illustration: "mascots.png", width: 596, height: 616,
+        alt: "Два персонажа курса: девушка с розовой косой и парень в капюшоне с механической рукой" })}
 
       <section class="cv-panel" aria-label="Форма регистрации">
         <div class="cv-panel__body">
@@ -37,6 +26,7 @@ export async function renderRegister() {
           ${unavailable ? `<p class="cv-unavailable" role="alert">Регистрация временно недоступна: сервер не настроен на работу с согласием.</p>` : ""}
           <form class="cv-form" novalidate>
             <fieldset>
+              <div class="cv-form__fields">
               <div class="cv-field">
                 <label class="cv-field__label" for="email">Электронная почта</label>
                 <div class="cv-field__box"><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="256" required></div>
@@ -73,6 +63,7 @@ export async function renderRegister() {
                   : consentRequired ? "Отметьте согласие, чтобы продолжить" : "Отметка желательна, но сервер её не требует."}</p>
               </div>
               <a class="cv-form__back" href="#/auth">Вернуться ко входу</a>
+              </div>
             </fieldset>
           </form>
         </div>
