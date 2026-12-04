@@ -1,13 +1,13 @@
 import { element, escapeHtml as e } from "../ui.js";
 
 // Both account screens share the same heading, progress strip and illustration footprint.
-export function publicAuthHero({ title, id, illustration, width, height, alt }) {
+export function publicAuthHero({ title, id, illustration, width, height, alt, showSteps = true }) {
   return `<section class="cv-hero" aria-labelledby="${e(id)}">
-    <ol class="cv-steps" aria-label="Путь к обучению">
+    ${showSteps ? `<ol class="cv-steps" aria-label="Путь к обучению">
       <li class="cv-steps__item cv-steps__item--active" aria-current="step"><b>01</b> Аккаунт</li>
       <li class="cv-steps__item"><b>02</b> Персонаж</li>
       <li class="cv-steps__item"><b>03</b> Обучение</li>
-    </ol>
+    </ol>` : ""}
     <h1 class="cv-hero__title" id="${e(id)}">${e(title)}</h1>
     <div class="cv-medallion">
       <img class="cv-medallion__ring" src="/assets/public-design/ring.svg" alt="" width="460" height="460">
@@ -17,13 +17,21 @@ export function publicAuthHero({ title, id, illustration, width, height, alt }) 
 }
 
 // Shared shell from the supplied public-page design. Existing application routes and API stay in use.
-export function publicShell(content, { registration = false, login = false } = {}) {
-  const root = element(`
-    <header class="cv-header">
-    <div class="cv-header__frame">
-      <a class="cv-logo" href="#/"><img src="/assets/public-design/logo.png" alt="" width="368" height="360"><span>Электротехника</span></a>
-      <button class="cv-burger" type="button" aria-expanded="false" aria-controls="cv-public-menu" aria-label="Меню"><span></span><span></span><span></span></button>
-      <div class="cv-menu" id="cv-public-menu">
+export function publicShell(content, { registration = false, login = false, character = false, onboarding = false } = {}) {
+  const menuContent = character
+    ? (onboarding
+        ? `<div class="cv-menu" id="cv-public-menu"><span class="cv-header__context">Первый запуск</span></div>`
+        : `<div class="cv-menu" id="cv-public-menu">
+            <nav class="cv-menu__nav" aria-label="Основная навигация">
+              <a href="#/">Главная</a>
+              <a href="#/topics">Темы курса</a>
+              <a href="#/instructions">Инструкция</a>
+            </nav>
+            <div class="cv-menu__auth">
+              <a class="cv-chip" href="#/profile">Профиль</a>
+            </div>
+          </div>`)
+    : `<div class="cv-menu" id="cv-public-menu">
         <nav class="cv-menu__nav" aria-label="Основная навигация">
           <a href="#/"${registration || login ? "" : ' aria-current="page"'}>Главная</a>
           <a href="#/demo">Пример уровня</a>
@@ -33,7 +41,14 @@ export function publicShell(content, { registration = false, login = false } = {
           <a class="cv-chip" href="#/auth"${login ? ' aria-current="page"' : ""}>Войти</a>
           <a class="cv-chip cv-chip--accent" href="#/auth/register"${registration ? ' aria-current="page"' : ""}>Регистрация</a>
         </div>
-      </div>
+      </div>`;
+
+  const root = element(`
+    <header class="cv-header">
+    <div class="cv-header__frame">
+      <a class="cv-logo" href="#/"><img src="/assets/public-design/logo.png" alt="" width="368" height="360"><span>Электротехника</span></a>
+      ${onboarding ? "" : `<button class="cv-burger" type="button" aria-expanded="false" aria-controls="cv-public-menu" aria-label="Меню"><span></span><span></span><span></span></button>`}
+      ${menuContent}
     </div>
   </header>
     ${content}
@@ -58,21 +73,23 @@ export function publicShell(content, { registration = false, login = false } = {
     </div>
   </footer>
   `);
-  root.className = `public-design cv-${registration || login ? "register" : "home"}-page${login ? " cv-login-page" : ""}`;
+  root.className = `public-design ${character ? "cv-character-page" : `cv-${registration || login ? "register" : "home"}-page${login ? " cv-login-page" : ""}`}`;
   const burger = root.querySelector(".cv-burger");
   const menu = root.querySelector(".cv-menu");
-  function setOpen(open) {
-    menu.classList.toggle("cv-is-open", open);
-    burger.setAttribute("aria-expanded", String(open));
-    burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
-  }
-  burger.onclick = () => setOpen(burger.getAttribute("aria-expanded") !== "true");
-  menu.addEventListener("click", event => { if (event.target.closest("a")) setOpen(false); });
-  root.addEventListener("keydown", event => {
-    if (event.key === "Escape" && burger.getAttribute("aria-expanded") === "true") {
-      setOpen(false); burger.focus();
+  if (burger && menu) {
+    function setOpen(open) {
+      menu.classList.toggle("cv-is-open", open);
+      burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
     }
-  });
+    burger.onclick = () => setOpen(burger.getAttribute("aria-expanded") !== "true");
+    menu.addEventListener("click", event => { if (event.target.closest("a")) setOpen(false); });
+    root.addEventListener("keydown", event => {
+      if (event.key === "Escape" && burger.getAttribute("aria-expanded") === "true") {
+        setOpen(false); burger.focus();
+      }
+    });
+  }
   return root;
 }
 

@@ -83,15 +83,17 @@ export async function handleRoute() {
   const parts = url.pathname.split("/").filter(Boolean);
   const root = parts[0] ?? "";
   const accountDeleted = root === "account" && parts[1] === "deleted";
-  const publicDesign = !state.isAuth && !accountDeleted && (root === "" ||
-    (root === "auth" && (!parts[1] || parts[1] === "register")) || !PUBLIC_ROOTS.has(root));
+  const isCharacter = state.isAuth && root === "character";
+  const publicDesign = isCharacter || (!state.isAuth && !accountDeleted && (root === "" ||
+    (root === "auth" && (!parts[1] || parts[1] === "register")) || !PUBLIC_ROOTS.has(root)));
   document.body.classList.toggle("is-public-design", publicDesign);
   const publicAuth = !state.isAuth && root === "auth" && (!parts[1] || parts[1] === "register");
   document.body.classList.toggle("is-public-auth", publicAuth);
+  document.body.classList.toggle("is-character-page", isCharacter);
 
   // Сайдбар и member-навигация нужны только авторизованному участнику.
-  // Гостевые, auth-, demo-, consent- и session-экраны показываются без сайдбара (как в макетах).
-  const needsSidebar = state.isAuth && !["auth", "demo", "consent", "session"].includes(root);
+  // Гостевые, auth-, character-, demo-, consent- и session-экраны показываются без сайдбара (как в макетах).
+  const needsSidebar = state.isAuth && !["auth", "character", "demo", "consent", "session"].includes(root);
   document.querySelector(".app-body")?.classList.toggle("is-public", !needsSidebar);
   document.body.classList.toggle("has-sidebar", needsSidebar);
 

@@ -8,7 +8,8 @@ export function renderAuth() {
   const root = publicShell(`
     <div class="cv-main">
       ${publicAuthHero({ title: "Вход", id: "login-title", illustration: "mascots-studying.png", width: 684, height: 617,
-        alt: "Два персонажа курса изучают электротехнику: девушка читает учебник, парень рассматривает электрическую схему" })}
+        alt: "Два персонажа курса изучают электротехнику: девушка читает учебник, парень рассматривает электрическую схему",
+        showSteps: false })}
 
       <section class="cv-panel" aria-label="Войти в профиль">
         <div class="cv-panel__body">
