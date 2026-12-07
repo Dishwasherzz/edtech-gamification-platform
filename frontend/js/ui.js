@@ -78,7 +78,7 @@ export function askDialog({ title, body, actions = [{ label: "ОК", value: "ok"
       const button = document.createElement("button");
       button.className = `button ${action.kind ?? ""}`.trim();
       button.value = action.value;
-      button.textContent = action.label;
+      render(button, `<span class="button-edge" aria-hidden="true"></span><span class="button-label">${escape(action.label)}</span>`);
       row.append(button);
     }
     form.append(row);

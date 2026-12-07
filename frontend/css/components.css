@@ -88,6 +88,16 @@
   background: var(--accent-outline-hover);
 }
 
+.button.outline:not(:has(.button-edge)) {
+  background: var(--bg-raised);
+  border: 1px solid var(--accent-outline);
+}
+
+.button.outline:not(:has(.button-edge)):hover:not(:disabled):not(.is-disabled) {
+  background: var(--accent-outline-hover);
+  border-color: #a8a8a8;
+}
+
 /* Активная кнопка */
 .button.is-active {
   background: var(--accent-blue);
@@ -107,6 +117,7 @@
 }
 
 /* Отключённая кнопка */
+.button:disabled,
 .button.is-disabled {
   background: #777;
   color: var(--text-secondary);
@@ -114,6 +125,11 @@
   cursor: not-allowed;
 }
 
+a.button.is-disabled {
+  pointer-events: none;
+}
+
+.button:disabled .button-edge,
 .button.is-disabled .button-edge {
   background: var(--bg-raised);
 }
@@ -140,6 +156,7 @@
   border: 0;
 }
 
+.button.ghost:disabled,
 .button.ghost.is-disabled {
   background: transparent;
   color: var(--text-secondary);
@@ -1117,6 +1134,17 @@ p.error {
 }
 
 /* Спутник: панель, заголовок, портрет, сообщение */
+.pet-panel {
+  padding: var(--space-5);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-solid);
+  border-radius: var(--radius-sm);
+}
+
+.pet-panel.is-collapsed .pet-portrait {
+  margin-bottom: 0;
+}
+
 .pet-panel .actions {
   margin-top: var(--space-4);
 }

@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
-import { element, escapeHtml as e, render, progressBar, modeName, statusName, mascotEventName } from "../ui.js";
+import { element, escapeHtml as e, render, progressBar, modeName, statusName, mascotEventName, askDialog } from "../ui.js";
 import { mascotMini, moodForEvent } from "../mascot.js";
 import { characterByAssetKey, companionCharacter } from "../assets.js";
 import { rewardStat } from "../components/reward-stat.js";
@@ -29,6 +29,7 @@ export async function renderAttempt(id) {
   const main = root.querySelector("[data-main]");
   let disposed = false;
   let busy = false;
+  let pollingBusy = false;
   let sending = false;
   let lastCorrect = null;
   let offset = Date.parse(data.serverNow) - Date.now();
@@ -214,7 +215,7 @@ export async function renderAttempt(id) {
             <div>
               <span class="hud-label">До замыкания</span>
               <strong class="hud-value" data-timer>00:00</strong>
-              ${progressBar(Math.max(0, Math.min(100, Math.round((Date.parse(data.expiresAt) - (Date.now() + offset)) / 600))), "Обратный отсчёт")}
+              <div data-timer-bar>${progressBar(Math.max(0, Math.min(100, Math.round((Date.parse(data.expiresAt) - (Date.now() + offset)) / 600))), "Обратный отсчёт")}</div>
             </div>
             <div><span class="hud-label">Шаг</span><strong class="hud-value">${question.position} / ${data.questionCount}</strong></div>
             <div><span class="hud-label">Ошибки</span><strong class="hud-value">${data.errors} / 3</strong></div>
@@ -271,7 +272,16 @@ export async function renderAttempt(id) {
     const abandon = main.querySelector("[data-abandon]");
     if (abandon) {
       abandon.onclick = async () => {
-        if (busy || !window.confirm("Завершить попытку без награды?")) return;
+        if (busy || disposed) return;
+        const answer = await askDialog({
+          title: "Завершить попытку без награды?",
+          body: "<p>Текущее испытание будет прекращено. Опыт, монеты и ранее пройденные темы сохранятся.</p>",
+          actions: [
+            { label: "Прекратить попытку", value: "abandon", kind: "is-error" },
+            { label: "Продолжить испытание", value: "stay", kind: "outline" }
+          ]
+        });
+        if (answer !== "abandon" || busy || disposed) return;
         busy = true;
         try { accept(await api.abandon(id)); }
         catch (error) { errorMessage = error.message; }
@@ -299,35 +309,45 @@ export async function renderAttempt(id) {
   function tick() {
     const timer = main.querySelector("[data-timer]");
     if (!timer) return;
-    const remaining = Math.max(0, Math.ceil((Date.parse(data.expiresAt) - (Date.now() + offset)) / 1000));
+    const msRemaining = Date.parse(data.expiresAt) - (Date.now() + offset);
+    const remaining = Math.max(0, Math.ceil(msRemaining / 1000));
     timer.textContent = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`;
     timer.classList.toggle("urgent", remaining <= 10);
+    const timerBar = main.querySelector("[data-timer-bar]");
+    if (timerBar) {
+      const percent = Math.max(0, Math.min(100, Math.round(msRemaining / 600)));
+      const bar = timerBar.querySelector('[role="progressbar"]');
+      const fill = timerBar.querySelector(".bar-fill");
+      if (bar) bar.setAttribute("aria-valuenow", String(percent));
+      if (fill) fill.style.width = `${percent}%`;
+    }
   }
 
   async function poll() {
-    if (busy || disposed || data.status !== "Active") return;
-    busy = true;
+    if (busy || sending || pollingBusy || disposed || data.status !== "Active") return;
+    pollingBusy = true;
     try {
       const next = await api.attempt(id);
+      if (busy || sending || disposed) return;
       const changed = next.status !== data.status || next.currentQuestion?.id !== data.currentQuestion?.id ||
         next.errors !== data.errors || next.isReady !== data.isReady || next.expiresAt !== data.expiresAt ||
         !!errorMessage || offline;
       accept(next); errorMessage = "";
       if (offline) restored = true;
       offline = false;
-      if (next.status !== "Active") await refreshProfile();
-      if (changed) { busy = false; draw(); }
+      if (next.status !== "Active") await refreshProfile().catch(() => null);
+      if (changed) draw();
     } catch (error) {
+      if (busy || sending || disposed) return;
       errorMessage = error.message;
       offline = true;
       const target = main.querySelector("[data-error]");
       if (target) target.textContent = errorMessage;
       draw();
     }
-    finally { busy = false; }
+    finally { pollingBusy = false; }
   }
 
-  if (data.status !== "Active") await refreshProfile();
   draw();
   const timer = window.setInterval(tick, 200);
   const polling = window.setInterval(poll, 1500);

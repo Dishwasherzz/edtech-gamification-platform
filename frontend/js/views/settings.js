@@ -2,6 +2,8 @@ import { api } from "../api.js";
 import { state, clearSession, refreshProfile, setMascotVisible } from "../state.js";
 import { element, escapeHtml as e, askDialog } from "../ui.js";
 import { pageHead } from "../components/page-head.js";
+import { panel } from "../components/panel.js";
+import { buttonLink } from "../components/button.js";
 
 // Правила Identity на сервере: длина от 8 символов, строчная и заглавная буквы, цифра.
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[\S]{8,128}$/;
@@ -150,7 +152,7 @@ export async function renderSettings(tab = "account") {
     button.onclick = () => {
       const key = button.dataset.tab;
       root.querySelectorAll("[data-tab]").forEach(other => other.classList.toggle("selected", other === button));
-      root.querySelectorAll("[data-panel]").forEach(panel => { panel.hidden = panel.dataset.panel !== key; });
+      root.querySelectorAll("[data-panel]").forEach(section => { section.hidden = section.dataset.panel !== key; });
       const subtitle = root.querySelector("[data-settings-subtitle]");
       if (subtitle) subtitle.textContent = TABS.find(item => item.key === key).label;
       history.replaceState(null, "", `#/settings?tab=${key}`);
@@ -260,9 +262,9 @@ export async function renderSettings(tab = "account") {
 
   root.querySelector("[data-delete-cancel]").onclick = () => { deletePanel.hidden = true; };
   root.querySelector("[data-delete-confirm]").onclick = async event => {
-    const panel = root.querySelector("[data-delete-panel]");
-    const password = panel.querySelector("input[name='deletePassword']").value;
-    const hint = panel.querySelector("[data-hint='deletePassword']");
+    const deleteBox = root.querySelector("[data-delete-panel]");
+    const password = deleteBox.querySelector("input[name='deletePassword']").value;
+    const hint = deleteBox.querySelector("[data-hint='deletePassword']");
     const error = root.querySelector("[data-panel='data'] [data-error]");
     hint.textContent = "";
     hint.classList.remove("error");
@@ -296,7 +298,7 @@ export function renderAccountDeleted() {
       title: "Удаление аккаунта",
       children: `
         <p class="muted">Вы вышли из аккаунта. Порядок и сроки обработки запроса будут указаны в согласованном тексте оператора.</p>
-        <div class="actions"><a class="button" href="#/">На главную</a></div>
+        <div class="actions">${buttonLink({ href: "#/", label: "На главную" })}</div>
       `
     })}
   `);

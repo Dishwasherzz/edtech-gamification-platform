@@ -39,6 +39,66 @@ body.is-public-design #global-error:empty { display: none; }
 .public-design .cv-eye:hover { color: #ff6c8e; }
 .public-design .cv-register-error { margin-bottom: 18px; }
 .public-design .cv-unavailable { color: #ff8ba6; margin-bottom: 18px; }
+.public-design .modal-layer { inset: 0; z-index: 20; }
+.public-design a.button { color: var(--text-inverse); text-decoration: none; }
+.public-design a.button:hover { color: var(--text-inverse); }
+.public-design a.button.outline,
+.public-design a.button.outline:hover { color: #ffffff; }
+
+/* Единая анимация кнопок и ссылок (как в основном приложении) для главной, входа, регистрации, выбора персонажа, хедера и футера */
+.public-design .cv-btn,
+.public-design .cv-chip,
+.public-design .cv-submit__button,
+.public-design .cs-confirm,
+.public-design .cv-answer,
+.public-design .cv-reset-btn,
+.public-design .cv-back,
+.public-design .cv-inline-link,
+.public-design .cv-eye,
+.public-design .cv-tabs__item,
+.public-design .cv-form__back,
+.public-design .cv-login__forgot,
+.public-design .cs-later,
+.public-design .cv-logo,
+.public-design .cv-burger,
+.public-design .cv-menu__nav a,
+.public-design .cv-footer a {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-design .cv-btn:hover:not(:disabled):not(.is-disabled),
+.public-design .cv-chip:hover:not(:disabled):not(.is-disabled),
+.public-design .cv-submit__button:hover:not(:disabled):not(.is-disabled),
+.public-design .cs-confirm:hover:not(:disabled):not(.is-disabled),
+.public-design .cv-burger:hover {
+  transform: scale(1.04);
+}
+
+.public-design .cv-logo:hover,
+.public-design .cv-menu__nav a:hover,
+.public-design .cv-footer a:hover {
+  transform: scale(1.08);
+}
+
+.public-design .cv-btn:active:not(:disabled):not(.is-disabled),
+.public-design .cv-chip:active:not(:disabled):not(.is-disabled),
+.public-design .cv-submit__button:active:not(:disabled):not(.is-disabled),
+.public-design .cs-confirm:active:not(:disabled):not(.is-disabled),
+.public-design .cv-tabs__item:active,
+.public-design .cv-form__back:active,
+.public-design .cv-login__forgot:active,
+.public-design .cs-later:active,
+.public-design .cv-logo:active,
+.public-design .cv-burger:active,
+.public-design .cv-menu__nav a:active,
+.public-design .cv-footer a:active {
+  transform: translateY(2px) scale(0.98);
+}
+
 @media (max-width: 380px) {
   .public-design .cv-logo { font-size: 15px; gap: 7px; }
   .public-design .cv-logo img { width: 34px; height: 34px; }

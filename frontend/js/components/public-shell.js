@@ -17,31 +17,52 @@ export function publicAuthHero({ title, id, illustration, width, height, alt, sh
 }
 
 // Shared shell from the supplied public-page design. Existing application routes and API stay in use.
-export function publicShell(content, { registration = false, login = false, character = false, onboarding = false } = {}) {
-  const menuContent = character
-    ? (onboarding
-        ? `<div class="cv-menu" id="cv-public-menu"><span class="cv-header__context">Первый запуск</span></div>`
-        : `<div class="cv-menu" id="cv-public-menu">
-            <nav class="cv-menu__nav" aria-label="Основная навигация">
-              <a href="#/">Главная</a>
-              <a href="#/topics">Темы курса</a>
-              <a href="#/instructions">Инструкция</a>
-            </nav>
-            <div class="cv-menu__auth">
-              <a class="cv-chip" href="#/profile">Профиль</a>
-            </div>
-          </div>`)
-    : `<div class="cv-menu" id="cv-public-menu">
-        <nav class="cv-menu__nav" aria-label="Основная навигация">
-          <a href="#/"${registration || login ? "" : ' aria-current="page"'}>Главная</a>
-          <a href="#/demo">Пример уровня</a>
-          <a href="#/instructions">Инструкция</a>
-        </nav>
-        <div class="cv-menu__auth">
-          <a class="cv-chip" href="#/auth"${login ? ' aria-current="page"' : ""}>Войти</a>
-          <a class="cv-chip cv-chip--accent" href="#/auth/register"${registration ? ' aria-current="page"' : ""}>Регистрация</a>
-        </div>
-      </div>`;
+export function publicShell(content, {
+  registration = false,
+  login = false,
+  character = false,
+  onboarding = false,
+  demo = false,
+  instructions = false,
+  authenticated = false,
+  userName = ""
+} = {}) {
+  const isHome = !registration && !login && !character && !demo && !instructions;
+  const memberMode = character || authenticated;
+  const menuContent = onboarding
+    ? `<div class="cv-menu" id="cv-public-menu"><span class="cv-header__context">Первый запуск</span></div>`
+    : memberMode
+      ? `<div class="cv-menu" id="cv-public-menu">
+          <nav class="cv-menu__nav" aria-label="Основная навигация">
+            <a href="#/">Главная</a>
+            <a href="#/topics">Темы курса</a>
+            ${demo ? `<a href="#/demo" aria-current="page">Пример уровня</a>` : ""}
+            <a href="#/instructions"${instructions ? ' aria-current="page"' : ""}>Инструкция</a>
+          </nav>
+          <div class="cv-menu__auth">
+            <a class="cv-chip" href="#/shop">Магазин</a>
+            <a class="cv-chip cv-chip--accent" href="#/profile">${e(userName || "Профиль")}</a>
+          </div>
+        </div>`
+      : `<div class="cv-menu" id="cv-public-menu">
+          <nav class="cv-menu__nav" aria-label="Основная навигация">
+            <a href="#/"${isHome ? ' aria-current="page"' : ""}>Главная</a>
+            <a href="#/demo"${demo ? ' aria-current="page"' : ""}>Пример уровня</a>
+            <a href="#/instructions"${instructions ? ' aria-current="page"' : ""}>Инструкция</a>
+          </nav>
+          <div class="cv-menu__auth">
+            <a class="cv-chip" href="#/auth"${login ? ' aria-current="page"' : ""}>Войти</a>
+            <a class="cv-chip cv-chip--accent" href="#/auth/register"${registration ? ' aria-current="page"' : ""}>Регистрация</a>
+          </div>
+        </div>`;
+
+  const footerNav = memberMode
+    ? `<a href="#/">Главная</a>
+       <a href="#/topics">Темы курса</a>
+       <a href="#/instructions">Инструкция</a>`
+    : `<a href="#/">Главная</a>
+       <a href="#/demo">Пример уровня</a>
+       <a href="#/instructions">Инструкция</a>`;
 
   const root = element(`
     <header class="cv-header">
@@ -62,9 +83,7 @@ export function publicShell(content, { registration = false, login = false, char
         </div>
       </div>
       <nav class="cv-footer__col cv-footer__nav" aria-label="Разделы в подвале">
-        <a href="#/">Главная</a>
-        <a href="#/demo">Пример уровня</a>
-        <a href="#/instructions">Инструкция</a>
+        ${footerNav}
       </nav>
       <div class="cv-footer__col cv-footer__legal">
         <a href="#/consent">Обработка данных</a>
@@ -73,7 +92,16 @@ export function publicShell(content, { registration = false, login = false, char
     </div>
   </footer>
   `);
-  root.className = `public-design ${character ? "cv-character-page" : `cv-${registration || login ? "register" : "home"}-page${login ? " cv-login-page" : ""}`}`;
+  const pageClass = character
+    ? "cv-character-page"
+    : registration || login
+      ? `cv-register-page${login ? " cv-login-page" : ""}`
+      : demo
+        ? "cv-demo-page"
+        : instructions
+          ? "cv-instructions-page"
+          : "cv-home-page";
+  root.className = `public-design ${pageClass}`;
   const burger = root.querySelector(".cv-burger");
   const menu = root.querySelector(".cv-menu");
   if (burger && menu) {

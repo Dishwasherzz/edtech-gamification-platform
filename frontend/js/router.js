@@ -84,7 +84,8 @@ export async function handleRoute() {
   const root = parts[0] ?? "";
   const accountDeleted = root === "account" && parts[1] === "deleted";
   const isCharacter = state.isAuth && root === "character";
-  const publicDesign = isCharacter || (!state.isAuth && !accountDeleted && (root === "" ||
+  const isPublicShowcase = root === "demo" || root === "instructions";
+  const publicDesign = isCharacter || isPublicShowcase || (!state.isAuth && !accountDeleted && (root === "" ||
     (root === "auth" && (!parts[1] || parts[1] === "register")) || !PUBLIC_ROOTS.has(root)));
   document.body.classList.toggle("is-public-design", publicDesign);
   const publicAuth = !state.isAuth && root === "auth" && (!parts[1] || parts[1] === "register");
@@ -92,8 +93,8 @@ export async function handleRoute() {
   document.body.classList.toggle("is-character-page", isCharacter);
 
   // Сайдбар и member-навигация нужны только авторизованному участнику.
-  // Гостевые, auth-, character-, demo-, consent- и session-экраны показываются без сайдбара (как в макетах).
-  const needsSidebar = state.isAuth && !["auth", "character", "demo", "consent", "session"].includes(root);
+  // Гостевые, auth-, character-, demo-, instructions-, consent- и session-экраны показываются без сайдбара.
+  const needsSidebar = state.isAuth && !["auth", "character", "demo", "instructions", "consent", "session"].includes(root);
   document.querySelector(".app-body")?.classList.toggle("is-public", !needsSidebar);
   document.body.classList.toggle("has-sidebar", needsSidebar);
 
@@ -104,9 +105,8 @@ export async function handleRoute() {
 
   const app = document.getElementById("app");
   app.setAttribute("aria-busy", "true");
-  // Keep the full account layout visible while registration settings are loading.
-  // A short generic skeleton would collapse the page and move its scrollbar/footer.
-  if (!(publicAuth && app.querySelector(".cv-register-page"))) render(app, `
+  // Keep the full public shell visible while async public pages (registration, instructions) are loading.
+  if (!(publicDesign && app.querySelector(".public-design"))) render(app, `
     <div class="stack route-skeleton" aria-label="Загрузка">
       <div class="skeleton short"></div>
       <div class="panel">

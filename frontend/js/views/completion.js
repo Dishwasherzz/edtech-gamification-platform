@@ -34,7 +34,7 @@ export async function renderCompletion(courseId) {
   const root = element(`
     ${pageHead({
       title: "Курс завершён",
-      description: `${e(course.title)} · пройдены все темы курса. Учебные материалы и разборы остаются доступны.`,
+      description: `${course.title} · пройдены все темы курса. Учебные материалы и разборы остаются доступны.`,
       actions: journey.completionPending
         ? buttonAction({ label: "Забрать итог курса", dataset: { claim: "" } })
         : `<span class="status strong">Итог курса уже получен</span>`
@@ -83,7 +83,7 @@ export async function renderCompletion(courseId) {
           status.setAttribute("role", "alert");
           status.hidden = false;
           claim.disabled = true;
-          claim.textContent = "Итог курса уже получен";
+          (claim.querySelector(".button-label") ?? claim).textContent = "Итог курса уже получен";
           return;
         }
         render(root.querySelector(".reward-grid"), `

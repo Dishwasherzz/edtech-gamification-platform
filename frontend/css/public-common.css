@@ -81,7 +81,8 @@ body.is-public-design { scroll-behavior: smooth; }
 
 .public-design .cv-header__frame {
   position: relative;
-  max-width: 1400px; height: clamp(66px, calc((100vw - 40px) / 14), 100px); margin: 0 auto;
+  max-width: 1400px; height: clamp(66px, calc((100vw - 40px) / 14), 100px); 
+  margin: 0 auto;
   display: flex; align-items: center;
   padding: 0 2.8%;
   background: url("../assets/public-design/header-frame.svg") center / 100% 100% no-repeat;
@@ -125,9 +126,14 @@ body.is-public-design { scroll-behavior: smooth; }
 .public-design .cv-footer { margin-top: auto; padding: 0 var(--gutter) 16px; }
 
 .public-design .cv-footer__frame {
-  max-width: 1400px; min-height: clamp(119px, calc((100vw - 40px) / 7.7), 182px); margin: 0 auto;
-  display: grid; grid-template-columns: 34.9% 40.9% 24.2%; align-items: center;
-  background: url("../assets/public-design/footer-frame.svg") center / 100% 100% no-repeat;
+  max-width: 1400px; 
+  height: clamp(66px, calc((100vw - 40px) / 14), 100px);
+  margin: 0 auto;
+  display: grid; 
+  grid-template-columns: 34.9% 40.9% 24.2%; 
+  align-items: center;
+  border-top: 1px solid var(--line);
+  /* background: url("../assets/public-design/footer-frame.svg") center / 100% 100% no-repeat; */
 }
 
 .public-design .cv-footer__col { padding: 0 12%; }

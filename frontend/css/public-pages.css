@@ -1,0 +1,1035 @@
+/* css/public-pages.css — Страницы «Пример уровня» (#/demo) и «Инструкция» (#/instructions) в стиле главной */
+
+.public-design .cv-showcase {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 36px var(--gutter) 64px;
+}
+
+.public-design .cv-showcase__top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 34px;
+}
+
+.public-design .cv-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #a9d2ff;
+  text-decoration: none;
+}
+
+.public-design .cv-back:hover {
+  color: #fff;
+}
+
+.public-design .cv-eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a9d2ff;
+}
+
+.public-design .cv-page-title {
+  font-size: clamp(30px, 4.4vw, 54px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+
+.public-design .cv-page-title span {
+  color: var(--pink);
+}
+
+.public-design .cv-page-lead {
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+/* Дополнительные варианты кнопок .cv-btn */
+.public-design .cv-btn--blue {
+  background: linear-gradient(160deg, #1e84eb, #0c5fb8);
+  color: #fff;
+}
+
+.public-design .cv-btn--blue:hover:not(:disabled) {
+  background: linear-gradient(160deg, #1673d6, #0a509e);
+  color: #fff;
+}
+
+.public-design .cv-btn--blue:disabled {
+  background: #1b2236;
+  color: #7d89a8;
+  cursor: not-allowed;
+}
+
+.public-design .cv-btn--outline {
+  background: rgb(24 25 38 / 0.88);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px #393d5c;
+}
+
+.public-design .cv-btn--outline:hover:not(:disabled) {
+  background: #202338;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--pink);
+}
+
+.public-design .cv-btn--full {
+  width: 100%;
+}
+
+.public-design .cv-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.public-design .cv-inline-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #a9d2ff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.public-design .cv-inline-link:hover {
+  color: #fff;
+}
+
+/* Бейджи, шапки панелей и скошенные кибер-контейнеры */
+.public-design .cv-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.public-design .cv-panel-head__meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.public-design .cv-panel-title {
+  margin-bottom: 18px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.public-design .cv-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+
+.public-design .cv-tag--pink {
+  background: rgb(255 61 107 / 0.16);
+  color: #ff8ba6;
+  border-left: 2px solid var(--pink);
+}
+
+.public-design .cv-tag--blue {
+  background: rgb(46 155 255 / 0.16);
+  color: #a9d2ff;
+  border-left: 2px solid #2e9bff;
+}
+
+.public-design .cv-cyber-panel,
+.public-design .cv-cyber-panel__body {
+  clip-path: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px);
+}
+
+.public-design .cv-cyber-panel {
+  padding: 1px;
+  background: linear-gradient(150deg, var(--pink), #33344c 30%, #25283e 70%, var(--blue));
+}
+
+.public-design .cv-cyber-panel__body {
+  height: 100%;
+  padding: 30px 32px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.public-design .cv-section {
+  margin-top: 56px;
+}
+
+.public-design .cv-section-title {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.public-design .cv-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--pink), var(--blue) 40%, transparent);
+}
+
+/* ==================== СТРАНИЦА «ПРИМЕР УРОВНЯ» (#/demo) ==================== */
+
+.public-design .cv-demo__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 420px);
+  gap: 32px;
+  align-items: start;
+}
+
+.public-design .cv-demo__scene {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 18px 24px 0;
+  margin-bottom: 24px;
+  background: linear-gradient(165deg, rgb(18 57 95 / 0.45), rgb(15 28 52 / 0.72));
+  border: 1px solid rgb(46 155 255 / 0.32);
+  border-bottom: 2px solid rgb(46 155 255 / 0.65);
+}
+
+.public-design .cv-demo__mascot {
+  display: block;
+  width: 146px;
+  height: auto;
+  flex: none;
+  margin-left: -8px;
+}
+
+.public-design .cv-demo__circuit {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  padding-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.public-design .cv-circuit-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+}
+
+.public-design .cv-circuit-values__item {
+  position: relative;
+  padding: 10px 8px 12px;
+  border: 1px solid #2e9bff;
+  background: rgb(46 155 255 / 0.1);
+  text-align: center;
+}
+
+.public-design .cv-circuit-values__item + .cv-circuit-values__item::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 1px);
+  top: 50%;
+  width: 28px;
+  height: 2px;
+  background: #2e9bff;
+}
+
+.public-design .cv-circuit-values dt {
+  font-size: 11.5px;
+  color: #a9d2ff;
+}
+
+.public-design .cv-circuit-values dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.public-design .cv-circuit-target {
+  padding: 9px 12px;
+  border: 1px dashed rgb(255 108 142 / 0.85);
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ff8ba6;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.public-design .cv-circuit-target.is-solved {
+  border-style: solid;
+  border-color: #2e9bff;
+  background: rgb(46 155 255 / 0.16);
+  color: #fff;
+}
+
+.public-design .cv-demo__prompt {
+  margin-bottom: 18px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+}
+
+.public-design .cv-demo__answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.public-design .cv-answer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 12px 18px;
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-left: 3px solid #2e9bff;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+
+.public-design .cv-answer:hover:not(:disabled) {
+  background: #1f2338;
+  border-color: #2e9bff;
+  transform: translateY(-2px);
+}
+
+.public-design .cv-answer__key {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgb(46 155 255 / 0.14);
+  border: 1px solid rgb(46 155 255 / 0.45);
+  font-size: 13px;
+  font-weight: 800;
+  color: #a9d2ff;
+}
+
+.public-design .cv-answer.correct {
+  background: rgb(16 96 182 / 0.28);
+  border-color: #2e9bff;
+  border-left-color: #2e9bff;
+  color: #fff;
+}
+
+.public-design .cv-answer.correct .cv-answer__key {
+  background: #2e9bff;
+  border-color: #2e9bff;
+  color: #fff;
+}
+
+.public-design .cv-answer.wrong {
+  background: rgb(227 27 82 / 0.2);
+  border-color: var(--pink);
+  border-left-color: var(--pink);
+  color: #fff;
+}
+
+.public-design .cv-answer.wrong .cv-answer__key {
+  background: var(--pink-deep);
+  border-color: var(--pink);
+  color: #fff;
+}
+
+.public-design .cv-answer:disabled:not(.correct):not(.wrong) {
+  opacity: 0.52;
+  cursor: default;
+}
+
+.public-design .cv-answer__result {
+  margin-left: auto;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgb(46 155 255 / 0.22);
+  color: #a9d2ff;
+  white-space: nowrap;
+}
+
+.public-design .cv-answer__result--wrong {
+  background: rgb(255 61 107 / 0.24);
+  color: #ff9eb5;
+}
+
+.public-design .cv-demo__feedback-wrap {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: #15192b;
+  border: 1px solid #29456e;
+  border-left: 4px solid #2e9bff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.public-design .cv-demo__feedback-wrap.is-wrong {
+  background: rgb(38 18 32 / 0.78);
+  border-color: rgb(255 61 107 / 0.45);
+  border-left-color: var(--pink);
+}
+
+.public-design .cv-demo__feedback {
+  flex: 1 1 260px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.public-design .cv-reset-btn {
+  padding: 8px 14px;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid #3c4161;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.public-design .cv-reset-btn:hover {
+  border-color: var(--pink);
+  background: rgb(255 61 107 / 0.14);
+}
+
+/* Правая карточка щита босса (в стиле .cv-level на главной) */
+.public-design .cv-boss-card,
+.public-design .cv-boss-card__body {
+  clip-path: polygon(
+    0 28px, 28px 0, 58% 0, calc(58% + 14px) 12px, calc(100% - 28px) 12px, 100% 40px,
+    100% calc(100% - 28px), calc(100% - 28px) 100%, 28px 100%, 0 calc(100% - 28px)
+  );
+}
+
+.public-design .cv-boss-card {
+  padding: 2px;
+  background: linear-gradient(160deg, #2e9bff, #0a6cc4 55%, #2e9bff);
+}
+
+.public-design .cv-boss-card__body {
+  padding: 30px 28px 26px;
+  background: linear-gradient(165deg, #12395f, #0f1c34 60%, #101426);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.public-design .cv-boss-card__eyebrow {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #a9d2ff;
+}
+
+.public-design .cv-boss-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.public-design .cv-boss-card__title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.public-design .cv-boss-card__icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgb(46 155 255 / 0.14);
+  border: 1px solid rgb(46 155 255 / 0.45);
+}
+
+.public-design .cv-boss-card__icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #2e9bff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.public-design .cv-demo__hp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgb(10 15 30 / 0.55);
+  border: 1px solid rgb(46 155 255 / 0.28);
+}
+
+.public-design .cv-demo__hp-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.public-design .cv-demo__hp .cv-hp__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d5e4f5;
+}
+
+.public-design .cv-demo__hp .cv-hp__value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.public-design .cv-demo__hp .cv-hp__bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+
+.public-design .cv-demo__hp .cv-hp__bar i {
+  height: 20px;
+  background: var(--pink);
+  transform: skewX(-14deg);
+  transition: background-color 0.25s ease, opacity 0.25s ease;
+}
+
+.public-design .cv-demo__hp .cv-hp__bar i.is-depleted {
+  background: rgb(255 61 107 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 61 107 / 0.4);
+}
+
+.public-design .cv-metrics {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.public-design .cv-metrics__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 14px;
+}
+
+.public-design .cv-metrics__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.public-design .cv-metrics__row dt {
+  color: #c3d5ea;
+}
+
+.public-design .cv-metrics__row dd {
+  margin: 0;
+  font-weight: 700;
+  color: #fff;
+}
+
+.public-design .cv-boss-card__note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a9c1dc;
+}
+
+.public-design .cv-boss-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* ==================== СТРАНИЦА «ИНСТРУКЦИЯ» (#/instructions) ==================== */
+
+.public-design .cv-inst-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 400px);
+  align-items: center;
+  gap: 48px;
+  padding: 8px 0 12px;
+}
+
+.public-design .cv-inst-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.public-design .cv-pipeline {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 540px;
+  margin-top: 6px;
+}
+
+.public-design .cv-pipeline__item {
+  padding-top: 10px;
+  border-top: 3px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  color: #a6a9bd;
+}
+
+.public-design .cv-pipeline__item b {
+  margin-right: 6px;
+  font-weight: 700;
+  color: #ff6c8e;
+}
+
+.public-design .cv-pipeline__item--active {
+  border-color: var(--pink);
+  color: #fff;
+}
+
+.public-design .cv-inst-hero__note {
+  max-width: 600px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.public-design .cv-inst-medallion {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  filter: drop-shadow(0 0 32px rgb(255 61 107 / 0.22));
+}
+
+.public-design .cv-inst-medallion img {
+  position: absolute;
+  display: block;
+}
+
+.public-design .cv-inst-medallion__ring {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.public-design .cv-inst-medallion__mascots {
+  left: 9%;
+  top: 8%;
+  width: 82%;
+  height: 84%;
+  object-fit: contain;
+}
+
+/* Карточки шагов маршрута (как на главной) */
+.public-design .cv-step-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.public-design .cv-step-grid .cv-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 28px 62px;
+  background: rgb(17 18 30 / 0.88);
+}
+
+.public-design .cv-step-grid .cv-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.public-design .cv-step-grid .cv-step__number {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--pink);
+}
+
+.public-design .cv-step-grid .cv-step__icon {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: #2e9bff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.public-design .cv-step-grid .cv-step h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.public-design .cv-step-grid .cv-step p {
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--text-soft);
+}
+
+.public-design .cv-step-grid .cv-step__frame {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 48px;
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 2;
+}
+
+.public-design .cv-step-grid .cv-step__frame path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Карточки режимов испытаний */
+.public-design .cv-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.public-design .cv-mode-card,
+.public-design .cv-mode-card__body {
+  clip-path: polygon(0 24px, 24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+}
+
+.public-design .cv-mode-card {
+  padding: 2px;
+}
+
+.public-design .cv-mode-card--boss {
+  background: linear-gradient(155deg, #2e9bff, #1f2b49 52%, #0a6cc4);
+}
+
+.public-design .cv-mode-card--crisis {
+  background: linear-gradient(155deg, var(--pink), #351d38 52%, #b01849);
+}
+
+.public-design .cv-mode-card__body {
+  height: 100%;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.public-design .cv-mode-card--boss .cv-mode-card__body {
+  background: linear-gradient(165deg, #123154, #10172b 62%, #10111c);
+}
+
+.public-design .cv-mode-card--crisis .cv-mode-card__body {
+  background: linear-gradient(165deg, #2e142a, #171225 62%, #10111c);
+}
+
+.public-design .cv-mode-card h3 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.public-design .cv-mode-card__icon {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.public-design .cv-mode-card--boss .cv-mode-card__icon {
+  stroke: #2e9bff;
+}
+
+.public-design .cv-mode-card--crisis .cv-mode-card__icon {
+  stroke: var(--pink);
+}
+
+.public-design .cv-stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.public-design .cv-stat-pills span {
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color: #e9ecf6;
+}
+
+.public-design .cv-cyber-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 4px;
+}
+
+.public-design .cv-cyber-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.public-design .cv-cyber-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 7px;
+  height: 7px;
+  background: var(--pink);
+  transform: rotate(45deg);
+}
+
+.public-design .cv-mode-card--boss .cv-cyber-list li::before {
+  background: #2e9bff;
+}
+
+/* Раздел наград и таблицы разрядов */
+.public-design .cv-rewards-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.public-design .cv-reward-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.public-design .cv-reward-tile {
+  padding: 16px;
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--pink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.public-design .cv-reward-tile:nth-child(even) {
+  border-top-color: #2e9bff;
+}
+
+.public-design .cv-reward-tile__label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.public-design .cv-reward-tile__value {
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.public-design .cv-reward-tile__note {
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.public-design .cv-small-note {
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.public-design .cv-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.public-design .cv-cyber-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.public-design .cv-cyber-table th {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid #383c59;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--text-muted);
+}
+
+.public-design .cv-cyber-table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid rgb(42 44 64 / 0.75);
+  vertical-align: middle;
+}
+
+.public-design .cv-cyber-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.public-design .cv-cyber-table th:last-child,
+.public-design .cv-cyber-table td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.public-design .cv-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: var(--input);
+  border: 1px solid #353957;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.public-design .cv-rank-badge--max {
+  border-color: var(--pink);
+  background: rgb(255 61 107 / 0.15);
+}
+
+.public-design .cv-table-num {
+  font-weight: 700;
+  color: #a9d2ff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.public-design .cv-table-muted {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ==================== АДАПТИВ ==================== */
+
+@media (max-width: 1060px) {
+  .public-design .cv-demo__grid,
+  .public-design .cv-rewards-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .public-design .cv-inst-hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .public-design .cv-inst-medallion {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 860px) {
+  .public-design .cv-step-grid,
+  .public-design .cv-modes-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-design .cv-showcase {
+    padding: 24px var(--gutter) 44px;
+  }
+
+  .public-design .cv-cyber-panel__body,
+  .public-design .cv-mode-card__body,
+  .public-design .cv-boss-card__body {
+    padding: 22px 20px;
+  }
+
+  .public-design .cv-demo__answers,
+  .public-design .cv-reward-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .public-design .cv-demo__scene {
+    padding: 14px 16px 0;
+    gap: 12px;
+  }
+
+  .public-design .cv-demo__mascot {
+    width: 108px;
+  }
+
+  .public-design .cv-circuit-values {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .public-design .cv-circuit-values__item + .cv-circuit-values__item::before {
+    display: none;
+  }
+
+  .public-design .cv-pipeline {
+    font-size: 12.5px;
+  }
+
+  .public-design .cv-btn-row .cv-btn {
+    width: 100%;
+  }
+}

@@ -289,6 +289,10 @@ dialog.modal::backdrop {
   font-variant-numeric: tabular-nums;
 }
 
+.hud-value.urgent {
+  color: var(--accent-pink);
+}
+
 .timer-hud .bar {
   margin-top: var(--space-2);
 }
@@ -347,7 +351,8 @@ dialog.modal::backdrop {
 }
 
 /* Курсив и прямой шрифт в формулах */
-.math i {
+.math i,
+.mitalic {
   font-style: italic;
 }
 
@@ -355,6 +360,105 @@ dialog.modal::backdrop {
 .mtext,
 .sym {
   font-style: normal;
+}
+
+.mbold,
+.mbold i {
+  font-weight: 700;
+}
+
+/* Отступы TeX (\, \; \: \quad \qquad) */
+.mspace {
+  display: inline-block;
+  width: 0.22em;
+}
+
+.mspace.wide {
+  width: 1em;
+}
+
+.mspace.wider {
+  width: 2em;
+}
+
+/* Надстрочные и подстрочные акценты в формулах (\dot, \tilde, \underline, \overline) */
+.maccent {
+  position: relative;
+  display: inline-block;
+}
+
+.maccent::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.52em;
+  text-align: center;
+  font-style: normal;
+  font-size: 0.85em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.mdot::after {
+  content: "˙";
+}
+
+.mddot::after {
+  content: "¨";
+}
+
+.mtilde::after {
+  content: "˜";
+}
+
+.mhat::after {
+  content: "ˆ";
+}
+
+.mvec::after {
+  content: "→";
+  font-size: 0.65em;
+  top: -0.65em;
+}
+
+.munderline {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.moverline {
+  border-top: 1px solid currentColor;
+  padding-top: 1px;
+}
+
+/* Многострочные формулы (\begin{aligned}, \begin{cases}) */
+.maligned {
+  display: inline-grid;
+  gap: 0.35em;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.mcases {
+  border-left: 2px solid currentColor;
+  padding-left: 0.5em;
+}
+
+.maligned .mrow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+
+/* Корень (\sqrt) */
+.sqrt {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.sqrt-sign {
+  font-style: normal;
+  margin-right: 0.04em;
 }
 
 .sqrt .radic {
@@ -365,7 +469,15 @@ dialog.modal::backdrop {
 /* Контент лекции: списки */
 .lesson-content ul,
 .lesson-content ol {
-  margin: 16px 0 16px 20px;
+  margin: 16px 0 16px 24px;
+}
+
+.lesson-content ul {
+  list-style: disc;
+}
+
+.lesson-content ol {
+  list-style: decimal;
 }
 
 .lesson-content li {
@@ -389,7 +501,9 @@ dialog.modal::backdrop {
 }
 
 /* Контент лекции: подзаголовок */
-.lesson-content h4 {
+.lesson-content h4,
+.lesson-content h5,
+.lesson-content h6 {
   margin: 20px 0 8px;
 }
 
@@ -401,18 +515,69 @@ dialog.modal::backdrop {
   padding: 2px 5px;
 }
 
+.lesson-content pre {
+  margin: 16px 0;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.lesson-content pre code {
+  padding: 0;
+  background: none;
+}
+
+/* Контент лекции: иллюстрации и схемы */
+.lesson-figure {
+  margin: 16px 0;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.lesson-figure img {
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
+.lesson-figure figcaption {
+  font-size: var(--fs-12);
+  line-height: var(--lh-12);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.lesson-figure--placeholder figcaption::before {
+  content: "Схема: ";
+  color: var(--ink);
+}
+
 /* Контент лекции: таблица */
+.lesson-content .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
 .lesson-content table {
   width: 100%;
   border-collapse: collapse;
-  margin: 16px 0;
 }
 
 .lesson-content th,
 .lesson-content td {
   border-bottom: 1px solid var(--line);
-  padding: 8px 0;
+  padding: 8px 12px 8px 0;
   text-align: left;
+  vertical-align: top;
+}
+
+.lesson-content th {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* Тело модального окна */

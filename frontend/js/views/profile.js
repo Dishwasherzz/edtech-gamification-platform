@@ -39,7 +39,7 @@ export async function renderProfile(page = 1) {
   const root = element(`
     ${pageHead({
       title: "Профиль",
-      description: `Разряд ${user.rank}${ranks ? ` из ${ranks}` : ""}${user.hero?.name ? ` · ${e(user.hero.name)}` : ""}`,
+      description: `Разряд ${user.rank}${ranks ? ` из ${ranks}` : ""}${user.hero?.name ? ` · ${user.hero.name}` : ""}`,
       actions: `${buttonLink({ href: "#/settings", label: "Настройки профиля", kind: "outline" })}
         ${buttonLink({ href: nextCourse ? "#/" : "#/instructions", label: "Продолжить обучение" })}`
     })}

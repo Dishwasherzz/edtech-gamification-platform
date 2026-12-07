@@ -4,7 +4,7 @@
 /* Подключение шрифта Inter */
 @font-face {
   font-family: Inter;
-  src: url("assets/fonts/Inter.ttf") format("truetype");
+  src: url("../assets/fonts/Inter.ttf") format("truetype");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -104,7 +104,7 @@
   --z-menu: 5;
 
   /* Фоновое изображение героя */
-  --img-city: url("assets/img/city.webp");
+  --img-city: url("../assets/img/city.webp");
 }
 
 /* Переопределения переменных (были во втором файле, подключались после основного) */

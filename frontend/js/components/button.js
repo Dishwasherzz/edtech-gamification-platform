@@ -9,7 +9,7 @@ export function buttonEdge(label) {
 // Кнопка-ссылка с обводкой: href, подклассы и подпись.
 export function buttonLink({ href, label, kind = "", disabled = false }) {
   const cls = ["button", kind, disabled ? "is-disabled" : ""].filter(Boolean).join(" ");
-  const attr = disabled ? " disabled" : "";
+  const attr = disabled ? ' disabled aria-disabled="true" tabindex="-1"' : "";
   return `<a class="${cls}" href="${e(href)}"${attr}>${buttonEdge(label)}</a>`;
 }
 

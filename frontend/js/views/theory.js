@@ -112,9 +112,11 @@ export async function renderTopic(id) {
   const position = topics.findIndex(item => item.id === id);
   const nextTopic = topics[position + 1] ?? null;
 
-  // На странице темы показываем первую лекцию целиком, остальные — списком.
-  const lesson = lessons.find(item => !item.completedAt) ?? lessons[0] ?? null;
-  const read = Boolean(current?.isRead);
+  // На странице темы показываем первую непрочитанную лекцию целиком, остальные — списком.
+  const isLessonRead = item => Boolean(item?.completedAt) || item?.awardedXp > 0;
+  const lesson = lessons.find(item => !isLessonRead(item)) ?? lessons[0] ?? null;
+  const lessonDone = isLessonRead(lesson);
+  const read = Boolean(current?.isRead) || (lessons.length > 0 && lessons.every(isLessonRead));
 
   const mascot = mascotPanel({
     label: read ? "Лекция" : "Готов к занятию",
@@ -146,13 +148,13 @@ export async function renderTopic(id) {
           children: `
             <div class="between">
               <h2>${e(lesson.title)}</h2>
-              <span class="small">${lesson.awardedXp ? "Прочитано" : "Материал лекции"}</span>
+              <span class="small" data-lesson-badge>${lessonDone ? "Прочитано" : "Материал лекции"}</span>
             </div>
             <div class="lesson-content">${markdown(lesson.contentMarkdown)}</div>
             <p data-error class="error" role="alert" hidden></p>
             <div class="actions">
-              <button type="button" class="button${lesson.awardedXp > 0 ? " is-disabled" : ""}" data-complete ${lesson.awardedXp > 0 ? "disabled" : ""}>
-                ${lesson.awardedXp > 0 ? "Прочитано" : "Отметить прочитанной · +20 XP"}</button>
+              <button type="button" class="button${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
+                ${lessonDone ? "Прочитано" : "Отметить прочитанной · +20 XP"}</button>
               <a class="link action-link" href="#/lesson/${e(lesson.id)}">Открыть лекцию</a>
             </div>
             <p class="success" data-reward role="status"></p>
@@ -165,7 +167,7 @@ export async function renderTopic(id) {
             <div class="tight">${lessons.map(item => `
               <div class="feed-row">
                 <span>${e(item.title)}</span>
-                <a class="link action-link" href="#/lesson/${e(item.id)}">${item.completedAt ? "Прочитано" : "Читать"}</a>
+                <a class="link action-link" data-lesson-link="${e(item.id)}" href="#/lesson/${e(item.id)}">${isLessonRead(item) ? "Прочитано" : "Читать"}</a>
               </div>`).join("")}</div>
           `
         }) : ""}
@@ -199,15 +201,22 @@ export async function renderTopic(id) {
       try {
         const result = await api.complete(lesson.id);
         await refreshProfile();
+        lesson.completedAt = result.completedAt ?? new Date().toISOString();
+        const allRead = lessons.every(isLessonRead);
         complete.textContent = "Прочитано";
+        complete.classList.add("is-disabled");
         complete.disabled = true;
+        const badge = root.querySelector("[data-lesson-badge]");
+        if (badge) badge.textContent = "Прочитано";
+        const listLink = root.querySelector(`[data-lesson-link="${CSS.escape(String(lesson.id))}"]`);
+        if (listLink) listLink.textContent = "Прочитано";
         root.querySelector("[data-reward]").textContent = result.xpAwarded
-          ? `Начислено ${result.xpAwarded} XP. ${topic.assessments.length ? "Испытания доступны." : "Тема завершена."}`
+          ? `Начислено ${result.xpAwarded} XP. ${allRead ? (topic.assessments.length ? "Испытания доступны." : "Тема завершена.") : "Прочитайте оставшиеся лекции темы."}`
           : "XP за лекцию уже начислялись при первом прочтении.";
         // F01 fix: перерисовываем допуск явно, а не полагаемся на повторное присваивание того же hash.
         const accessContainer = root.querySelector("[data-access-section]");
         if (accessContainer) {
-          render(accessContainer, renderAccessSection(topic, true, active, nextTopic));
+          render(accessContainer, renderAccessSection(topic, allRead, active, nextTopic));
           const compare = accessContainer.querySelector("[data-compare]");
           if (compare) {
             compare.onclick = () => askDialog({
@@ -333,6 +342,7 @@ export async function renderAssessmentBrief(topicId, assessmentId) {
 
 export async function renderLesson(id) {
   const [lesson, rules, user] = await Promise.all([api.lesson(id), api.instructions(), refreshProfile()]);
+  const lessonDone = Boolean(lesson.completedAt) || lesson.awardedXp > 0;
   const mascot = mascotPanel({
     label: "Лекция",
     character: companionCharacter(user)
@@ -351,9 +361,9 @@ export async function renderLesson(id) {
         ${panel({ className: "lesson-content", children: `${markdown(lesson.contentMarkdown)}` })}
         <p data-error class="error" role="alert" hidden></p>
         <div class="actions">
-          <button type="button" class="button${lesson.awardedXp > 0 ? " is-disabled" : ""}" data-complete ${lesson.awardedXp > 0 ? "disabled" : ""}>
-            ${lesson.awardedXp > 0 ? "Прочитано" : `Отметить прочитанной · +${rules.lessonXp} XP`}</button>
-          <a class="button outline" href="#/topic/${e(lesson.topicId)}">К теме</a>
+          <button type="button" class="button${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
+            ${lessonDone ? "Прочитано" : `Отметить прочитанной · +${rules.lessonXp} XP`}</button>
+          ${buttonLink({ href: `#/topic/${lesson.topicId}`, label: "К теме", kind: "outline" })}
         </div>
         <p class="success" data-reward role="status"></p>
       </div>
@@ -371,6 +381,7 @@ export async function renderLesson(id) {
       const result = await api.complete(id);
       await refreshProfile();
       button.textContent = "Прочитано";
+      button.classList.add("is-disabled");
       root.querySelector("[data-reward]").textContent = result.xpAwarded
         ? `Получено ${result.xpAwarded} XP. Вернитесь к теме, чтобы продолжить обучение.`
         : "Отметка уже сохранена.";

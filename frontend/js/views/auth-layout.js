@@ -87,7 +87,7 @@ export function bindForm(root, onSubmit) {
     fieldset.disabled = true;
     clearError(root);
     const label = button.querySelector(".button-label") ?? button;
-    const originalLabel = label.textContent;
+    const originalNodes = Array.from(label.childNodes).map(node => node.cloneNode(true));
     label.textContent = "Отправка…";
     form.setAttribute("aria-busy", "true");
     try {
@@ -100,7 +100,7 @@ export function bindForm(root, onSubmit) {
       }
     } finally {
       fieldset.disabled = false;
-      label.textContent = originalLabel;
+      label.replaceChildren(...originalNodes);
       form.removeAttribute("aria-busy");
     }
   };
