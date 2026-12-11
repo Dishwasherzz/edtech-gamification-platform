@@ -46,6 +46,7 @@ public sealed class ApiFixture : IAsyncLifetime
         {
             services.AddSingleton<TimeProvider>(Clock);
             services.PostConfigure<GameOptions>(options => options.EnableExpiryWorker = false);
+            services.PostConfigure<AccountOptions>(options => options.RequireConsent = false);
         }));
         using var scope = Factory.Services.CreateScope();
         var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
