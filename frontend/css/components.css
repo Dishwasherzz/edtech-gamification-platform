@@ -15,8 +15,8 @@
   gap: var(--space-2);
   min-height: 48px;
   padding: var(--space-3) var(--space-6);
-  background: var(--accent-pink);
-  color: var(--text-inverse);
+  background: var(--pink-deep);
+  color: var(--text-primary);
   font-size: var(--fs-14);
   line-height: var(--lh-14);
   font-weight: 500;
@@ -36,10 +36,16 @@
   gap: var(--space-2);
 }
 
+.button-label,
+.button > * {
+  pointer-events: none;
+}
+
 /* Край кнопки (внутренняя обводка) */
 .button-edge {
   position: absolute;
   inset: 1px;
+  pointer-events: none;
   background: var(--bg-canvas);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
@@ -408,7 +414,7 @@ a.button.is-disabled {
 
 .status-message.success,
 p.success {
-  color: var(--accent-pink);
+  color: #34d399;
 }
 
 .status-message.error,
@@ -555,6 +561,7 @@ p.error {
 .stat .unit {
   font: var(--fs-14) var(--font-sans);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 /* Статистика награды */
@@ -965,14 +972,18 @@ p.error {
 .topic-row {
   position: relative;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 224px;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(120px, auto);
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-5);
   padding: var(--space-6);
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.topic-row > div {
+  min-width: 0;
 }
 
 .topic-row:not(.locked):hover {

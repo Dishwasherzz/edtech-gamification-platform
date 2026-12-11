@@ -1,14 +1,11 @@
-import { api } from "../api.js";
+﻿import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
-import { element, escapeHtml as e, progressBar, statusName, dateShort, shortModeName } from "../ui.js";
-import { statsGrid } from "../components/stats-grid.js";
-import { pageHead } from "../components/page-head.js";
-import { panel } from "../components/panel.js";
-import { actions } from "../components/actions.js";
+import { escapeHtml as e } from "../ui.js";
 import { historyTable } from "../components/history-table.js";
-import { buttonEdge, buttonLink } from "../components/button.js";
+import { cyberSegmentsBar } from "../components/topic-row.js";
 import { mascotMini } from "../mascot.js";
 import { companionCharacter, fullAsset, skinAsset } from "../assets.js";
+import { publicShell } from "../components/public-shell.js";
 
 export async function renderProfile(page = 1) {
   const active = await api.active();
@@ -36,66 +33,102 @@ export async function renderProfile(page = 1) {
   const skinImage = user.characterSkin ? skinAsset(user.characterSkin) : null;
   const heroImage = skinImage ?? fullAsset(character, "front");
 
-  const root = element(`
-    ${pageHead({
-      title: "Профиль",
-      description: `Разряд ${user.rank}${ranks ? ` из ${ranks}` : ""}${user.hero?.name ? ` · ${user.hero.name}` : ""}`,
-      actions: `${buttonLink({ href: "#/settings", label: "Настройки профиля", kind: "outline" })}
-        ${buttonLink({ href: nextCourse ? "#/" : "#/instructions", label: "Продолжить обучение" })}`
-    })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-profile">
+      <header class="cv-showcase__top cv-profile-head">
+        <div>
+          <span class="cv-eyebrow">Разряд ${e(user.rank)}${ranks ? ` из ${e(ranks)}` : ""}${user.hero?.name ? ` · ${e(user.hero.name)}` : ""}</span>
+          <h1 class="cv-page-title">Профиль</h1>
+        </div>
+        <div class="cv-btn-row">
+          <a class="cv-btn cv-btn--primary" href="${nextCourse ? "#/" : "#/instructions"}">Продолжить обучение</a>
+          <a class="cv-btn cv-btn--outline" href="#/settings">Настройки профиля</a>
+        </div>
+      </header>
 
-    <div class="grid-main">
-      <div class="stack">
-        ${panel({
-          children: `
-            <div class="row wrap">
-              <div class="character-art ${character}">
-                <img class="character-img character-full" src="${e(heroImage)}" alt="${e(user.displayName)}" width="80" height="88">
+      <div class="cv-profile-grid">
+        <div class="cv-profile-main">
+          <section class="cv-cyber-panel" aria-label="Карточка игрока">
+            <div class="cv-cyber-panel__body">
+              <div class="cv-profile-card">
+                <div class="cv-profile-card__art ${e(character)}">
+                  <img src="${e(heroImage)}" alt="${e(user.displayName)}" width="80" height="88">
+                </div>
+                <div class="cv-profile-card__info">
+                  <h2 class="cv-profile-card__name">${e(user.displayName)}</h2>
+                  ${user.email ? `<p class="cv-profile-card__email">${e(user.email)}</p>` : ""}
+                </div>
+                <div class="cv-profile-card__links">
+                  <a class="cv-inline-link" href="#/shop">Магазин скинов</a>
+                  <a class="cv-inline-link" href="#/character">Сменить персонажа</a>
+                </div>
               </div>
-              <div>
-                <h2 style="margin-bottom:4px">${e(user.displayName)}</h2>
-                <p class="small">${e(user.email ?? "")}</p>
+
+              <div class="cv-dash-stats cv-profile-stats">
+                <article class="cv-reward-tile">
+                  <span class="cv-reward-tile__label">Прогресс курса</span>
+                  <strong class="cv-reward-tile__val cv-reward-tile__val--pink">${e(percent)}%</strong>
+                </article>
+                <article class="cv-reward-tile">
+                  <span class="cv-reward-tile__label">Текущий разряд</span>
+                  <strong class="cv-reward-tile__val">${e(user.rank)}${ranks ? ` <small>/ ${e(ranks)}</small>` : ""}</strong>
+                </article>
+                <article class="cv-reward-tile">
+                  <span class="cv-reward-tile__label">Опыт</span>
+                  <strong class="cv-reward-tile__val cv-reward-tile__val--pink">${e(user.totalXp)} <small>XP</small></strong>
+                </article>
+                <article class="cv-reward-tile">
+                  <span class="cv-reward-tile__label">Баланс</span>
+                  <strong class="cv-reward-tile__val cv-reward-tile__val--blue">${e(user.coinsBalance)} <small>монет</small></strong>
+                </article>
               </div>
-              <a class="link action-link profile-shop-link" href="#/shop">Магазин скинов</a>
             </div>
-            <div class="gap"></div>
-            ${statsGrid({
-              items: [
-                { label: "Прогресс курса", value: percent, unit: "%" },
-                { label: "Текущий разряд", value: user.rank, unit: ranks ? `из ${ranks}` : "" },
-                { label: "Опыт", value: user.totalXp, unit: "XP" },
-                { label: "Баланс", value: user.coinsBalance, unit: "монет" }
-              ]
-            })}
-          `
-        })}
+          </section>
 
-        ${panel({
-          title: "История испытаний",
-          children: `
-            ${historyTable({ history })}
-            ${page > 1 || history.length === 20 ? `${actions({ children: `
-              ${page > 1 ? buttonLink({ href: `#/profile?page=${page - 1}`, label: "Назад", kind: "outline" }) : ""}
-              ${history.length === 20 ? buttonLink({ href: `#/profile?page=${page + 1}`, label: "Дальше", kind: "outline" }) : ""}
-            ` })}` : ""}
-          `
-        })}
-      </div>
+          <section aria-labelledby="profile-history-title">
+            <h2 class="cv-section-title" id="profile-history-title">История испытаний</h2>
+            <div class="cv-cyber-panel">
+              <div class="cv-cyber-panel__body cv-table-wrap">
+                ${historyTable({ history })}
+                ${page > 1 || history.length === 20 ? `
+                  <div class="cv-btn-row cv-profile-pager">
+                    ${page > 1 ? `<a class="cv-btn cv-btn--outline" href="#/profile?page=${page - 1}">Назад</a>` : ""}
+                    ${history.length === 20 ? `<a class="cv-btn cv-btn--outline" href="#/profile?page=${page + 1}">Дальше</a>` : ""}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </section>
+        </div>
 
-      <div class="stack">
-        ${user.nextRankXp ? panel({
-          title: "До следующего разряда",
-          children: `
-            <div class="between"><span>Разряд ${user.rank + 1}</span><strong class="num">${user.xpToNextRank ?? 0} XP</strong></div>
-            ${progressBar(user.rankProgressPercent, "Прогресс до следующего разряда")}
-            <p class="small" style="margin-top:12px">${user.totalXp} XP · следующий порог ${user.nextRankXp} XP</p>
-          `
-        }) : ""}
+        <aside class="cv-profile-aside" aria-label="Разряд и спутник">
+          ${user.nextRankXp ? `
+            <div class="cv-cyber-panel">
+              <div class="cv-cyber-panel__body cv-dash-rank">
+                <div class="cv-panel-head">
+                  <span class="cv-tag cv-tag--blue">Разряд ${e(user.rank)}</span>
+                  <span class="cv-dash-rank__next">до разряда ${e(user.rank + 1)}</span>
+                </div>
+                <h3 class="cv-panel-title">До следующего разряда</h3>
+                <div class="cv-dash-rank__value"><strong>${e(user.xpToNextRank ?? 0)} XP</strong></div>
+                <div class="cv-hp cv-dash-rank__bar">
+                  ${cyberSegmentsBar(user.rankProgressPercent ?? 0, "Прогресс до следующего разряда")}
+                  <strong class="cv-hp__value">${e(user.rankProgressPercent ?? 0)}%</strong>
+                </div>
+                <p class="cv-dash-rank__hint">${e(user.totalXp)} XP · следующий порог ${e(user.nextRankXp)} XP</p>
+              </div>
+            </div>
+          ` : ""}
 
-        <div class="mascot-column"></div>
+          <div class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="mascot-column"></div>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
-  `);
+  `, { profile: true, authenticated: true, userName: user.displayName ?? "" });
 
   const column = root.querySelector(".mascot-column");
   column.replaceChildren(mascot);

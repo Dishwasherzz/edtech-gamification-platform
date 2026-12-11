@@ -208,17 +208,17 @@
 
 /* Вход экранов и блоков */
 #app > * {
-  animation: view-in var(--dur-slow) var(--ease-out) both;
+  animation: view-in 180ms var(--ease-out) both;
 }
 
 #app > * > .page-head h1 {
-  animation: view-in-title var(--dur-slow) var(--ease-out) 60ms both;
+  animation: view-in-title 180ms var(--ease-out) both;
 }
 
 @keyframes view-in {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    opacity: 1;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -228,8 +228,8 @@
 
 @keyframes view-in-title {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    opacity: 1;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;

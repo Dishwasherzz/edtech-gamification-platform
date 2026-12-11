@@ -66,23 +66,46 @@ export const coinsWord = count => plural(count, "монета", "монеты", 
 // Модальное окно подтверждения. Возвращает значение нажатой кнопки.
 export function askDialog({ title, body, actions = [{ label: "ОК", value: "ok", kind: "button" }] }) {
   return new Promise(resolve => {
+    const usePublic = document.body.classList.contains("is-public-design");
     const dialog = document.createElement("dialog");
-    dialog.className = "modal";
+    dialog.className = usePublic ? "cv-dialog public-design" : "modal";
     const form = document.createElement("form");
     form.method = "dialog";
-    // Класс .modal-box в макете отсутствует; форма наследует стили от .modal.
-    render(form, `<h2>${escape(title)}</h2><div class="modal-body">${body}</div>`);
-    const row = document.createElement("div");
-    row.className = "actions";
-    for (const action of actions) {
-      const button = document.createElement("button");
-      button.className = `button ${action.kind ?? ""}`.trim();
-      button.value = action.value;
-      render(button, `<span class="button-edge" aria-hidden="true"></span><span class="button-label">${escape(action.label)}</span>`);
-      row.append(button);
+
+    if (usePublic) {
+      form.className = "cv-cyber-panel__body cv-dialog__body";
+      render(form, `<h2 class="cv-panel-title">${escape(title)}</h2><div class="cv-dialog__text">${body}</div>`);
+      const row = document.createElement("div");
+      row.className = "cv-btn-row cv-dialog__actions";
+      for (const action of actions) {
+        const button = document.createElement("button");
+        const isOutline = action.kind === "outline";
+        button.className = `cv-btn ${isOutline ? "cv-btn--outline" : "cv-btn--primary"}`;
+        button.value = action.value;
+        button.textContent = action.label;
+        row.append(button);
+      }
+      form.append(row);
+      const frame = document.createElement("div");
+      frame.className = "cv-cyber-panel";
+      frame.append(form);
+      dialog.append(frame);
+    } else {
+      // Класс .modal-box в макете отсутствует; форма наследует стили от .modal.
+      render(form, `<h2>${escape(title)}</h2><div class="modal-body">${body}</div>`);
+      const row = document.createElement("div");
+      row.className = "actions";
+      for (const action of actions) {
+        const button = document.createElement("button");
+        button.className = `button ${action.kind ?? ""}`.trim();
+        button.value = action.value;
+        render(button, `<span class="button-edge" aria-hidden="true"></span><span class="button-label">${escape(action.label)}</span>`);
+        row.append(button);
+      }
+      form.append(row);
+      dialog.append(form);
     }
-    form.append(row);
-    dialog.append(form);
+
     document.body.append(dialog);
     dialog.addEventListener("close", () => { dialog.remove(); resolve(dialog.returnValue); });
     dialog.addEventListener("click", event => {

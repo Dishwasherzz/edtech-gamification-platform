@@ -1,62 +1,92 @@
-import { api } from "../api.js";
+﻿import { api } from "../api.js";
 import { element, errorNotice } from "../ui.js";
-import { authLayout, field, passwordField, bindForm } from "./auth-layout.js";
-import { pageHead } from "../components/page-head.js";
-import { panel } from "../components/panel.js";
-import { buttonAction, buttonLink } from "../components/button.js";
+import { bindForm } from "./auth-layout.js";
+import { publicShell, publicAuthHero } from "../components/public-shell.js";
 
-const AUTH_TABS = `<a href="#/auth">Вход</a><a href="#/auth/register">Регистрация</a>`;
+const EYE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+function bindPasswordToggle(root) {
+  const reveal = root.querySelector("[data-password-toggle]");
+  if (!reveal) return;
+  reveal.onclick = () => {
+    const password = root.querySelector('input[name="newPassword"]');
+    const visible = password.type !== "text";
+    password.type = visible ? "text" : "password";
+    reveal.setAttribute("aria-pressed", String(visible));
+    reveal.setAttribute("aria-label", visible ? "Скрыть символы" : "Показать символы");
+  };
+}
 
 // Запрос письма со ссылкой для смены пароля.
 export function renderForgot() {
-  const root = authLayout({
-    pageTitle: "Восстановление доступа",
-    panelTitle: "Восстановление доступа",
-    story: "Укажите почту, с которой регистрировались.",
-    steps: ["Аккаунт", "Персонаж", "Обучение"],
-    tabs: AUTH_TABS,
-    formHtml: `
-      ${errorNotice("Не удалось отправить ссылку")}
-      <form novalidate>
-        <fieldset>
-          ${field({
-            label: "Электронная почта",
-            name: "email",
-            type: "email",
-            autocomplete: "email",
-            placeholder: "name@example.com",
-            max: 256
-          })}
-          <p class="small">Укажите почту, с которой регистрировались.</p>
-          ${buttonAction({ label: "Отправить ссылку", type: "submit" })}
-        </fieldset>
-      </form>
-    `,
-    altHtml: `<a class="link action-link" href="#/auth">Вернуться ко входу</a>`,
-  });
+  const root = publicShell(`
+    <div class="cv-main">
+      ${publicAuthHero({
+        title: "Восстановление",
+        id: "forgot-title",
+        illustration: "mascots-studying.png",
+        width: 684,
+        height: 617,
+        alt: "Два персонажа курса изучают электротехнику",
+        showSteps: false
+      })}
+
+      <section class="cv-panel" aria-label="Восстановление доступа">
+        <div class="cv-panel__body">
+          <div class="cv-tabs">
+            <a class="cv-tabs__item" href="#/auth">Вход</a>
+            <a class="cv-tabs__item" href="#/auth/register">Регистрация</a>
+          </div>
+          <div class="cv-register-error">${errorNotice("Не удалось отправить ссылку")}</div>
+          <form class="cv-form" novalidate>
+            <fieldset>
+              <div class="cv-form__fields">
+                <div class="cv-field">
+                  <label class="cv-field__label" for="forgot-email">Электронная почта</label>
+                  <div class="cv-field__box">
+                    <input id="forgot-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="256">
+                  </div>
+                  <p class="cv-field__hint">Укажите почту, с которой регистрировались.</p>
+                </div>
+                <div class="cv-submit">
+                  <button class="cv-submit__button" type="submit">Отправить ссылку</button>
+                </div>
+                <a class="cv-form__back" href="#/auth">Вернуться ко входу</a>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+    </div>
+  `, { login: true });
 
   return bindForm(root, async values => {
-    await api.forgotPassword(values.get("email").trim());
+    const email = values.get("email").trim();
+    if (!email) throw new Error("Введите электронную почту.");
+    await api.forgotPassword(email);
     window.location.hash = "#/auth/recovery/sent";
   });
 }
 
 // Письмо отправлено. Ответ не раскрывает, зарегистрирован ли адрес.
 export function renderRecoverySent() {
-  return element(`
-    ${pageHead({ title: "Проверьте почту", description: "Письмо для восстановления" })}
-
-    ${panel({
-      title: "Письмо для восстановления",
-      children: `
-        <p class="muted">Если на этот адрес зарегистрирован аккаунт, придёт письмо со ссылкой для смены пароля. Проверьте также папку «Спам».</p>
-        <div class="actions">
-          ${buttonLink({ href: "#/auth", label: "Ко входу" })}
-          ${buttonLink({ href: "#/auth/forgot", label: "Отправить ещё раз", kind: "outline" })}
+  return publicShell(`
+    <div class="cv-showcase cv-consent-declined">
+      <div class="cv-cyber-panel cv-state-card">
+        <div class="cv-cyber-panel__body">
+          <div class="cv-panel-head">
+            <span class="cv-tag cv-tag--blue">Восстановление</span>
+          </div>
+          <h1 class="cv-panel-title">Проверьте почту</h1>
+          <p class="cv-page-lead">Если на этот адрес зарегистрирован аккаунт, придёт письмо со ссылкой для смены пароля. Проверьте также папку «Спам».</p>
+          <div class="cv-btn-row">
+            <a class="cv-btn cv-btn--primary" href="#/auth">Ко входу</a>
+            <a class="cv-btn cv-btn--outline" href="#/auth/forgot">Отправить ещё раз</a>
+          </div>
         </div>
-      `
-    })}
-  `);
+      </div>
+    </div>
+  `, { login: true });
 }
 
 // Новый пароль по ссылке из письма.
@@ -66,30 +96,49 @@ export function renderReset(userId, token) {
     return element("");
   }
 
-  const root = authLayout({
-    pageTitle: "Новый пароль",
-    panelTitle: "Новый пароль",
-    story: "Создайте новый пароль для входа в аккаунт.",
-    steps: ["Аккаунт", "Персонаж", "Обучение"],
-    tabs: AUTH_TABS,
-    formHtml: `
-      ${errorNotice("Не удалось сохранить пароль")}
-      <form novalidate>
-        <fieldset>
-          ${passwordField({
-            label: "Новый пароль",
-            name: "newPassword",
-            autocomplete: "new-password",
-            placeholder: "Введите пароль",
-            hint: "От 8 символов, строчная и заглавная буквы, цифра."
-          })}
-          <p class="small">Создайте новый пароль для входа в аккаунт.</p>
-          ${buttonAction({ label: "Сохранить пароль", type: "submit" })}
-        </fieldset>
-      </form>
-    `,
-    altHtml: `<a class="link action-link" href="#/auth">Вернуться ко входу</a>`,
-  });
+  const root = publicShell(`
+    <div class="cv-main">
+      ${publicAuthHero({
+        title: "Новый пароль",
+        id: "reset-title",
+        illustration: "mascots-studying.png",
+        width: 684,
+        height: 617,
+        alt: "Два персонажа курса изучают электротехнику",
+        showSteps: false
+      })}
+
+      <section class="cv-panel" aria-label="Новый пароль">
+        <div class="cv-panel__body">
+          <div class="cv-tabs">
+            <a class="cv-tabs__item" href="#/auth">Вход</a>
+            <a class="cv-tabs__item" href="#/auth/register">Регистрация</a>
+          </div>
+          <div class="cv-register-error">${errorNotice("Не удалось сохранить пароль")}</div>
+          <form class="cv-form" novalidate>
+            <fieldset>
+              <div class="cv-form__fields">
+                <div class="cv-field">
+                  <label class="cv-field__label" for="reset-newPassword">Новый пароль</label>
+                  <div class="cv-field__box">
+                    <input id="reset-newPassword" name="newPassword" type="password" autocomplete="new-password" placeholder="Введите пароль" maxlength="128" required>
+                    <button class="cv-eye" type="button" data-password-toggle aria-label="Показать символы" aria-pressed="false" aria-controls="reset-newPassword">${EYE_SVG}</button>
+                  </div>
+                  <p class="cv-field__hint">От 8 символов, строчная и заглавная буквы, цифра.</p>
+                </div>
+                <div class="cv-submit">
+                  <button class="cv-submit__button" type="submit">Сохранить пароль</button>
+                </div>
+                <a class="cv-form__back" href="#/auth">Вернуться ко входу</a>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+    </div>
+  `, { login: true });
+
+  bindPasswordToggle(root);
 
   return bindForm(root, async values => {
     try {
@@ -106,32 +155,40 @@ export function renderReset(userId, token) {
 }
 
 export function renderResetDone() {
-  return element(`
-    ${pageHead({ title: "Пароль изменён", description: "Войдите заново" })}
-
-    ${panel({
-      title: "Войдите заново",
-      children: `
-        <p class="muted">Используйте новый пароль для входа в аккаунт.</p>
-        <div class="actions">${buttonLink({ href: "#/auth", label: "Перейти ко входу" })}</div>
-      `
-    })}
-  `);
+  return publicShell(`
+    <div class="cv-showcase cv-consent-declined">
+      <div class="cv-cyber-panel cv-state-card">
+        <div class="cv-cyber-panel__body">
+          <div class="cv-panel-head">
+            <span class="cv-tag cv-tag--blue">Готово</span>
+          </div>
+          <h1 class="cv-panel-title">Пароль изменён</h1>
+          <p class="cv-page-lead">Используйте новый пароль для входа в аккаунт.</p>
+          <div class="cv-btn-row">
+            <a class="cv-btn cv-btn--primary" href="#/auth">Перейти ко входу</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  `, { login: true });
 }
 
 export function renderResetInvalid() {
-  return element(`
-    ${pageHead({ title: "Ссылка недействительна", description: "Запросите новую ссылку" })}
-
-    ${panel({
-      title: "Запросите новую ссылку",
-      children: `
-        <p class="muted">Текущая ссылка уже использована или срок её действия истёк.</p>
-        <div class="actions">
-          ${buttonLink({ href: "#/auth/forgot", label: "Запросить ссылку" })}
-          ${buttonLink({ href: "#/auth", label: "Войти", kind: "outline" })}
+  return publicShell(`
+    <div class="cv-showcase cv-consent-declined">
+      <div class="cv-cyber-panel cv-state-card">
+        <div class="cv-cyber-panel__body">
+          <div class="cv-panel-head">
+            <span class="cv-tag cv-tag--pink">Ошибка ссылки</span>
+          </div>
+          <h1 class="cv-panel-title">Ссылка недействительна</h1>
+          <p class="cv-page-lead">Текущая ссылка уже использована или срок её действия истёк.</p>
+          <div class="cv-btn-row">
+            <a class="cv-btn cv-btn--primary" href="#/auth/forgot">Запросить ссылку</a>
+            <a class="cv-btn cv-btn--outline" href="#/auth">Войти</a>
+          </div>
         </div>
-      `
-    })}
-  `);
+      </div>
+    </div>
+  `, { login: true });
 }

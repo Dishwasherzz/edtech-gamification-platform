@@ -140,23 +140,36 @@ export function renderDemo() {
 
   function showAnswer(selected) {
     if (answered) return;
-    answered = true;
     const correct = Boolean(selected?.correct);
+
+    if (selected && !correct) {
+      const button = root.querySelector(`[data-option="${CSS.escape(selected.key)}"]`);
+      if (button && !button.disabled) {
+        button.disabled = true;
+        button.classList.add("wrong");
+        const badge = document.createElement("span");
+        badge.className = "cv-answer__result cv-answer__result--wrong answer-result";
+        badge.textContent = "Ошибка";
+        button.append(badge);
+      }
+      syncHp(100);
+      feedbackBox.hidden = false;
+      feedbackBox.classList.remove("is-correct");
+      feedbackBox.classList.add("is-wrong");
+      feedback.textContent = "Неверно — HP босса осталось прежним. Попробуйте другой вариант или нажмите «Показать ответ».";
+      return;
+    }
+
+    answered = true;
 
     root.querySelectorAll("[data-option]").forEach(button => {
       const option = DEMO.options.find(item => item.key === button.dataset.option);
       button.disabled = true;
       button.classList.toggle("correct", Boolean(option.correct));
-      button.classList.toggle("wrong", option === selected && !correct);
-      if (option.correct) {
+      if (option.correct && !button.querySelector(".answer-result")) {
         const badge = document.createElement("span");
         badge.className = "cv-answer__result answer-result";
         badge.textContent = "Верно";
-        button.append(badge);
-      } else if (option === selected && !correct) {
-        const badge = document.createElement("span");
-        badge.className = "cv-answer__result cv-answer__result--wrong answer-result";
-        badge.textContent = "Ошибка";
         button.append(badge);
       }
     });
@@ -168,9 +181,9 @@ export function renderDemo() {
 
     feedbackBox.hidden = false;
     feedbackBox.classList.toggle("is-correct", correct);
-    feedbackBox.classList.toggle("is-wrong", Boolean(selected) && !correct);
+    feedbackBox.classList.remove("is-wrong");
     feedback.textContent = selected
-      ? (correct ? "Верно! " : "Неверно — HP босса осталось прежним. ") + DEMO.explanation
+      ? "Верно! " + DEMO.explanation
       : "Решение показано. " + DEMO.explanation;
 
     reveal.disabled = true;

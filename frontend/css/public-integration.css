@@ -39,13 +39,24 @@ body.is-public-design #global-error:empty { display: none; }
 .public-design .cv-eye:hover { color: #ff6c8e; }
 .public-design .cv-register-error { margin-bottom: 18px; }
 .public-design .cv-unavailable { color: #ff8ba6; margin-bottom: 18px; }
+.public-design .cv-chip--profile { gap: 8px; padding-left: 10px; }
+.public-design .cv-chip__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  background: #10111c;
+  border: 1px solid rgb(255 255 255 / .45);
+  flex: none;
+}
 .public-design .modal-layer { inset: 0; z-index: 20; }
-.public-design a.button { color: var(--text-inverse); text-decoration: none; }
-.public-design a.button:hover { color: var(--text-inverse); }
+.public-design a.button { color: var(--text-primary); text-decoration: none; }
+.public-design a.button:hover { color: var(--text-primary); }
 .public-design a.button.outline,
 .public-design a.button.outline:hover { color: #ffffff; }
 
-/* Единая анимация кнопок и ссылок (как в основном приложении) для главной, входа, регистрации, выбора персонажа, хедера и футера */
+/* Единая анимация кнопок, ссылок, карточек и экранов (как в animations.css прошлой версии) */
 .public-design .cv-btn,
 .public-design .cv-chip,
 .public-design .cv-submit__button,
@@ -54,49 +65,205 @@ body.is-public-design #global-error:empty { display: none; }
 .public-design .cv-reset-btn,
 .public-design .cv-back,
 .public-design .cv-inline-link,
+.public-design .cv-consent__links button,
 .public-design .cv-eye,
 .public-design .cv-tabs__item,
+.public-design .cv-settings-nav__item,
 .public-design .cv-form__back,
 .public-design .cv-login__forgot,
 .public-design .cs-later,
 .public-design .cv-logo,
 .public-design .cv-burger,
 .public-design .cv-menu__nav a,
-.public-design .cv-footer a {
+.public-design .cv-footer a,
+.public-design .cv-topic-row__link {
   transition:
     transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
     color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .public-design .cv-btn:hover:not(:disabled):not(.is-disabled),
 .public-design .cv-chip:hover:not(:disabled):not(.is-disabled),
 .public-design .cv-submit__button:hover:not(:disabled):not(.is-disabled),
 .public-design .cs-confirm:hover:not(:disabled):not(.is-disabled),
-.public-design .cv-burger:hover {
+.public-design .cv-reset-btn:hover:not(:disabled),
+.public-design .cv-burger:hover,
+.public-design .cv-eye:hover {
   transform: scale(1.04);
+}
+
+.public-design .cv-answer:not(:disabled):hover {
+  transform: scale(1.02);
 }
 
 .public-design .cv-logo:hover,
 .public-design .cv-menu__nav a:hover,
-.public-design .cv-footer a:hover {
-  transform: scale(1.08);
+.public-design .cv-footer a:hover,
+.public-design .cv-back:hover,
+.public-design .cv-inline-link:hover,
+.public-design .cv-consent__links button:hover {
+  transform: scale(1.06);
 }
 
 .public-design .cv-btn:active:not(:disabled):not(.is-disabled),
 .public-design .cv-chip:active:not(:disabled):not(.is-disabled),
 .public-design .cv-submit__button:active:not(:disabled):not(.is-disabled),
 .public-design .cs-confirm:active:not(:disabled):not(.is-disabled),
+.public-design .cv-reset-btn:active:not(:disabled),
+.public-design .cv-answer:not(:disabled):active,
 .public-design .cv-tabs__item:active,
+.public-design .cv-settings-nav__item:active,
 .public-design .cv-form__back:active,
 .public-design .cv-login__forgot:active,
 .public-design .cs-later:active,
+.public-design .cv-back:active,
+.public-design .cv-inline-link:active,
+.public-design .cv-consent__links button:active,
 .public-design .cv-logo:active,
 .public-design .cv-burger:active,
 .public-design .cv-menu__nav a:active,
 .public-design .cv-footer a:active {
   transform: translateY(2px) scale(0.98);
+}
+
+/* Вход экранов и заголовков */
+.public-design .cv-showcase,
+.public-design .cv-main,
+.public-design .cs-page {
+  animation: view-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.public-design .cv-page-title,
+.public-design .cv-hero__title,
+.public-design .cs-title {
+  animation: view-in-title 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Поочерёдное появление строк тем */
+.public-design .cv-topic-list .cv-topic-row {
+  animation: view-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.public-design .cv-topic-list .cv-topic-row:nth-child(1) { animation-delay: 80ms; }
+.public-design .cv-topic-list .cv-topic-row:nth-child(2) { animation-delay: 130ms; }
+.public-design .cv-topic-list .cv-topic-row:nth-child(3) { animation-delay: 180ms; }
+.public-design .cv-topic-list .cv-topic-row:nth-child(4) { animation-delay: 230ms; }
+
+/* Уведомления, статусы, переключение вкладок и опасная зона */
+.public-design .cv-dash-alert,
+.public-design .cv-shop-notice:not([hidden]),
+.public-design .cv-settings-status:not(:empty),
+.public-design .cv-danger-zone:not([hidden]),
+.public-design [data-panel]:not([hidden]),
+.public-design .cv-demo__feedback-wrap:not([hidden]) {
+  animation: notice-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Модальные окна и мобильное меню */
+.public-design .cv-modal-layer {
+  animation: scrim-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.public-design .cv-guest-modal {
+  animation: modal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+dialog.cv-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-width: 560px;
+  max-height: calc(100vh - 32px);
+  min-height: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  animation: modal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog.cv-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.cv-dialog::backdrop {
+  background: rgb(8 8 14 / 0.84);
+  backdrop-filter: blur(6px);
+  animation: scrim-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog.cv-dialog .cv-cyber-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  min-height: 0;
+}
+
+dialog.cv-dialog .cv-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100vh - 36px);
+  min-height: 0;
+}
+
+dialog.cv-dialog .cv-dialog__text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+dialog.cv-dialog .cv-dialog__text .compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+dialog.cv-dialog .cv-dialog__text .compare article {
+  padding: 14px;
+  background: var(--input);
+  border-left: 3px solid var(--pink);
+}
+
+dialog.cv-dialog .cv-dialog__text .compare h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: #fff;
+}
+
+dialog.cv-dialog .cv-dialog__actions {
+  margin-top: 4px;
+}
+
+.public-design .cv-menu.cv-is-open {
+  animation: menu-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Спутник и шкала прогресса */
+.public-design .mascot-sprite {
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-design .cv-hp__bar i {
+  transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-design *,
+  .public-design *::before,
+  .public-design *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 @media (max-width: 380px) {

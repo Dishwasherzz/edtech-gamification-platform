@@ -1,13 +1,12 @@
-import { api } from "../api.js";
+﻿import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
-import { element, escapeHtml as e, progressBar, statusName } from "../ui.js";
-import { topicRow } from "../components/topic-row.js";
-import { pageHead } from "../components/page-head.js";
-import { panel } from "../components/panel.js";
+import { escapeHtml as e, statusName } from "../ui.js";
+import { cyberSegmentsBar, cyberTopicRow } from "../components/topic-row.js";
 import { companionCharacter } from "../assets.js";
 import { mascotPanel, mountMascot } from "../mascot.js";
+import { publicShell } from "../components/public-shell.js";
 
-// Полный каталог тем. Главная показывает только ближайшие, здесь — все сразу.
+// Полный каталог тем. Главная показывает маршрут, здесь — все курсы и темы.
 export async function renderTopics() {
   const [user, courses] = await Promise.all([refreshProfile(), api.courses()]);
   const lists = await Promise.all(courses.map(course => api.topics(course.id)));
@@ -23,32 +22,54 @@ export async function renderTopics() {
     character: companionCharacter(user)
   });
 
-  const root = element(`
-    ${pageHead({
-      title: "Темы курса",
-      description: `${totals.done ? `Пройдена ${totals.done} тема из ${totals.topics}` : `Всего ${totals.topics} тем`} · ${percent}%`
-    })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-topics">
+      <header class="cv-showcase__top">
+        <span class="cv-eyebrow">Каталог программы</span>
+        <h1 class="cv-page-title">Темы курса</h1>
+        <p class="cv-page-lead">${totals.done ? `Пройдена ${e(totals.done)} тема из ${e(totals.topics)}` : `Всего ${e(totals.topics)} тем`} · ${e(percent)}%</p>
+      </header>
 
-    <div class="grid-main">
-      <div class="stack">
-        ${courses.length ? courses.map((course, index) => `
-          <section class="stack">
-            <div class="between">
-              <h2>${e(course.title)}</h2>
-              <span class="num subtle">${course.progressPercent}%</span>
+      <div class="cv-topics-grid">
+        <div class="cv-topics-main">
+          ${courses.length ? courses.map((course, index) => `
+            <section class="cv-topics-course" aria-labelledby="course-${e(course.id)}">
+              <div class="cv-topics-course__head">
+                <h2 class="cv-section-title" id="course-${e(course.id)}">${e(course.title)}</h2>
+                <span class="cv-topics-course__pct">${e(course.progressPercent)}%</span>
+              </div>
+              ${course.description ? `<p class="cv-topics-course__desc">${e(course.description)}</p>` : ""}
+              <div class="cv-hp cv-topics-course__progress">
+                <span class="cv-hp__label">Тем пройдено: ${e(course.completedTopics)} из ${e(course.totalTopics)}</span>
+                ${cyberSegmentsBar(course.progressPercent, `Прогресс курса ${course.title}`)}
+              </div>
+              <div class="cv-cyber-panel">
+                <div class="cv-cyber-panel__body">
+                  ${lists[index]?.length
+                    ? `<div class="cv-topic-list">${lists[index].map((topic, itemIndex) => cyberTopicRow(topic, itemIndex, { statusName })).join("")}</div>`
+                    : `<p class="cv-empty-note">В этом курсе пока нет опубликованных тем.</p>`}
+                </div>
+              </div>
+            </section>
+          `).join("") : `
+            <div class="cv-cyber-panel">
+              <div class="cv-cyber-panel__body">
+                <p class="cv-empty-note">Пока нет опубликованных тем.</p>
+              </div>
             </div>
-            <p class="muted">${e(course.description)}</p>
-            ${progressBar(course.progressPercent, `Прогресс курса ${course.title}`)}
-            <p class="small">Тем пройдено: ${course.completedTopics} из ${course.totalTopics}</p>
-            <div class="tight">${lists[index].map((topic, itemIndex) => topicRow(topic, itemIndex, { statusName })).join("")}</div>
-          </section>`).join("")
+          `}
+        </div>
 
-          : panel({ title: "", children: `<p class="muted">Пока нет опубликованных тем.</p>` })}
+        <aside class="cv-topics-aside" aria-label="Наставник">
+          <div class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="mascot-column"></div>
+            </div>
+          </div>
+        </aside>
       </div>
-
-      <div class="stack"><div class="mascot-column"></div></div>
     </div>
-  `);
+  `, { topics: true, authenticated: true, userName: user.displayName ?? "" });
 
   mountMascot(root.querySelector(".mascot-column"), mascot);
   root.dispose = () => mascot.dispose?.();

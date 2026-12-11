@@ -23,13 +23,13 @@ export function renderAuth() {
               <div class="cv-form__fields">
               <div class="cv-field">
                 <label class="cv-field__label" for="email">Электронная почта</label>
-                <div class="cv-field__box"><input id="email" name="email" type="email" autocomplete="username" placeholder="name@example.com" maxlength="256" required></div>
+                <div class="cv-field__box"><input id="email" name="email" type="email" autocomplete="username" placeholder="name@example.com" maxlength="256"></div>
               </div>
               <div class="cv-field">
                 <label class="cv-field__label" for="password">Пароль</label>
                 <div class="cv-field__box">
-                  <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" maxlength="128" required>
-                  <button class="cv-eye" type="button" data-password-toggle aria-label="Показать пароль" aria-pressed="false" aria-controls="password">
+                  <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" maxlength="128">
+                  <button class="cv-eye" type="button" data-password-toggle aria-label="Показать символы" aria-pressed="false" aria-controls="password">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
                 </div>
@@ -51,11 +51,15 @@ export function renderAuth() {
     const visible = password.type !== "text";
     password.type = visible ? "text" : "password";
     reveal.setAttribute("aria-pressed", String(visible));
-    reveal.setAttribute("aria-label", visible ? "Скрыть пароль" : "Показать пароль");
+    reveal.setAttribute("aria-label", visible ? "Скрыть символы" : "Показать символы");
   };
 
   return bindForm(root, async values => {
-    await api.login(values.get("email").trim(), values.get("password"));
+    const email = values.get("email").trim();
+    const password = values.get("password");
+    if (!email) throw new Error("Введите электронную почту.");
+    if (!password) throw new Error("Введите пароль.");
+    await api.login(email, password);
     await refreshProfile();
     window.location.hash = "#/";
   });

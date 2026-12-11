@@ -1,10 +1,28 @@
 let csrfToken;
 
+const IDENTITY_ERRORS = {
+  "Invalid credentials.": "Неверный email или пароль.",
+  "Passwords must be at least 8 characters.": "Пароль должен содержать не менее 8 символов.",
+  "Passwords must have at least one non alphanumeric character.": "Пароль должен содержать хотя бы один спецсимвол.",
+  "Passwords must have at least one digit ('0'-'9').": "Пароль должен содержать хотя бы одну цифру (0–9).",
+  "Passwords must have at least one lowercase ('a'-'z').": "Пароль должен содержать хотя бы одну строчную латинскую букву (a–z).",
+  "Passwords must have at least one uppercase ('A'-'Z').": "Пароль должен содержать хотя бы одну заглавную латинскую букву (A–Z)."
+};
+
+function localizeErrorText(text) {
+  if (!text) return "";
+  let result = String(text);
+  for (const [en, ru] of Object.entries(IDENTITY_ERRORS)) {
+    result = result.replaceAll(en, ru);
+  }
+  return result;
+}
+
 export class ApiError extends Error {
   constructor(status, problem) {
     const errors = problem.errors || {};
-    const validation = Object.values(errors).flat().join(" ");
-    const title = problem.title === "Invalid credentials." ? "Неверный email или пароль." : problem.title;
+    const validation = localizeErrorText(Object.values(errors).flat().join(" "));
+    const title = localizeErrorText(problem.title);
     super(validation || title || `Не удалось выполнить запрос (${status}).`);
     this.status = status;
     this.code = problem.code;

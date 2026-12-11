@@ -1,15 +1,12 @@
-import { publicHome } from "../components/public-shell.js";
+﻿import { publicHome, publicShell } from "../components/public-shell.js";
 import { api } from "../api.js";
 import { state, refreshProfile } from "../state.js";
-import { element, escapeHtml as e, progressBar, statusName } from "../ui.js";
-import { topicRow } from "../components/topic-row.js";
-import { statsGrid } from "../components/stats-grid.js";
-import { pageHead } from "../components/page-head.js";
-import { panel } from "../components/panel.js";
-import { actions } from "../components/actions.js";
+import { element, escapeHtml as e } from "../ui.js";
+import { cyberSegmentsBar, cyberTopicRow } from "../components/topic-row.js";
 import { buttonLink } from "../components/button.js";
 import { companionCharacter } from "../assets.js";
 import { mascotPanel, mountMascot } from "../mascot.js";
+import { statusName } from "../ui.js";
 
 // Гостевая главная: механика курса, пример уровня и маршрут без аккаунта.
 async function renderGuestHome() {
@@ -20,14 +17,19 @@ async function renderGuestHome() {
 export async function renderGuestGate() {
   const view = await renderGuestHome();
   view.append(element(`
-    <div class="modal-layer">
-      <section class="modal">
-        <h2>Войдите, чтобы начать курс</h2>
-        <p>Лекции, испытания и личный прогресс доступны после входа. Пример уровня можно посмотреть без аккаунта.</p>
-        <div class="actions">
-          ${buttonLink({ href: "#/auth", label: "Войти" })}
-          ${buttonLink({ href: "#/auth/register", label: "Регистрация", kind: "outline" })}
-          <a class="link action-link" href="#/demo">Остаться в демо</a>
+    <div class="modal-layer cv-modal-layer">
+      <section class="cv-cyber-panel cv-guest-modal" role="dialog" aria-modal="true" aria-labelledby="guest-gate-title">
+        <div class="cv-cyber-panel__body">
+          <div class="cv-panel-head">
+            <span class="cv-tag cv-tag--pink">Требуется вход</span>
+          </div>
+          <h2 class="cv-panel-title" id="guest-gate-title">Войдите, чтобы начать курс</h2>
+          <p class="cv-page-lead">Лекции, испытания и личный прогресс доступны после входа. Пример уровня можно посмотреть без аккаунта.</p>
+          <div class="cv-btn-row">
+            <a class="cv-btn cv-btn--primary" href="#/auth">Войти</a>
+            <a class="cv-btn cv-btn--outline" href="#/auth/register">Регистрация</a>
+            <a class="cv-inline-link" href="#/demo">Остаться в демо</a>
+          </div>
         </div>
       </section>
     </div>
@@ -37,7 +39,6 @@ export async function renderGuestGate() {
 
 export async function renderDashboard() {
   if (!state.isAuth) return renderGuestHome();
-
 
   const [user, courses, active, rules] = await Promise.all([
     refreshProfile(),
@@ -92,61 +93,138 @@ export async function renderDashboard() {
     journeyStep = "next";
   }
 
+  // На главной показываем только актуальный фокус (текущую доступную и ближайшую следующую тему),
+  // а полный каталог остаётся на странице «Темы курса» (#/topics).
+  const availableIndex = topics.findIndex(topic => topic.status === "Available");
+  const focusTopics = availableIndex >= 0
+    ? topics.slice(availableIndex, availableIndex + 2)
+    : topics.slice(-2);
+
   // Событие и подсказка связаны: панель сама берёт настроение и реплику персонажа.
   const mascot = mascotPanel({
     label: active ? "Идёт испытание" : "Готов к занятию",
     character: companionCharacter(user)
   });
 
-  const root = element(`
-    ${pageHead({ title: headline, description, actions: buttonLink({ href: ctaHref, label: ctaLabel }) })}
-
-    ${active ? `<div class="notice info">Незавершённое испытание ждёт. <a class="link action-link" href="#/attempt/${e(active.id)}">Вернуться к попытке</a></div>` : ""}
-
-    <div class="grid-main">
-      <div class="stack">
-        ${statsGrid({
-          items: [
-            { label: "Прогресс курса", value: overall, unit: "%" },
-            { label: "Текущий разряд", value: user.rank, unit: ranks ? `из ${ranks}` : "" },
-            { label: "Опыт", value: user.totalXp, unit: "XP" },
-            { label: "Баланс", value: user.coinsBalance, unit: "монет" }
-          ]
-        })}
-
-        ${panel({
-          children: `
-            <div class="between">
-              <h2>Маршрут курса</h2>
-            </div>
-            <div class="step-line">
-              <span class="${journeyStep === "lesson" ? "selected" : ""}">Лекция</span>
-              <span aria-hidden="true">→</span>
-              <span class="${journeyStep === "attempt" ? "selected" : ""}">Испытание</span>
-              <span aria-hidden="true">→</span>
-              <span class="${journeyStep === "next" ? "selected" : ""}">Следующая тема</span>
-            </div>
-            <div class="gap"></div>
-            ${topics.length ? `<div class="tight">${topics.map((topic, index) => topicRow(topic, index, { statusName })).join("")}</div>`
-              : `<p class="muted">Пока нет опубликованных тем.</p>`}
-          `
-        })}
+  const rankBlock = user.nextRankXp
+    ? `
+      <div class="cv-panel-head">
+        <span class="cv-tag cv-tag--blue">Разряд ${e(user.rank)}</span>
+        <span class="cv-dash-rank__next">до разряда ${e(user.rank + 1)}</span>
       </div>
+      <h3 class="cv-panel-title">До следующего разряда</h3>
+      <div class="cv-dash-rank__value"><strong>${e(user.xpToNextRank ?? 0)} XP</strong></div>
+      <div class="cv-hp cv-dash-rank__bar">
+        ${cyberSegmentsBar(user.rankProgressPercent ?? 0, "Прогресс до следующего разряда")}
+        <strong class="cv-hp__value">${e(user.rankProgressPercent ?? 0)}%</strong>
+      </div>
+      <p class="cv-dash-rank__hint">${e(user.totalXp)} XP · следующий порог ${e(user.nextRankXp)} XP</p>
+    `
+    : `
+      <div class="cv-panel-head">
+        <span class="cv-tag cv-tag--pink">Разряд ${e(user.rank)}</span>
+      </div>
+      <h3 class="cv-panel-title">Высший разряд</h3>
+      <p class="cv-dash-rank__hint">Достигнут максимальный разряд курса.</p>
+    `;
 
-      <div class="stack">
-        ${user.nextRankXp ? panel({
-          title: "До следующего разряда",
-          children: `
-            <div class="between"><span>Разряд ${user.rank + 1}</span><strong class="num">${user.xpToNextRank ?? 0} XP</strong></div>
-            <div class="bar"><div class="bar-fill" style="width:${user.rankProgressPercent ?? 0}%"></div></div>
-            <p class="small" style="margin-top:12px">${user.totalXp} XP · следующий порог ${user.nextRankXp} XP</p>
-          `
-        }) : panel({ title: "Высший разряд", children: `<p class="muted">Достигнут максимальный разряд курса.</p>` })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-dash">
+      <section class="cv-dash-hero" aria-labelledby="dash-title">
+        <div class="cv-dash-hero__copy">
+          <span class="cv-eyebrow">${e(course?.title ?? "Личный кабинет курса")}</span>
+          <h1 class="cv-page-title" id="dash-title">${e(headline)}</h1>
+          <p class="cv-page-lead">${e(description)}</p>
+          ${active ? `
+            <div class="cv-dash-alert" role="status">
+              <span class="cv-tag cv-tag--pink">Активная попытка</span>
+              <span>Незавершённое испытание ждёт.</span>
+              <a class="cv-inline-link" href="#/attempt/${e(active.id)}">Вернуться к попытке</a>
+            </div>
+          ` : ""}
+          <div class="cv-btn-row">
+            <a class="cv-btn cv-btn--primary" href="${e(ctaHref)}">${e(ctaLabel)}</a>
+            <a class="cv-btn cv-btn--outline" href="#/topics">Все темы</a>
+          </div>
+        </div>
 
-        <div class="mascot-column"></div>
+        <div class="cv-cyber-panel cv-dash-hero__mascot">
+          <div class="cv-cyber-panel__body">
+            <div class="mascot-column"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cv-dash-stats" aria-label="Показатели прогресса">
+        <article class="cv-reward-tile">
+          <span class="cv-reward-tile__label">Прогресс курса</span>
+          <strong class="cv-reward-tile__val cv-reward-tile__val--pink">${e(overall)}%</strong>
+          <span class="cv-reward-tile__note">${e(totals.done)} из ${e(totals.topics)} тем</span>
+        </article>
+        <article class="cv-reward-tile">
+          <span class="cv-reward-tile__label">Текущий разряд</span>
+          <strong class="cv-reward-tile__val">${e(user.rank)}</strong>
+          <span class="cv-reward-tile__note">${ranks ? `из ${e(ranks)}` : "уровень допуска"}</span>
+        </article>
+        <article class="cv-reward-tile">
+          <span class="cv-reward-tile__label">Опыт</span>
+          <strong class="cv-reward-tile__val cv-reward-tile__val--pink">${e(user.totalXp)}</strong>
+          <span class="cv-reward-tile__note">XP за лекции и бои</span>
+        </article>
+        <article class="cv-reward-tile">
+          <span class="cv-reward-tile__label">Баланс</span>
+          <strong class="cv-reward-tile__val cv-reward-tile__val--blue">${e(user.coinsBalance)}</strong>
+          <span class="cv-reward-tile__note">монет на скины</span>
+        </article>
+      </section>
+
+      <div class="cv-dash-grid">
+        <section class="cv-dash-route" aria-labelledby="dash-route-title">
+          <h2 class="cv-section-title" id="dash-route-title">Маршрут курса</h2>
+
+          <ol class="cv-pipeline" aria-label="Этапы прохождения темы">
+            <li class="cv-pipeline__item${journeyStep === "lesson" ? " cv-pipeline__item--active" : ""}">
+              <b>01 · Лекция</b>
+              <span>Изучите теорию и отметьте чтение</span>
+            </li>
+            <li class="cv-pipeline__item${journeyStep === "attempt" ? " cv-pipeline__item--active" : ""}">
+              <b>02 · Испытание</b>
+              <span>Босс-тест или аварийный сценарий</span>
+            </li>
+            <li class="cv-pipeline__item${journeyStep === "next" ? " cv-pipeline__item--active" : ""}">
+              <b>03 · Следующая тема</b>
+              <span>Победа открывает следующий этап</span>
+            </li>
+          </ol>
+
+          <div class="cv-cyber-panel cv-dash-topics-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="cv-panel-head">
+                <span class="cv-tag cv-tag--blue">Ближайшие шаги</span>
+                <span class="cv-dash-rank__next">${e(totals.done)} из ${e(totals.topics)} пройдено</span>
+              </div>
+              ${focusTopics.length
+                ? `<div class="cv-topic-list">${focusTopics.map((topic, idx) => cyberTopicRow(topic, (availableIndex >= 0 ? availableIndex : Math.max(0, topics.length - focusTopics.length)) + idx, { statusName })).join("")}</div>`
+                : `<p class="cv-empty-note">Пока нет опубликованных тем.</p>`}
+              ${topics.length > focusTopics.length ? `
+                <div class="cv-dash-topics-foot">
+                  <a class="cv-inline-link" href="#/topics">Смотреть все темы курса (${e(topics.length)})</a>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        </section>
+
+        <aside class="cv-dash-aside" aria-label="Прогресс разряда">
+          <div class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body cv-dash-rank">
+              ${rankBlock}
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
-  `);
+  `, { dashboard: true, authenticated: true, userName: user.displayName ?? "" });
 
   mountMascot(root.querySelector(".mascot-column"), mascot);
   root.dispose = () => mascot.dispose?.();

@@ -1,12 +1,15 @@
-import { api } from "../api.js";
+﻿import { api } from "../api.js";
 import { state, clearSession, refreshProfile, setMascotVisible } from "../state.js";
-import { element, escapeHtml as e, askDialog } from "../ui.js";
-import { pageHead } from "../components/page-head.js";
-import { panel } from "../components/panel.js";
-import { buttonLink } from "../components/button.js";
+import { escapeHtml as e, askDialog } from "../ui.js";
+import { publicShell } from "../components/public-shell.js";
 
 // Правила Identity на сервере: длина от 8 символов, строчная и заглавная буквы, цифра.
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[\S]{8,128}$/;
+const HERO_DISPLAY_NAMES = { phase: "Алекс", ampere: "Мира" };
+function heroDisplayName(hero) {
+  if (!hero) return "не выбран";
+  return HERO_DISPLAY_NAMES[hero.key] ?? hero.name ?? "не выбран";
+}
 const TABS = [
   { key: "account", label: "Аккаунт" },
   { key: "password", label: "Пароль" },
@@ -14,146 +17,184 @@ const TABS = [
   { key: "data", label: "Персональные данные" }
 ];
 
+const EYE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const LOCK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+
 export async function renderSettings(tab = "account") {
   const user = await refreshProfile();
   const active = TABS.some(item => item.key === tab) ? tab : "account";
 
-  const root = element(`
-    ${pageHead({
-      title: "Настройки профиля",
-      description: TABS.find(item => item.key === active).label,
-      actions: `<a class="link action-link" href="#/profile">К профилю</a>`
-    })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-settings">
+      <header class="cv-showcase__top cv-profile-head">
+        <div>
+          <span class="cv-eyebrow">Управление аккаунтом</span>
+          <h1 class="cv-page-title">Настройки профиля</h1>
+          <p class="cv-page-lead" data-tab-label>${e(TABS.find(item => item.key === active).label)}</p>
+        </div>
+        <div class="cv-btn-row">
+          <a class="cv-btn cv-btn--outline" href="#/profile">К профилю</a>
+        </div>
+      </header>
 
-    <div class="settings-layout">
-      <nav class="settings-side" aria-label="Разделы настроек">
-        ${TABS.map(item => `<button type="button" class="settings-item${item.key === active ? " selected" : ""}" data-tab="${item.key}"><span>${e(item.label)}</span></button>`).join("")}
-      </nav>
+      <div class="cv-settings-grid">
+        <aside class="cv-cyber-panel cv-settings-nav-panel">
+          <nav class="cv-cyber-panel__body cv-settings-nav" aria-label="Разделы настроек">
+            ${TABS.map(item => `
+              <button type="button" class="cv-settings-nav__item${item.key === active ? " is-active" : ""}" data-tab="${item.key}">
+                <span>${e(item.label)}</span>
+              </button>
+            `).join("")}
+          </nav>
+        </aside>
 
-      <div class="settings-content">
-        <section class="panel" data-panel="account" ${active === "account" ? "" : "hidden"}>
-          <h2>Никнейм и почта</h2>
-          <p data-error class="error" role="alert" hidden></p>
-          <div class="tight">
-            <label class="field">
-              <span>Никнейм</span>
-              <input name="displayName" type="text" maxlength="20" value="${e(user.displayName)}" autocomplete="nickname" required>
-              <span class="field-note">От 3 до 20 букв, цифр, дефисов или подчёркиваний.</span>
-            </label>
-            <label class="field">
-              <span>Электронная почта</span>
-              <input name="email" type="email" value="${e(user.email ?? "")}" readonly>
-              <span class="field-note">Почта используется для входа и восстановления</span>
-            </label>
-          </div>
-          <div class="actions"><button type="button" class="button" data-save-nickname>Сохранить изменения</button></div>
-          <p class="success" data-status role="status"></p>
-
-          <div class="rule"></div>
-
-          <h2>Персонаж</h2>
-          <div class="settings-row">
-            <p>Сейчас: ${e(user.hero?.name ?? "не выбран")}. Выбор не меняет задания или награды.</p>
-          </div>
-        </section>
-
-        <section class="panel" data-panel="password" ${active === "password" ? "" : "hidden"}>
-          <h2>Смена пароля</h2>
-          <p data-error class="error" role="alert" hidden></p>
-          <div class="tight">
-            <label class="field field-password">
-              <span>Текущий пароль</span>
-              <div class="field-value">
-                <input name="currentPassword" type="password" maxlength="128" autocomplete="current-password" required>
+        <div class="cv-cyber-panel cv-settings-content">
+          <div class="cv-cyber-panel__body">
+            <section class="cv-settings-panel" data-panel="account" ${active === "account" ? "" : "hidden"}>
+              <h2 class="cv-panel-title">Никнейм и почта</h2>
+              <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
+              <div class="cv-settings-fields">
+                <div class="cv-field">
+                  <label class="cv-field__label" for="settings-displayName">Никнейм</label>
+                  <div class="cv-field__box">
+                    <input id="settings-displayName" name="displayName" type="text" maxlength="20" value="${e(user.displayName)}" autocomplete="nickname" required>
+                  </div>
+                  <span class="cv-field__hint">От 3 до 20 букв, цифр, дефисов или подчёркиваний.</span>
+                </div>
+                <div class="cv-field">
+                  <label class="cv-field__label" for="settings-email">Электронная почта</label>
+                  <div class="cv-field__box cv-field__box--readonly">
+                    <input id="settings-email" name="email" type="email" value="${e(user.email ?? "")}" readonly>
+                    <span class="cv-field__lock" title="Только для чтения" aria-hidden="true">${LOCK_SVG}</span>
+                  </div>
+                  <span class="cv-field__hint">Только для чтения · используется для входа и восстановления</span>
+                </div>
               </div>
-              <span class="field-note" data-hint="currentPassword"></span>
-            </label>
-            <label class="field field-password">
-              <span>Новый пароль</span>
-              <div class="field-value">
-                <input name="newPassword" type="password" maxlength="128" autocomplete="new-password" required>
-                <a class="action-link reveal" data-reveal href="#">Показать</a>
+              <div class="cv-btn-row">
+                <button type="button" class="cv-btn cv-btn--primary" data-save-nickname>Сохранить изменения</button>
               </div>
-              <span class="field-note">От 8 символов, строчная и заглавная буквы, цифра.</span>
-            </label>
-          </div>
-          <div class="actions"><button type="button" class="button" data-save-password>Сохранить пароль</button></div>
-          <p class="success" data-status role="status"></p>
-        </section>
+              <p class="cv-settings-status" data-status role="status"></p>
 
-        <section class="panel" data-panel="mascot" ${active === "mascot" ? "" : "hidden"}>
-          <h2>Видимость спутника</h2>
-          <p data-error class="error" role="alert" hidden></p>
-          <div class="settings-row">
-            <div>
-              <span class="switch-label">Показывать спутника</span>
-              <p>${state.mascotVisible
-                ? "Включено · подсказки по запросу"
-                : "Выключено · курс и награды без изменений. Спутник и его пункт меню скрыты."}</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" data-mascot-visible ${state.mascotVisible ? "checked" : ""}>
-              <span class="toggle${state.mascotVisible ? " on" : ""}"><span></span></span>
-            </label>
-          </div>
+              <div class="cv-settings-rule"></div>
 
-          <div class="rule"></div>
-
-          <h2>Персонаж</h2>
-          <div class="settings-row">
-            <p>Внешность не меняет механику курса. Сейчас: ${e(user.hero?.name ?? "не выбран")}.</p>
-          </div>
-
-          <div class="rule"></div>
-        </section>
-
-        <section class="panel" data-panel="data" ${active === "data" ? "" : "hidden"}>
-          <h2>Персональные данные</h2>
-          <p data-error class="error" role="alert" hidden></p>
-          <p class="muted">Сведения об аккаунте и прохождении курса не видны другим пользователям.</p>
-          <div class="settings-row">
-            <p>Прочитать согласие на обработку данных.</p>
-            <a class="link action-link" href="#/consent">Читать согласие</a>
-          </div>
-          <div class="settings-row">
-            <p>Отзыв согласия — это удаление аккаунта: доступ, история испытаний и накопленный прогресс будут утрачены.</p>
-            <span class="status">Отзыв через удаление</span>
-          </div>
-
-          <div class="rule"></div>
-
-          <h2>Удаление аккаунта</h2>
-          <p class="muted">После подтверждения доступ и сохранённый прогресс будут утрачены.</p>
-          <div class="actions"><button type="button" class="button is-error" data-delete>Удалить аккаунт</button></div>
-
-          <div class="danger-zone" data-delete-panel hidden>
-            <h3>Удалить аккаунт?</h3>
-            <p class="muted">Вы потеряете доступ к аккаунту, истории испытаний и накопленному прогрессу. Отменить удаление после подтверждения нельзя.</p>
-            <label class="field field-password">
-              <span>Пароль</span>
-              <div class="field-value">
-                <input name="deletePassword" type="password" maxlength="128" autocomplete="current-password">
-                <a class="action-link reveal" data-reveal href="#">Показать</a>
+              <h2 class="cv-panel-title">Персонаж</h2>
+              <div class="cv-settings-row">
+                <p>Сейчас: ${e(heroDisplayName(user.hero))}. Выбор не меняет задания или награды.</p>
+                <a class="cv-inline-link" href="#/character">Сменить персонажа</a>
               </div>
-              <span class="field-note" data-hint="deletePassword"></span>
-            </label>
-            <div class="actions">
-              <button type="button" class="button is-error" data-delete-confirm>Подтвердить удаление</button>
-              <button type="button" class="button outline" data-delete-cancel>Отмена</button>
-            </div>
+
+              <div class="cv-settings-rule"></div>
+
+              <h2 class="cv-panel-title">Сессия</h2>
+              <div class="cv-settings-row">
+                <p>Сохранённый прогресс останется в профиле. Если идёт испытание, его отсчёт не остановится.</p>
+                <button type="button" class="cv-btn cv-btn--outline" data-settings-logout>Выйти из аккаунта</button>
+              </div>
+            </section>
+
+            <section class="cv-settings-panel" data-panel="password" ${active === "password" ? "" : "hidden"}>
+              <h2 class="cv-panel-title">Смена пароля</h2>
+              <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
+              <div class="cv-settings-fields">
+                <div class="cv-field">
+                  <label class="cv-field__label" for="settings-currentPassword">Текущий пароль</label>
+                  <div class="cv-field__box">
+                    <input id="settings-currentPassword" name="currentPassword" type="password" maxlength="128" autocomplete="current-password" required>
+                    <button type="button" class="cv-eye" data-reveal aria-label="Показать символы" aria-pressed="false" aria-controls="settings-currentPassword">${EYE_SVG}</button>
+                  </div>
+                  <span class="cv-field__hint" data-hint="currentPassword"></span>
+                </div>
+                <div class="cv-field">
+                  <label class="cv-field__label" for="settings-newPassword">Новый пароль</label>
+                  <div class="cv-field__box">
+                    <input id="settings-newPassword" name="newPassword" type="password" maxlength="128" autocomplete="new-password" required>
+                    <button type="button" class="cv-eye" data-reveal aria-label="Показать символы" aria-pressed="false" aria-controls="settings-newPassword">${EYE_SVG}</button>
+                  </div>
+                  <span class="cv-field__hint">От 8 символов, строчная и заглавная буквы, цифра.</span>
+                </div>
+              </div>
+              <div class="cv-btn-row">
+                <button type="button" class="cv-btn cv-btn--primary" data-save-password>Сохранить пароль</button>
+              </div>
+              <p class="cv-settings-status" data-status role="status"></p>
+            </section>
+
+            <section class="cv-settings-panel" data-panel="mascot" ${active === "mascot" ? "" : "hidden"}>
+              <h2 class="cv-panel-title">Видимость спутника</h2>
+              <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
+              <div class="cv-settings-row">
+                <div>
+                  <strong class="cv-settings-row__title">Показывать спутника</strong>
+                  <p data-mascot-note>${state.mascotVisible
+                    ? "Включено · подсказки по запросу"
+                    : "Выключено · курс и награды без изменений. Спутник и его пункт меню скрыты."}</p>
+                </div>
+                <label class="cv-switch">
+                  <input type="checkbox" data-mascot-visible ${state.mascotVisible ? "checked" : ""}>
+                  <span class="toggle${state.mascotVisible ? " on" : ""}"><span></span></span>
+                </label>
+              </div>
+
+              <div class="cv-settings-rule"></div>
+
+              <h2 class="cv-panel-title">Персонаж</h2>
+              <div class="cv-settings-row">
+                <p>Внешность не меняет механику курса. Сейчас: ${e(heroDisplayName(user.hero))}.</p>
+                <a class="cv-inline-link" href="#/character">Сменить персонажа</a>
+              </div>
+            </section>
+
+            <section class="cv-settings-panel" data-panel="data" ${active === "data" ? "" : "hidden"}>
+              <h2 class="cv-panel-title">Персональные данные</h2>
+              <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
+              <p class="cv-settings-desc">Сведения об аккаунте и прохождении курса не видны другим пользователям.</p>
+              <div class="cv-settings-row">
+                <p>Прочитать согласие на обработку данных.</p>
+                <a class="cv-inline-link" href="#/consent">Читать согласие</a>
+              </div>
+              <div class="cv-settings-row">
+                <p>Отзыв согласия — это удаление аккаунта: доступ, история испытаний и накопленный прогресс будут утрачены.</p>
+                <span class="cv-tag cv-tag--muted">Отзыв через удаление</span>
+              </div>
+
+              <div class="cv-settings-rule"></div>
+
+              <h2 class="cv-panel-title">Удаление аккаунта</h2>
+              <p class="cv-settings-desc">После подтверждения доступ и сохранённый прогресс будут утрачены.</p>
+              <div class="cv-btn-row">
+                <button type="button" class="cv-btn cv-btn--primary" data-delete>Удалить аккаунт</button>
+              </div>
+
+              <div class="cv-danger-zone" data-delete-panel hidden>
+                <h3>Удалить аккаунт?</h3>
+                <p>Вы потеряете доступ к аккаунту, истории испытаний и накопленному прогрессу. Отменить удаление после подтверждения нельзя.</p>
+                <div class="cv-field">
+                  <label class="cv-field__label" for="settings-deletePassword">Пароль</label>
+                  <div class="cv-field__box">
+                    <input id="settings-deletePassword" name="deletePassword" type="password" maxlength="128" autocomplete="current-password">
+                    <button type="button" class="cv-eye" data-reveal aria-label="Показать символы" aria-pressed="false" aria-controls="settings-deletePassword">${EYE_SVG}</button>
+                  </div>
+                  <span class="cv-field__hint" data-hint="deletePassword"></span>
+                </div>
+                <div class="cv-btn-row">
+                  <button type="button" class="cv-btn cv-btn--primary" data-delete-confirm>Подтвердить удаление</button>
+                  <button type="button" class="cv-btn cv-btn--outline" data-delete-cancel>Отмена</button>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
+        </div>
       </div>
     </div>
-  `);
+  `, { settings: true, authenticated: true, userName: user.displayName ?? "" });
 
   /* --- Переключение разделов ---------------------------------------- */
   root.querySelectorAll("[data-tab]").forEach(button => {
     button.onclick = () => {
       const key = button.dataset.tab;
-      root.querySelectorAll("[data-tab]").forEach(other => other.classList.toggle("selected", other === button));
+      root.querySelectorAll("[data-tab]").forEach(other => other.classList.toggle("is-active", other === button));
       root.querySelectorAll("[data-panel]").forEach(section => { section.hidden = section.dataset.panel !== key; });
-      const subtitle = root.querySelector("[data-settings-subtitle]");
+      const subtitle = root.querySelector("[data-tab-label]");
       if (subtitle) subtitle.textContent = TABS.find(item => item.key === key).label;
       history.replaceState(null, "", `#/settings?tab=${key}`);
     };
@@ -171,7 +212,9 @@ export async function renderSettings(tab = "account") {
     nicknameButton.disabled = true;
     try {
       await api.updateNickname(input.value.trim());
-      await refreshProfile();
+      const updated = await refreshProfile();
+      const headerName = root.querySelector(".cv-chip--profile span");
+      if (headerName) headerName.textContent = updated.displayName || "Профиль";
       status.textContent = "Никнейм сохранён. Изменение появится в профиле.";
     } catch (problem) {
       error.textContent = problem.message;
@@ -181,6 +224,34 @@ export async function renderSettings(tab = "account") {
     }
   };
 
+  const logoutButton = root.querySelector("[data-settings-logout]");
+  if (logoutButton) {
+    logoutButton.onclick = async () => {
+      const answer = await askDialog({
+        title: "Выйти из аккаунта?",
+        body: "<p>Сохранённый прогресс останется в профиле. Если идёт испытание, его отсчёт не остановится.</p>",
+        actions: [
+          { label: "Выйти", value: "logout", kind: "is-error" },
+          { label: "Остаться", value: "stay", kind: "outline" }
+        ]
+      });
+      if (answer !== "logout") return;
+      const form = root.querySelector("[data-panel='account']");
+      const error = form.querySelector("[data-error]");
+      error.hidden = true;
+      logoutButton.disabled = true;
+      try {
+        await api.logout();
+        clearSession();
+        window.location.hash = "#/";
+      } catch (problem) {
+        error.textContent = problem.message;
+        error.hidden = false;
+        logoutButton.disabled = false;
+      }
+    };
+  }
+
   /* --- Пароль ------------------------------------------------------- */
   root.querySelectorAll("[data-reveal]").forEach(button => {
     button.onclick = event => {
@@ -188,8 +259,8 @@ export async function renderSettings(tab = "account") {
       const input = button.parentElement.querySelector("input");
       const shown = input.type === "text";
       input.type = shown ? "password" : "text";
-      button.textContent = shown ? "Показать" : "Скрыть";
       button.setAttribute("aria-pressed", String(!shown));
+      button.setAttribute("aria-label", shown ? "Показать символы" : "Скрыть символы");
     };
   });
 
@@ -204,17 +275,17 @@ export async function renderSettings(tab = "account") {
     error.hidden = true;
     status.textContent = "";
     hint.textContent = "";
-    hint.classList.remove("error");
+    hint.classList.remove("is-error");
 
-    if (!current) { hint.textContent = "Введите текущий пароль."; hint.classList.add("error"); return; }
+    if (!current) { hint.textContent = "Введите текущий пароль."; hint.classList.add("is-error"); return; }
     if (!PASSWORD_RULE.test(next)) {
       hint.textContent = "Новый пароль: от 8 символов, строчная и заглавная буквы, цифра.";
-      hint.classList.add("error");
+      hint.classList.add("is-error");
       return;
     }
     if (current === next) {
       hint.textContent = "Новый пароль должен отличаться от текущего.";
-      hint.classList.add("error");
+      hint.classList.add("is-error");
       return;
     }
 
@@ -237,7 +308,7 @@ export async function renderSettings(tab = "account") {
   visibleBox.onchange = () => {
     setMascotVisible(visibleBox.checked);
     toggle.classList.toggle("on", visibleBox.checked);
-    const note = root.querySelector("[data-panel='mascot'] .settings-row p");
+    const note = root.querySelector("[data-mascot-note]");
     note.textContent = visibleBox.checked
       ? "Включено · подсказки по запросу"
       : "Выключено · курс и награды без изменений. Спутник и его пункт меню скрыты.";
@@ -267,11 +338,11 @@ export async function renderSettings(tab = "account") {
     const hint = deleteBox.querySelector("[data-hint='deletePassword']");
     const error = root.querySelector("[data-panel='data'] [data-error]");
     hint.textContent = "";
-    hint.classList.remove("error");
+    hint.classList.remove("is-error");
     error.hidden = true;
     if (!password) {
       hint.textContent = "Для удаления аккаунта введи пароль.";
-      hint.classList.add("error");
+      hint.classList.add("is-error");
       return;
     }
     event.target.disabled = true;
@@ -291,15 +362,20 @@ export async function renderSettings(tab = "account") {
 
 // Запрос на удаление принят: аккаунт и сессия завершены.
 export function renderAccountDeleted() {
-  return element(`
-    ${pageHead({ title: "Запрос принят", description: "Удаление аккаунта" })}
-
-    ${panel({
-      title: "Удаление аккаунта",
-      children: `
-        <p class="muted">Вы вышли из аккаунта. Порядок и сроки обработки запроса будут указаны в согласованном тексте оператора.</p>
-        <div class="actions">${buttonLink({ href: "#/", label: "На главную" })}</div>
-      `
-    })}
-  `);
+  return publicShell(`
+    <div class="cv-showcase cv-consent-declined">
+      <div class="cv-cyber-panel cv-state-card">
+        <div class="cv-cyber-panel__body">
+          <div class="cv-panel-head">
+            <span class="cv-tag cv-tag--blue">Запрос принят</span>
+          </div>
+          <h1 class="cv-panel-title">Удаление аккаунта</h1>
+          <p class="cv-page-lead">Вы вышли из аккаунта. Аккаунт и связанные с ним данные будут удалены в соответствии с условиями обработки персональных данных.</p>
+          <div class="cv-btn-row">
+            <a class="cv-btn cv-btn--primary" href="#/">На главную</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  `, { settings: true, authenticated: false });
 }

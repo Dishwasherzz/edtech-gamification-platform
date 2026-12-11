@@ -121,10 +121,22 @@
 }
 
 /* Подвал прижат к низу страницы */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+@media (min-width: 1001px) {
+  .grid-main > .stack:last-child {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-5));
+  }
 }
 
 .app-body {
@@ -344,8 +356,13 @@ fieldset {
 /* Адаптив до 1000px */
 @media (max-width: 1000px) {
   .topbar {
-    gap: 16px;
-    padding-inline: 20px;
+    gap: 10px;
+    padding-inline: 16px;
+  }
+  .brand {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .topbar .navigation,
   .topbar .top-context {
@@ -353,6 +370,8 @@ fieldset {
   }
   .topbar .account {
     margin-left: auto;
+    min-width: 0;
+    flex-shrink: 1;
   }
   .auth-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -366,9 +385,14 @@ fieldset {
   }
   .mobile-menu-label {
     display: inline-flex;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .mobile-sheet:not([hidden]) {
     display: flex;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }
 
@@ -376,10 +400,29 @@ fieldset {
 @media (max-width: 700px) {
   .topbar {
     height: 64px;
+    gap: 8px;
+    padding-inline: 14px;
   }
   .brand {
-    font-size: 16px;
+    font-size: 15px;
     white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .account [data-guest-nav] {
+    display: none !important;
+  }
+  .account-name {
+    gap: var(--space-2);
+  }
+  .account-name .account-label {
+    display: none;
+  }
+  .grid-main > .stack {
+    min-width: 0;
+  }
+  .history-table {
+    display: block;
+    overflow-x: auto;
   }
   .content,
   .app-body.is-public .content {
@@ -456,8 +499,13 @@ fieldset {
     flex-wrap: wrap;
   }
   .site-footer {
-    padding: 24px 20px;
+    padding: 20px;
     gap: 12px;
+  }
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .modal {
     max-width: calc(100vw - 40px);

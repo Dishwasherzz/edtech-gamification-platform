@@ -1,67 +1,110 @@
-import { api } from "../api.js";
+﻿import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
-import { element, escapeHtml as e, render, progressBar } from "../ui.js";
-import { rewardStat } from "../components/reward-stat.js";
-import { pageHead } from "../components/page-head.js";
-import { panel } from "../components/panel.js";
-import { buttonEdge, buttonLink, buttonAction } from "../components/button.js";
+import { escapeHtml as e, render } from "../ui.js";
+import { cyberSegmentsBar } from "../components/topic-row.js";
 import { companionCharacter } from "../assets.js";
 import { mascotPanel, mountMascot } from "../mascot.js";
+import { publicShell } from "../components/public-shell.js";
+
+function completionStatTile({ label, value, accent = "" }) {
+  return `
+    <article class="cv-reward-tile">
+      <span class="cv-reward-tile__label">${e(label)}</span>
+      <strong class="cv-reward-tile__val${accent ? ` cv-reward-tile__val--${accent}` : ""}">${e(value)}</strong>
+    </article>`;
+}
 
 // Итог курса: все темы пройдены, учебные материалы и разборы остаются доступны.
 export async function renderCompletion(courseId) {
-  const courses = await api.courses();
+  const [courses, user] = await Promise.all([
+    api.courses(),
+    refreshProfile().catch(() => null)
+  ]);
   const course = courseId
     ? courses.find(item => item.id === courseId)
     : courses.find(item => item.progressPercent === 100);
 
   if (!course || course.progressPercent < 100) {
-    return element(`${pageHead({ title: "Итог курса" })}
-      ${panel({ children: `<p class="muted">Итог появится после прохождения всех тем.</p>
-        ${buttonLink({ href: "#/topics", label: "К темам курса", kind: "outline" })}` })}`);
+    return publicShell(`
+      <div class="cv-showcase cv-consent-declined">
+        <div class="cv-cyber-panel cv-state-card">
+          <div class="cv-cyber-panel__body">
+            <div class="cv-panel-head">
+              <span class="cv-tag cv-tag--blue">В процессе</span>
+            </div>
+            <h1 class="cv-panel-title">Итог курса</h1>
+            <p class="cv-page-lead">Итог появится после прохождения всех тем курса.</p>
+            <div class="cv-btn-row">
+              <a class="cv-btn cv-btn--primary" href="#/topics">К темам курса</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `, { completion: true, authenticated: Boolean(user), userName: user?.displayName ?? "" });
   }
 
   const journey = await api.journey(course.id);
-  const user = await refreshProfile();
   const summary = journey.summary;
+  const profile = user ?? await refreshProfile();
 
   // Курс завершён — спутник радуется вместе с игроком.
   const mascot = mascotPanel({
     label: "Курс завершён",
-    character: companionCharacter(user)
+    character: companionCharacter(profile)
   });
 
-  const root = element(`
-    ${pageHead({
-      title: "Курс завершён",
-      description: `${course.title} · пройдены все темы курса. Учебные материалы и разборы остаются доступны.`,
-      actions: journey.completionPending
-        ? buttonAction({ label: "Забрать итог курса", dataset: { claim: "" } })
-        : `<span class="status strong">Итог курса уже получен</span>`
-    })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-completion">
+      <header class="cv-showcase__top cv-profile-head">
+        <div>
+          <span class="cv-eyebrow">${e(course.title)}</span>
+          <h1 class="cv-page-title">Курс завершён</h1>
+          <p class="cv-page-lead">Пройдены все темы курса. Учебные материалы и разборы остаются доступны.</p>
+        </div>
+        <div class="cv-btn-row">
+          ${journey.completionPending
+            ? `<button type="button" class="cv-btn cv-btn--primary" data-claim>Забрать итог курса</button>`
+            : `<span class="cv-tag cv-tag--blue">Итог курса уже получен</span>`}
+        </div>
+      </header>
 
-    <div class="grid-main">
-      <div class="stack">
-        ${panel({ className: "result", children: `
-          <div class="reward-grid">
-            <div class="reward-stat"><span>Опыт</span><strong>${user.totalXp}</strong></div>
-            <div class="reward-stat"><span>Монеты</span><strong>${user.coinsBalance}</strong></div>
-            <div class="reward-stat"><span>Прогресс курса</span><strong>${course.progressPercent}%</strong></div>
-          </div>
-          ${progressBar(100, "Прогресс курса")}
-          ${summary ? `<p class="small" style="margin-top:12px">Всего попыток: ${summary.attempts}. Итог курса рассчитан на ${summary.totalXp} XP и ${summary.coinsBalance} монет.</p>` : ""}
+      <div class="cv-theory-grid">
+        <div class="cv-theory-main">
+          <section class="cv-cyber-panel" aria-label="Итоговые показатели">
+            <div class="cv-cyber-panel__body cv-completion-body">
+              <div class="cv-completion-stats" data-reward-grid>
+                ${completionStatTile({ label: "Опыт", value: `${profile.totalXp} XP`, accent: "pink" })}
+                ${completionStatTile({ label: "Монеты", value: `${profile.coinsBalance} монет`, accent: "blue" })}
+                ${completionStatTile({ label: "Прогресс курса", value: `${course.progressPercent}%` })}
+              </div>
 
-          <div class="actions">
-            ${buttonLink({ href: "#/topics", label: "К темам курса", kind: "outline" })}
-            ${buttonLink({ href: "#/profile", label: "В профиль", kind: "outline" })}
+              <div class="cv-hp cv-completion-bar">
+                <span class="cv-hp__label">Прогресс курса</span>
+                ${cyberSegmentsBar(100, "Прогресс курса")}
+                <strong class="cv-hp__value">100%</strong>
+              </div>
+
+              ${summary ? `<p class="cv-completion-summary">Всего попыток: ${e(summary.attempts)}. Итог курса рассчитан на ${e(summary.totalXp)} XP и ${e(summary.coinsBalance)} монет.</p>` : ""}
+
+              <div class="cv-btn-row">
+                <a class="cv-btn cv-btn--outline" href="#/topics">К темам курса</a>
+                <a class="cv-btn cv-btn--outline" href="#/profile">В профиль</a>
+              </div>
+              <p data-claim-status class="cv-settings-status" role="status" hidden></p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="cv-theory-aside">
+          <div class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="mascot-column"></div>
+            </div>
           </div>
-          <p data-claim-status class="success" role="status" hidden></p>
-        ` })}
+        </aside>
       </div>
-
-      <div class="stack"><div class="mascot-column"></div></div>
     </div>
-  `);
+  `, { completion: true, authenticated: true, userName: profile.displayName ?? "" });
 
   mountMascot(root.querySelector(".mascot-column"), mascot);
 
@@ -72,30 +115,30 @@ export async function renderCompletion(courseId) {
       const status = root.querySelector("[data-claim-status]");
       status.hidden = true;
       status.textContent = "";
-      status.className = "success";
+      status.className = "cv-settings-status";
       status.setAttribute("role", "status");
       try {
         const result = await api.claimCompletion(course.id);
         await refreshProfile();
         if (!result) {
           status.textContent = "Итог курса уже получен: повторный вызов ничего не начисляет.";
-          status.className = "error";
+          status.className = "cv-shop-notice is-error";
           status.setAttribute("role", "alert");
           status.hidden = false;
           claim.disabled = true;
-          (claim.querySelector(".button-label") ?? claim).textContent = "Итог курса уже получен";
+          claim.textContent = "Итог курса уже получен";
           return;
         }
-        render(root.querySelector(".reward-grid"), `
-          ${rewardStat({ label: "Опыт", value: result.totalXp })}
-          ${rewardStat({ label: "Монеты", value: result.coinsBalance })}
-          ${rewardStat({ label: "Разряд", value: result.rank })}`);
+        render(root.querySelector("[data-reward-grid]"), `
+          ${completionStatTile({ label: "Опыт", value: `${result.totalXp} XP`, accent: "pink" })}
+          ${completionStatTile({ label: "Монеты", value: `${result.coinsBalance} монет`, accent: "blue" })}
+          ${completionStatTile({ label: "Разряд", value: result.rank })}`);
         claim.remove();
         status.textContent = "Итог курса сохранён.";
         status.hidden = false;
       } catch (problem) {
         status.textContent = problem.message;
-        status.className = "error";
+        status.className = "cv-shop-notice is-error";
         status.setAttribute("role", "alert");
         status.hidden = false;
         claim.disabled = false;

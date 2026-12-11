@@ -1,43 +1,59 @@
-import { api } from "../api.js";
+﻿import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
-import { element, escapeHtml as e, render, markdown, showError, modeName, askDialog } from "../ui.js";
+import { element, escapeHtml as e, render, markdown, showError, askDialog } from "../ui.js";
 import { companionCharacter } from "../assets.js";
 import { mascotPanel, mountMascot } from "../mascot.js";
 import { metricRow } from "../components/metric-row.js";
 import { pageHead } from "../components/page-head.js";
 import { panel } from "../components/panel.js";
-import { actions } from "../components/actions.js";
 import { buttonLink, buttonAction } from "../components/button.js";
 import { backLink } from "../components/back-link.js";
+import { publicShell } from "../components/public-shell.js";
 
 function renderAccessSection(topic, read, active, nextTopic = null) {
   if (!topic.assessments.length) {
-    return panel({
-      title: read ? "Лекция прочитана" : "Тема для чтения",
-      children: `<p class="muted">${read ? "Тема завершена." : "Отметьте все лекции прочитанными, чтобы завершить тему. Испытание не требуется."}</p>
-        ${read ? buttonLink({ href: nextTopic ? `#/topic/${e(nextTopic.id)}` : `#/completion/${e(topic.courseId)}`,
-          label: nextTopic ? "К следующей теме" : "К итогу курса" }) : ""}`
-    });
+    return `
+      <div class="cv-cyber-panel">
+        <div class="cv-cyber-panel__body cv-theory-aside-card">
+          <div class="cv-panel-head">
+            <span class="cv-tag ${read ? "cv-tag--blue" : "cv-tag--pink"}">${read ? "Завершено" : "Чтение"}</span>
+          </div>
+          <h3 class="cv-panel-title">${read ? "Лекция прочитана" : "Тема для чтения"}</h3>
+          <p class="cv-theory-aside-card__text">${read ? "Тема завершена." : "Отметьте все лекции прочитанными, чтобы завершить тему. Испытание не требуется."}</p>
+          ${read ? `<div class="cv-btn-row"><a class="cv-btn cv-btn--primary" href="${nextTopic ? `#/topic/${e(nextTopic.id)}` : `#/completion/${e(topic.courseId)}`}">${nextTopic ? "К следующей теме" : "К итогу курса"}</a></div>` : ""}
+        </div>
+      </div>`;
   }
-  return panel({
-    title: "Допуск к испытанию",
-    children: `
-      <p class="muted">${read
-        ? "Выберите тест или аварию. Победа в любом режиме засчитывает тему пройденной."
-        : "Отметьте лекцию как прочитанную, чтобы открыть испытания."}</p>
+  return `
+    <div class="cv-cyber-panel">
+      <div class="cv-cyber-panel__body cv-theory-aside-card">
+        <div class="cv-panel-head">
+          <span class="cv-tag ${read ? "cv-tag--blue" : "cv-tag--muted"}">${read ? "Доступ открыт" : "Требуется чтение"}</span>
+        </div>
+        <h3 class="cv-panel-title">Допуск к испытанию</h3>
+        <p class="cv-theory-aside-card__text">${read
+          ? "Выберите тест или аварию. Победа в любом режиме засчитывает тему пройденной."
+          : "Отметьте лекцию как прочитанную, чтобы открыть испытания."}</p>
 
-      ${active ? `<div class="notice info">Идёт другое испытание. <a class="link action-link" href="#/attempt/${e(active.id)}">Вернуться к попытке</a></div>` : ""}
+        ${active ? `
+          <div class="cv-dash-alert" role="status">
+            <span>Идёт другое испытание.</span>
+            <a class="cv-inline-link" href="#/attempt/${e(active.id)}">Вернуться к попытке</a>
+          </div>
+        ` : ""}
 
-      ${topic.assessments.length
-        ? `${actions({ children: `
-            ${!read
-              ? `<span class="status">Действие недоступно</span>`
-              : `<a class="button" href="#/topic/${e(topic.id)}/assessment">Выбрать испытание</a>`}
-          ` })}`
-        : `<p class="muted">Испытания ещё не опубликованы.</p>`}
-      ${topic.assessments.length > 1 ? `${actions({ children: `<button type="button" class="button outline" data-compare>Сравнить испытания</button>` })}` : ""}
-    `
-  });
+        <div class="cv-btn-row cv-theory-aside-card__actions">
+          ${topic.assessments.length
+            ? (!read
+                ? `<button type="button" class="cv-btn cv-btn--outline cv-theory-aside-card__btn" disabled>Действие недоступно</button>`
+                : `<a class="cv-btn cv-btn--primary cv-theory-aside-card__btn" href="#/topic/${e(topic.id)}/assessment">Выбрать испытание</a>`)
+            : `<p class="cv-empty-note">Испытания ещё не опубликованы.</p>`}
+          ${topic.assessments.length > 1
+            ? `<button type="button" class="cv-btn cv-btn--outline cv-theory-aside-card__btn" data-compare>Сравнить испытания</button>`
+            : ""}
+        </div>
+      </div>
+    </div>`;
 }
 
 // Экран закрытой темы: прямой переход не выдаёт доступ.
@@ -48,30 +64,39 @@ async function lockedTopic(topic, previous, courseTitle) {
     character: companionCharacter(user)
   }) : null;
 
-  const root = element(`
-    ${pageHead({
-      title: topic?.title ?? "Тема закрыта",
-      description: courseTitle ?? ""
-    })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-theory">
+      <header class="cv-showcase__top">
+        <a class="cv-back" href="#/topics">← Все темы</a>
+        ${courseTitle ? `<span class="cv-eyebrow">${e(courseTitle)}</span>` : ""}
+        <h1 class="cv-page-title">${e(topic?.title ?? "Тема закрыта")}</h1>
+      </header>
 
-    <div class="grid-main">
-      <div class="stack">
-        ${panel({
-          children: `
-            <span class="eyebrow">Тема закрыта</span>
-            <h2>Сначала завершите предыдущую тему</h2>
-            <p class="muted">Чтобы открыть эту тему, завершите предыдущую${previous ? ` «${e(previous.title)}»` : ""}: победите в испытании или прочитайте все лекции, если испытаний нет.</p>
-            <div class="actions">
-              ${previous ? buttonLink({ href: `#/topic/${e(previous.id)}`, label: "Открыть предыдущую тему" }) : ""}
-              ${buttonLink({ href: "#/topics", label: "Все темы", kind: "outline" })}
+      <div class="cv-theory-grid">
+        <div class="cv-cyber-panel">
+          <div class="cv-cyber-panel__body cv-state-card__body">
+            <div class="cv-panel-head">
+              <span class="cv-tag cv-tag--pink">Тема закрыта</span>
             </div>
-          `
-        })}
-      </div>
+            <h2 class="cv-panel-title">Сначала завершите предыдущую тему</h2>
+            <p class="cv-page-lead">Чтобы открыть эту тему, завершите предыдущую${previous ? ` «${e(previous.title)}»` : ""}: победите в испытании или прочитайте все лекции, если испытаний нет.</p>
+            <div class="cv-btn-row">
+              ${previous ? `<a class="cv-btn cv-btn--primary" href="#/topic/${e(previous.id)}">Открыть предыдущую тему</a>` : ""}
+              <a class="cv-btn cv-btn--outline" href="#/topics">Все темы</a>
+            </div>
+          </div>
+        </div>
 
-      <div class="stack"><div class="mascot-column"></div></div>
+        <aside class="cv-theory-aside">
+          <div class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="mascot-column"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
-  `);
+  `, { theory: true, authenticated: Boolean(user), userName: user?.displayName ?? "" });
 
   if (mascot) {
     mountMascot(root.querySelector(".mascot-column"), mascot);
@@ -124,73 +149,91 @@ export async function renderTopic(id) {
     character: companionCharacter(user)
   });
 
-  const root = element(`
-    ${backLink({ href: "#/topics", label: "Все темы" })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-theory">
+      <header class="cv-showcase__top">
+        <a class="cv-back" href="#/topics">← Все темы</a>
+        <span class="cv-eyebrow">Тема ${position + 1} из ${topics.length}</span>
+        <h1 class="cv-page-title">${e(topic.title)}</h1>
+        ${topic.subtitle ? `<p class="cv-page-lead">${e(topic.subtitle)}</p>` : ""}
+      </header>
 
-    ${pageHead({
-      title: topic.title,
-      description: `Тема ${position + 1} из ${topics.length}${topic.subtitle ? ` · ${topic.subtitle}` : ""}`
-    })}
+      <ol class="cv-pipeline cv-theory-pipeline" aria-label="Этапы прохождения темы">
+        <li class="cv-pipeline__item cv-pipeline__item--active"><b>01</b> Лекция</li>
+        <li class="cv-pipeline__item"><b>02</b> ${topic.assessments.length ? "Испытание" : "Отметка о чтении"}</li>
+        <li class="cv-pipeline__item"><b>03</b> Следующая тема</li>
+      </ol>
 
-    <div class="step-line">
-      <span class="selected">Лекция</span>
-      <span aria-hidden="true">→</span>
-      <span>${topic.assessments.length ? "Испытание" : "Отметка о чтении"}</span>
-      <span aria-hidden="true">→</span>
-      <span>Следующая тема</span>
-    </div>
-
-    <div class="gap"></div>
-
-    <div class="grid-main">
-      <div class="stack">
-        ${lesson ? panel({
-          children: `
-            <div class="between">
-              <h2>${e(lesson.title)}</h2>
-              <span class="small" data-lesson-badge>${lessonDone ? "Прочитано" : "Материал лекции"}</span>
+      <div class="cv-theory-grid">
+        <div class="cv-theory-main">
+          ${lesson ? `
+            <article class="cv-cyber-panel">
+              <div class="cv-cyber-panel__body">
+                <div class="cv-panel-head">
+                  <span class="cv-tag ${lessonDone ? "cv-tag--blue" : "cv-tag--pink"}" data-lesson-badge>${lessonDone ? "Прочитано" : "Материал лекции"}</span>
+                </div>
+                <h2 class="cv-panel-title">${e(lesson.title)}</h2>
+                <div class="lesson-content cv-lesson-body">${markdown(lesson.contentMarkdown)}</div>
+                <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
+                <div class="cv-btn-row cv-theory-actions">
+                  <button type="button" class="cv-btn cv-btn--primary${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
+                    ${lessonDone ? "Прочитано" : "Отметить прочитанной · +20 XP"}
+                  </button>
+                </div>
+                <p class="cv-settings-status" data-reward role="status"></p>
+              </div>
+            </article>
+          ` : `
+            <div class="cv-cyber-panel">
+              <div class="cv-cyber-panel__body"><p class="cv-empty-note">Лекции пока не опубликованы.</p></div>
             </div>
-            <div class="lesson-content">${markdown(lesson.contentMarkdown)}</div>
-            <p data-error class="error" role="alert" hidden></p>
-            <div class="actions">
-              <button type="button" class="button${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
-                ${lessonDone ? "Прочитано" : "Отметить прочитанной · +20 XP"}</button>
-              <a class="link action-link" href="#/lesson/${e(lesson.id)}">Открыть лекцию</a>
+          `}
+
+          ${lessons.length > 1 ? `
+            <section class="cv-cyber-panel" aria-labelledby="all-lessons-title">
+              <div class="cv-cyber-panel__body">
+                <h2 class="cv-panel-title" id="all-lessons-title">Все лекции темы</h2>
+                <div class="cv-theory-list">
+                  ${lessons.map(item => `
+                    <div class="cv-theory-list__row">
+                      <span>${e(item.title)}</span>
+                      <a class="cv-inline-link" data-lesson-link="${e(item.id)}" href="#/lesson/${e(item.id)}">${isLessonRead(item) ? "Прочитано" : "Читать"}</a>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </section>
+          ` : ""}
+
+          <section class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body cv-theory-next">
+              ${nextTopic ? `
+                <h2 class="cv-panel-title">Следующая тема</h2>
+                <p class="cv-theory-next__title">${e(nextTopic.title)}</p>
+                <p class="cv-theory-aside-card__text">${nextTopic.status === "Locked" ? (topic.assessments.length ? "Откроется после победы в этом испытании." : "Откроется после прочтения лекции.") : "Тема уже доступна."}</p>
+                ${nextTopic.status !== "Locked" ? `<div class="cv-btn-row"><a class="cv-btn cv-btn--outline" href="#/topic/${e(nextTopic.id)}">Открыть тему</a></div>` : ""}
+              ` : `
+                <h2 class="cv-panel-title">Это последняя тема курса</h2>
+                <p class="cv-theory-aside-card__text">После завершения темы доступен итог курса.</p>
+              `}
             </div>
-            <p class="success" data-reward role="status"></p>
-          `
-        }) : panel({ children: `<p class="muted">Лекции пока не опубликованы.</p>` })}
-
-        ${lessons.length > 1 ? panel({
-          title: "Все лекции темы",
-          children: `
-            <div class="tight">${lessons.map(item => `
-              <div class="feed-row">
-                <span>${e(item.title)}</span>
-                <a class="link action-link" data-lesson-link="${e(item.id)}" href="#/lesson/${e(item.id)}">${isLessonRead(item) ? "Прочитано" : "Читать"}</a>
-              </div>`).join("")}</div>
-          `
-        }) : ""}
-
-        ${nextTopic ? panel({
-          title: "Следующая тема",
-          children: `
-            <p class="muted">${e(nextTopic.title)}</p>
-            <p class="small">${nextTopic.status === "Locked" ? (topic.assessments.length ? "Откроется после победы в этом испытании." : "Откроется после прочтения лекции.") : "Тема уже доступна."}</p>
-            ${nextTopic.status !== "Locked" ? `${actions({ children: `<a class="button outline" href="#/topic/${e(nextTopic.id)}">Открыть тему</a>` })}` : ""}
-          `
-        }) : panel({ title: "Это последняя тема курса", children: `<p class="muted">После завершения темы доступен итог курса.</p>` })}
-      </div>
-
-      <div class="stack">
-        <div data-access-section>
-          ${renderAccessSection(topic, read, active, nextTopic)}
+          </section>
         </div>
 
-        <div class="mascot-column"></div>
+        <aside class="cv-theory-aside">
+          <div data-access-section>
+            ${renderAccessSection(topic, read, active, nextTopic)}
+          </div>
+
+          <div class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="mascot-column"></div>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
-  `);
+  `, { theory: true, authenticated: true, userName: user.displayName ?? "" });
 
   mountMascot(root.querySelector(".mascot-column"), mascot);
 
@@ -207,7 +250,10 @@ export async function renderTopic(id) {
         complete.classList.add("is-disabled");
         complete.disabled = true;
         const badge = root.querySelector("[data-lesson-badge]");
-        if (badge) badge.textContent = "Прочитано";
+        if (badge) {
+          badge.textContent = "Прочитано";
+          badge.className = "cv-tag cv-tag--blue";
+        }
         const listLink = root.querySelector(`[data-lesson-link="${CSS.escape(String(lesson.id))}"]`);
         if (listLink) listLink.textContent = "Прочитано";
         root.querySelector("[data-reward]").textContent = result.xpAwarded
@@ -269,7 +315,7 @@ export async function renderAssessmentBrief(topicId, assessmentId) {
   });
 
   const root = element(`
-    ${backLink({ href: `#/topic/${e(topic.id)}`, label: "Назад к выбору" })}
+    ${backLink({ href: `#/topic/${e(topic.id)}/assessment`, label: "Назад к выбору" })}
 
     ${pageHead({
       title: boss ? "Бой с боссом" : "Подготовка к аварии",
@@ -284,11 +330,11 @@ export async function renderAssessmentBrief(topicId, assessmentId) {
             <div class="media-placeholder large"><span>${boss ? "Босс" : "Сценарий аварии"}</span></div>
             <p class="muted">${e(boss
               ? "Условия расчётных задач будут показаны по одному. Проверьте формулу, единицы и оставшееся время."
-              : "После ответа API покажет название и условия сценария. Выберите безопасный порядок действий.")}</p>
+              : "После запуска откроются условия аварийного сценария. Выберите безопасный порядок действий.")}</p>
             <p data-error class="error" role="alert" hidden></p>
             <div class="actions">
               ${buttonAction({ label: boss ? "В бой" : "Открыть сценарий", dataset: { start: assessment.id } })}
-              <a class="link action-link" href="#/topic/${e(topic.id)}">Назад к выбору</a>
+              <a class="link action-link" href="#/topic/${e(topic.id)}/assessment">Назад к выбору</a>
             </div>
           `
         })}
@@ -348,29 +394,41 @@ export async function renderLesson(id) {
     character: companionCharacter(user)
   });
 
-  const root = element(`
-    ${backLink({ href: `#/topic/${e(lesson.topicId)}`, label: "К теме и испытаниям" })}
+  const root = publicShell(`
+    <div class="cv-showcase cv-theory">
+      <header class="cv-showcase__top">
+        <a class="cv-back" href="#/topic/${e(lesson.topicId)}">← К теме и испытаниям</a>
+        <span class="cv-eyebrow">Материал лекции</span>
+        <h1 class="cv-page-title">${e(lesson.title)}</h1>
+      </header>
 
-    ${pageHead({
-      title: lesson.title,
-      description: "Материал лекции"
-    })}
-
-    <div class="grid-main">
-      <div class="stack">
-        ${panel({ className: "lesson-content", children: `${markdown(lesson.contentMarkdown)}` })}
-        <p data-error class="error" role="alert" hidden></p>
-        <div class="actions">
-          <button type="button" class="button${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
-            ${lessonDone ? "Прочитано" : `Отметить прочитанной · +${rules.lessonXp} XP`}</button>
-          ${buttonLink({ href: `#/topic/${lesson.topicId}`, label: "К теме", kind: "outline" })}
+      <div class="cv-theory-grid">
+        <div class="cv-theory-main">
+          <article class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="lesson-content cv-lesson-body">${markdown(lesson.contentMarkdown)}</div>
+              <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
+              <div class="cv-btn-row cv-theory-actions">
+                <button type="button" class="cv-btn cv-btn--primary${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
+                  ${lessonDone ? "Прочитано" : `Отметить прочитанной · +${rules.lessonXp} XP`}
+                </button>
+                <a class="cv-btn cv-btn--outline" href="#/topic/${e(lesson.topicId)}">К теме</a>
+              </div>
+              <p class="cv-settings-status" data-reward role="status"></p>
+            </div>
+          </article>
         </div>
-        <p class="success" data-reward role="status"></p>
-      </div>
 
-      <div class="stack"><div class="mascot-column"></div></div>
+        <aside class="cv-theory-aside">
+          <div class="cv-cyber-panel">
+            <div class="cv-cyber-panel__body">
+              <div class="mascot-column"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
-  `);
+  `, { theory: true, authenticated: true, userName: user.displayName ?? "" });
 
   mountMascot(root.querySelector(".mascot-column"), mascot);
 

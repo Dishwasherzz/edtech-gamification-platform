@@ -77,7 +77,7 @@ export async function renderInstructions() {
           <div class="cv-btn-row">
             ${guest
               ? `<a class="cv-btn cv-btn--primary" href="#/auth/register">Начать обучение</a>
-                 <a class="cv-btn cv-btn--blue" href="#/demo">Открыть пример уровня</a>
+                 <a class="cv-btn cv-btn--outline" href="#/demo">Открыть пример уровня</a>
                  <a class="cv-btn cv-btn--outline" href="#/auth">Войти</a>`
               : `<a class="cv-btn cv-btn--primary" href="#/topics">К темам курса</a>
                  <a class="cv-btn cv-btn--outline" href="#/demo">Пример уровня</a>`}
@@ -195,12 +195,12 @@ export async function renderInstructions() {
                 </div>
               </div>
 
-              <p class="cv-small-note">Монеты тратятся на скины в магазине и не влияют на сложность заданий. Значения наград предварительные и требуют согласования с командой.</p>
+              <p class="cv-small-note">Монеты тратятся на скины в магазине и не влияют на сложность заданий.</p>
 
               <div class="cv-btn-row">
                 ${guest
-                  ? `<a class="cv-btn cv-btn--blue" href="#/demo">Попробовать пример</a>
-                     <a class="cv-btn cv-btn--primary" href="#/auth/register">Создать аккаунт</a>`
+                  ? `<a class="cv-btn cv-btn--primary" href="#/auth/register">Создать аккаунт</a>
+                     <a class="cv-btn cv-btn--outline" href="#/demo">Попробовать пример</a>`
                   : `<a class="cv-btn cv-btn--primary" href="#/topics">Перейти к темам</a>`}
               </div>
             </div>

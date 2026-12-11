@@ -322,7 +322,9 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
         };
         List<ReviewResponse>? review = null;
         if (attempt.Status != AttemptStatus.Active)
-            review = attempt.Questions.Where(question => attempt.AssessmentVersion.Assessment.Mode == AssessmentMode.Crisis || question.Status != AttemptQuestionStatus.Pending)
+            review = attempt.Questions.Where(question => attempt.Status == AttemptStatus.Abandoned
+                ? question.Answer != null || question.Status == AttemptQuestionStatus.TimedOut || choices.Any(choice => choice.AttemptQuestionId == question.Id)
+                : attempt.AssessmentVersion.Assessment.Mode == AssessmentMode.Crisis || question.Status != AttemptQuestionStatus.Pending)
                 .OrderBy(question => question.Position).Select(question => new ReviewResponse(question.Position + 1, question.Question.Prompt,
                     question.Answer == null ? null : question.Question.Options.Single(option => option.Id == question.Answer.SelectedOptionId).Text,
                     question.Question.Options.Single(option => option.IsCorrect).Text, question.Question.Explanation,

@@ -76,11 +76,16 @@ export async function renderAttempt(id) {
   }
 
   function accept(next) {
+    const prevQuestionId = data?.currentQuestion?.id;
     data = next;
     offset = Date.parse(next.serverNow) - Date.now();
     if (next.feedback) {
-      feedback = next.feedback.message;
+      feedback = next.mode === "Boss" && next.currentQuestion?.id && next.currentQuestion.id !== prevQuestionId
+        ? `Предыдущий ответ: ${next.feedback.message}`
+        : next.feedback.message;
       lastCorrect = next.feedback.isCorrect ?? null;
+    } else if (next.currentQuestion?.id !== prevQuestionId) {
+      feedback = "";
     }
     if (pending && (data.status !== "Active" || data.currentQuestion?.id !== pending.questionId ||
         data.currentQuestion.options.some(option => option.id === pending.optionId && option.isDisabled))) pending = null;
@@ -233,7 +238,7 @@ export async function renderAttempt(id) {
                  <p class="muted small">${e(data.scenario.title)}</p>
                  <p class="muted">${e(data.scenario.introduction)}</p>
                  <p class="muted">${lastCorrect !== null
-                   ? lastCorrect ? "Верно! Переходите к следующему шагу." : "Не верно. Выберите другое действие."
+                   ? lastCorrect ? "Верно! Переходите к следующему шагу." : "Неверно. Выберите другое действие."
                    : data.errors ? "В модели нарастает перегрузка. Выберите другое действие." : "Состояние модели стабильно."}</p>
                  <div class="actions" data-pet-slot></div>`}
           ` })}
@@ -242,7 +247,9 @@ export async function renderAttempt(id) {
             <div class="answers">${question.options.map(option => answerButton({ option, disabled: pending || sending })).join("")}</div>
             <p class="feedback" role="status">${e(feedback)}</p>
             <p class="error" data-error role="alert">${e(errorMessage)}</p>
-            ${pending ? buttonAction({ label: "Повторить отправку ответа", kind: "outline", dataset: { resend: "" } }) : ""}
+            ${sending
+              ? `<p class="small muted" role="status">Отправка ответа…</p>`
+              : (pending ? buttonAction({ label: "Повторить отправку ответа", kind: "outline", dataset: { resend: "" } }) : "")}
             <button class="text-button" data-abandon>Прекратить попытку</button>
           ` })}
         </div>`);

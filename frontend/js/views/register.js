@@ -29,18 +29,18 @@ export async function renderRegister() {
               <div class="cv-form__fields">
               <div class="cv-field">
                 <label class="cv-field__label" for="email">Электронная почта</label>
-                <div class="cv-field__box"><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="256" required></div>
+                <div class="cv-field__box"><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="256"></div>
               </div>
               <div class="cv-field">
                 <label class="cv-field__label" for="displayName">Никнейм</label>
-                <div class="cv-field__box"><input id="displayName" name="displayName" type="text" autocomplete="nickname" placeholder="Имя в курсе" aria-describedby="displayName-hint" maxlength="20" required></div>
+                <div class="cv-field__box"><input id="displayName" name="displayName" type="text" autocomplete="nickname" placeholder="Имя в курсе" aria-describedby="displayName-hint" maxlength="20"></div>
                 <p class="cv-field__hint" id="displayName-hint">ФИО и учебная группа не нужны</p>
               </div>
               <div class="cv-field">
                 <label class="cv-field__label" for="password">Пароль</label>
                 <div class="cv-field__box">
-                  <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Введите пароль" aria-describedby="password-hint" maxlength="128" required>
-                  <button class="cv-eye" type="button" data-password-toggle aria-label="Показать пароль" aria-pressed="false" aria-controls="password">
+                  <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Введите пароль" aria-describedby="password-hint" maxlength="128">
+                  <button class="cv-eye" type="button" data-password-toggle aria-label="Показать символы" aria-pressed="false" aria-controls="password">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                   </button>
                 </div>
@@ -60,9 +60,8 @@ export async function renderRegister() {
                 <button class="cv-submit__button" type="submit"${unavailable || consentRequired ? " disabled" : ""}>Создать аккаунт</button>
                 <p class="cv-submit__hint" id="consent-hint" data-consent-hint role="status">${consentDisabled
                   ? "Текст согласия сейчас недоступен."
-                  : consentRequired ? "Отметьте согласие, чтобы продолжить" : "Отметка желательна, но сервер её не требует."}</p>
+                  : consentRequired ? "Отметьте согласие, чтобы продолжить" : "Отметка подтверждает согласие на обработку персональных данных."}</p>
               </div>
-              <a class="cv-form__back" href="#/auth">Вернуться ко входу</a>
               </div>
             </fieldset>
           </form>
@@ -81,7 +80,7 @@ export async function renderRegister() {
     const visible = password.type !== "text";
     password.type = visible ? "text" : "password";
     reveal.setAttribute("aria-pressed", String(visible));
-    reveal.setAttribute("aria-label", visible ? "Скрыть пароль" : "Показать пароль");
+    reveal.setAttribute("aria-label", visible ? "Скрыть символы" : "Показать символы");
   };
 
   // F16 fix: открывать текст согласия в диалоге, чтобы не потерять заполненные поля формы.
@@ -128,7 +127,7 @@ export async function renderRegister() {
         submit.disabled = !checkbox.checked;
         hint.textContent = checkbox.checked ? "Согласие отмечено." : "Отметьте согласие, чтобы продолжить.";
       } else {
-        hint.textContent = "Отметка желательна, но сервер её не требует.";
+        hint.textContent = checkbox.checked ? "Согласие отмечено." : "Отметка подтверждает согласие на обработку персональных данных.";
       }
       submit.disabled = unavailable || (consentRequired && !checkbox.checked);
       submit.classList.toggle("is-disabled", submit.disabled);
@@ -150,6 +149,16 @@ export async function renderRegister() {
     const email = values.get("email").trim();
     const password = values.get("password");
     const displayName = values.get("displayName").trim();
+    const minLen = config.minimumPasswordLength ?? 8;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error("Введите корректную электронную почту.");
+    }
+    if (displayName.length < 3 || displayName.length > 20) {
+      throw new Error("Никнейм должен содержать от 3 до 20 символов.");
+    }
+    if (password.length < minLen || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) {
+      throw new Error(`Пароль должен быть от ${minLen} символов и содержать строчную и заглавную буквы и цифру.`);
+    }
 
     // Персонажа выбирают на отдельной странице после регистрации.
     const payload = { email, password, displayName };

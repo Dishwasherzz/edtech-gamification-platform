@@ -35,7 +35,7 @@ body.is-public-design { scroll-behavior: smooth; }
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: "CybervoltPublic", system-ui, sans-serif;
   color: var(--text);
   background:
@@ -196,7 +196,7 @@ body.is-public-design { scroll-behavior: smooth; }
 
 .public-design .cv-footer { padding-bottom: 20px; }
 
-.public-design .cv-footer__frame { min-height: 0; grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 24px 16px; background: rgb(17 18 30 / .92); border-top: 2px solid var(--blue); border-bottom: 2px solid var(--pink); }
+.public-design .cv-footer__frame { height: auto; min-height: 0; grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 24px 16px; background: rgb(17 18 30 / .92); border-top: 2px solid var(--blue); border-bottom: 2px solid var(--pink); }
 
 .public-design .cv-footer__col { padding: 0; }
 

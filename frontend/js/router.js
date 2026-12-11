@@ -16,12 +16,40 @@ import { renderDemo } from "./views/demo.js";
 import { renderSessionExpired } from "./views/session.js";
 import { state, setContext } from "./state.js";
 import { render } from "./ui.js";
+import { publicShell } from "./components/public-shell.js";
 
 let version = 0;
 let dispose = () => {};
 
 // Эти разделы доступны без входа: демо, инструкция, согласие и формы аккаунта.
 const PUBLIC_ROOTS = new Set(["", "auth", "instructions", "demo", "consent", "session"]);
+const KNOWN_ROOTS = new Set([
+  "", "auth", "settings", "profile", "topic", "lesson", "attempt",
+  "instructions", "topics", "consent", "character", "shop", "completion",
+  "demo", "session", "account"
+]);
+
+function renderNotFound() {
+  return publicShell(`
+    <div class="cv-showcase cv-consent-declined">
+      <div class="cv-cyber-panel cv-state-card">
+        <div class="cv-cyber-panel__body">
+          <div class="cv-panel-head">
+            <span class="cv-tag cv-tag--pink">404</span>
+          </div>
+          <h1 class="cv-panel-title">Страница не найдена</h1>
+          <p class="cv-page-lead">Запрошенный адрес не существует или был перемещён.</p>
+          <div class="cv-btn-row">
+            <a class="cv-btn cv-btn--primary" href="#/">На главную</a>
+            ${state.isAuth
+              ? `<a class="cv-btn cv-btn--outline" href="#/topics">К темам курса</a>`
+              : `<a class="cv-btn cv-btn--outline" href="#/demo">Пример уровня</a>`}
+          </div>
+        </div>
+      </div>
+    </div>
+  `, { authenticated: state.isAuth, userName: state.user?.displayName ?? "" });
+}
 
 // Название раздела для шапки и сайдбара.
 const SECTIONS = {
@@ -54,7 +82,7 @@ function markActiveNav(hash) {
     const guestGate = !state.isAuth && !PUBLIC_ROOTS.has(root);
     // На страницах аккаунта и под завесой для гостя подсвечена главная — как в макете.
     const active = target === current || (guestGate && target === "") ||
-      (["auth", "consent"].includes(root) && target === "");
+      (root === "auth" && target === "");
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
@@ -83,18 +111,19 @@ export async function handleRoute() {
   const parts = url.pathname.split("/").filter(Boolean);
   const root = parts[0] ?? "";
   const accountDeleted = root === "account" && parts[1] === "deleted";
+  const isUnknownRoot = !KNOWN_ROOTS.has(root);
   const isCharacter = state.isAuth && root === "character";
-  const isPublicShowcase = root === "demo" || root === "instructions";
-  const publicDesign = isCharacter || isPublicShowcase || (!state.isAuth && !accountDeleted && (root === "" ||
-    (root === "auth" && (!parts[1] || parts[1] === "register")) || !PUBLIC_ROOTS.has(root)));
+  const isTheoryLesson = state.isAuth && (root === "lesson" || (root === "topic" && parts[1] && parts[2] !== "assessment"));
+  const isPublicShowcase = isUnknownRoot || root === "demo" || root === "instructions" || root === "consent" || root === "session" || root === "auth" || accountDeleted || isTheoryLesson
+    || (state.isAuth && ["", "topics", "profile", "shop", "settings", "completion"].includes(root));
+  const publicDesign = isCharacter || isPublicShowcase || (!state.isAuth && !accountDeleted && (root === "" || !PUBLIC_ROOTS.has(root)));
   document.body.classList.toggle("is-public-design", publicDesign);
-  const publicAuth = !state.isAuth && root === "auth" && (!parts[1] || parts[1] === "register");
+  const publicAuth = root === "auth" && (!parts[1] || ["register", "forgot", "reset"].includes(parts[1]));
   document.body.classList.toggle("is-public-auth", publicAuth);
   document.body.classList.toggle("is-character-page", isCharacter);
 
   // Сайдбар и member-навигация нужны только авторизованному участнику.
-  // Гостевые, auth-, character-, demo-, instructions-, consent- и session-экраны показываются без сайдбара.
-  const needsSidebar = state.isAuth && !["auth", "character", "demo", "instructions", "consent", "session"].includes(root);
+  const needsSidebar = state.isAuth && !isUnknownRoot && !isTheoryLesson && !["", "topics", "profile", "shop", "settings", "completion", "auth", "character", "demo", "instructions", "consent", "session"].includes(root);
   document.querySelector(".app-body")?.classList.toggle("is-public", !needsSidebar);
   document.body.classList.toggle("has-sidebar", needsSidebar);
 
@@ -118,7 +147,8 @@ export async function handleRoute() {
   `);
   try {
     let view;
-    if (root === "account" && parts[1] === "deleted") view = renderAccountDeleted();
+    if (isUnknownRoot) view = renderNotFound();
+    else if (root === "account" && parts[1] === "deleted") view = renderAccountDeleted();
     else if (!state.isAuth && !PUBLIC_ROOTS.has(root)) {
       // Гость открыл личный раздел: главная под затемнением и предложением войти.
       view = await renderGuestGate();
@@ -153,10 +183,17 @@ export async function handleRoute() {
     else if (root === "completion") view = await renderCompletion(parts[1] ?? null);
     else if (root === "demo") view = renderDemo();
     else if (root === "session") view = renderSessionExpired();
-    else throw new Error("Страница не найдена.");
+    else {
+      document.body.classList.add("is-public-design");
+      document.querySelector(".app-body")?.classList.add("is-public");
+      document.body.classList.remove("has-sidebar");
+      view = renderNotFound();
+    }
     if (currentVersion !== version) { view.dispose?.(); return; }
     app.replaceChildren(view); dispose = () => view.dispose?.();
     markActiveNav(window.location.hash || "#/");
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
   } catch (error) {
     if (currentVersion !== version) return;
     const box = document.createElement("div"); box.className = "card";

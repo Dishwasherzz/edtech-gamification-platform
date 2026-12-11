@@ -1,4 +1,6 @@
 import { element, escapeHtml as e } from "../ui.js";
+import { state } from "../state.js";
+import { moodAsset, companionCharacter } from "../assets.js";
 
 // Both account screens share the same heading, progress strip and illustration footprint.
 export function publicAuthHero({ title, id, illustration, width, height, alt, showSteps = true }) {
@@ -24,24 +26,38 @@ export function publicShell(content, {
   onboarding = false,
   demo = false,
   instructions = false,
+  dashboard = false,
+  topics = false,
+  profile = false,
+  shop = false,
+  consent = false,
+  settings = false,
+  theory = false,
+  completion = false,
   authenticated = false,
-  userName = ""
+  userName = "",
+  userAvatar = null
 } = {}) {
-  const isHome = !registration && !login && !character && !demo && !instructions;
+  const isHome = !registration && !login && !character && !demo && !instructions && !topics && !profile && !shop && !consent && !settings && !theory && !completion;
   const memberMode = character || authenticated;
+  const resolvedName = userName || state.user?.displayName || "Профиль";
+  const resolvedAvatar = userAvatar ?? (state.user ? moodAsset(companionCharacter(state.user), "calm") : null);
   const menuContent = onboarding
     ? `<div class="cv-menu" id="cv-public-menu"><span class="cv-header__context">Первый запуск</span></div>`
     : memberMode
       ? `<div class="cv-menu" id="cv-public-menu">
           <nav class="cv-menu__nav" aria-label="Основная навигация">
-            <a href="#/">Главная</a>
-            <a href="#/topics">Темы курса</a>
+            <a href="#/"${dashboard ? ' aria-current="page"' : ""}>Главная</a>
+            <a href="#/topics"${topics || theory ? ' aria-current="page"' : ""}>Темы курса</a>
             ${demo ? `<a href="#/demo" aria-current="page">Пример уровня</a>` : ""}
             <a href="#/instructions"${instructions ? ' aria-current="page"' : ""}>Инструкция</a>
           </nav>
           <div class="cv-menu__auth">
-            <a class="cv-chip" href="#/shop">Магазин</a>
-            <a class="cv-chip cv-chip--accent" href="#/profile">${e(userName || "Профиль")}</a>
+            <a class="cv-chip${shop ? " cv-chip--active" : ""}" href="#/shop"${shop ? ' aria-current="page"' : ""}>Магазин</a>
+            <a class="cv-chip cv-chip--accent cv-chip--profile" href="#/profile"${profile ? ' aria-current="page"' : ""}>
+              ${resolvedAvatar ? `<img class="cv-chip__avatar" src="${e(resolvedAvatar)}" alt="" width="24" height="24">` : ""}
+              <span>${e(resolvedName)}</span>
+            </a>
           </div>
         </div>`
       : `<div class="cv-menu" id="cv-public-menu">
@@ -100,7 +116,23 @@ export function publicShell(content, {
         ? "cv-demo-page"
         : instructions
           ? "cv-instructions-page"
-          : "cv-home-page";
+          : dashboard
+            ? "cv-dashboard-page"
+            : topics
+              ? "cv-topics-page"
+              : profile
+                ? "cv-profile-page"
+                : shop
+                  ? "cv-shop-page"
+                  : consent
+                    ? "cv-consent-page"
+                    : settings
+                      ? "cv-settings-page"
+                      : theory
+                        ? "cv-theory-page"
+                        : completion
+                          ? "cv-completion-page"
+                          : "cv-home-page";
   root.className = `public-design ${pageClass}`;
   const burger = root.querySelector(".cv-burger");
   const menu = root.querySelector(".cv-menu");
