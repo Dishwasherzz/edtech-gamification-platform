@@ -32,7 +32,7 @@ public static class GameEndpoints
             perfectBonusXp = options.Value.PerfectBonusXp, perfectBonusCoins = options.Value.PerfectBonusCoins,
             repeatWinXp = options.Value.RepeatWinXp, repeatWinCoins = options.Value.RepeatWinCoins,
             repeatWinPercent = options.Value.RepeatWinPercent, paidRepeatWinLimit = options.Value.PaidRepeatWinLimit,
-            rankThresholds = options.Value.RankThresholds
+            rankThresholds = options.Value.RankThresholds, rankTopicMinimums = options.Value.RankTopicMinimums
         })).AllowAnonymous();
     }
 }

@@ -17,11 +17,20 @@ public static class CosmeticDefaults
     [
         new() { Id = DefaultSkinId, Key = "default", Name = "Стандартный инженер", Description = "Базовый образ доступен каждому игроку.",
             AssetKey = "characters/engineer/default", IsStarter = true, SortOrder = 0 },
-        new() { Id = CopperSkinId, Key = "copper-engineer", Name = "Медный инженер", Description = "Демонстрационный скин. Цена предварительная.",
+        new() { Id = CopperSkinId, Key = "copper-engineer", Name = "Медный инженер", Description = "Тёплый медный оттенок и бронзовая подсветка.",
             AssetKey = "characters/engineer/copper", PriceCoins = 30, IsForSale = true, SortOrder = 1 },
-        new() { Id = NeonSkinId, Key = "neon-engineer", Name = "Неоновый инженер", Description = "Демонстрационный скин. Цена предварительная.",
-            AssetKey = "characters/engineer/neon", PriceCoins = 75, IsForSale = true, SortOrder = 2 }
+        new() { Id = NeonSkinId, Key = "neon-engineer", Name = "Неоновый инженер", Description = "Контрастный портрет с холодным неоновым свечением.",
+            AssetKey = "characters/engineer/neon", PriceCoins = 75, IsForSale = true, SortOrder = 2 },
+        Variant(4, "mint", "Малахит", "Мягкий зелёный свет лаборатории.", 65, 3),
+        Variant(5, "polar", "Полярная дуга", "Ледяной синий свет и серебристые контуры.", 95, 4),
+        Variant(6, "plasma", "Плазма", "Фиолетовое свечение газового разряда.", 125, 5),
+        Variant(7, "solar", "Солнечный импульс", "Яркое золото и янтарная подсветка.", 170, 6),
+        Variant(8, "master", "Мастер цепей", "Награда за победу во всех восьми темах.", 0, 8)
     ];
+
+    private static CharacterSkin Variant(int id, string key, string name, string description, int price, int topics) =>
+        new() { Id = Id("60000000", id), Key = key + "-engineer", Name = name, Description = description,
+            AssetKey = "characters/engineer/" + key, PriceCoins = price, RequiredTopics = topics, IsForSale = true, SortOrder = id - 1 };
 
     public static Mascot[] Mascots() =>
     [

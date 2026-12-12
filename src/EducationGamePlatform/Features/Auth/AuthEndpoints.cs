@@ -19,8 +19,10 @@ public static class AuthEndpoints
     public static void MapAuthEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/auth").WithTags("Auth");
-        group.MapGet("/registration", (IOptions<AccountOptions> options) => Results.Ok(new
+        group.MapGet("/registration", (IOptions<AccountOptions> options, IPasswordResetMailer mailer,
+            IOptions<PasswordMailOptions> mail) => Results.Ok(new
         {
+            passwordRecoveryAvailable = mailer.Enabled && PasswordResetWorker.ResetPage(mail.Value.ResetPageUrl) is not null,
             heroes = AccountRules.Heroes,
             defaultHeroKey = AccountRules.Heroes[0].Key,
             minimumPasswordLength = AccountRules.MinimumPasswordLength,

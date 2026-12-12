@@ -81,6 +81,8 @@ public sealed class AccountFeatureTests(ApiFixture fixture)
         var profile = (await registered.GetFromJsonAsync<ProfileResponse>("/api/me"))!;
         using var client = Client(host);
         await ApiFixture.RefreshCsrfAsync(client);
+        var settings = await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/auth/registration");
+        Assert.True(settings.GetProperty("passwordRecoveryAvailable").GetBoolean());
         var known = await client.PostAsJsonAsync("/api/auth/forgot-password", new ForgotPasswordRequest(profile.Email!));
         var unknown = await client.PostAsJsonAsync("/api/auth/forgot-password", new ForgotPasswordRequest("no-account@example.test"));
         Assert.Equal(HttpStatusCode.Accepted, known.StatusCode);

@@ -34,8 +34,15 @@ internal static class AdditionalTrialContent
         foreach (var material in package.Topics)
         {
             var topic = await database.Topics.SingleAsync(item => item.Id == DemoGameContent.TopicId(material.Order), token);
-            topic.Subtitle = "Лекция, босс-тест и виртуальный стенд";
-            topic.Description = "Изучите лекцию и победите в босс-тесте или QTE на прогноз изменений параметров цепи.";
+            (topic.Subtitle, topic.Description, topic.IconKey) = material.Order switch
+            {
+                4 => ("Синусоиды и комплексные числа", "Перейдите от мгновенных значений к комплексным амплитудам и рассчитайте импеданс цепи.", "sine"),
+                5 => ("Мощности и векторные диаграммы", "Сложите токи параллельных ветвей и проверьте баланс активной и реактивной мощности.", "vector"),
+                6 => ("Резонанс напряжений и токов", "Сравните последовательный и параллельный контуры, найдите резонансную частоту и добротность.", "resonance"),
+                7 => ("Связанные катушки и трансформатор", "Определите знак взаимной индукции и рассчитайте токи двух обмоток.", "coil"),
+                8 => ("Звезда, треугольник и нейтраль", "Сравните фазные и линейные величины и рассчитайте смещение нейтрали при несимметричной нагрузке.", "phases"),
+                _ => throw new InvalidOperationException("Неизвестная тема")
+            };
             foreach (var mode in new[] { AssessmentMode.Boss, AssessmentMode.Crisis })
             {
                 var assessmentId = mode == AssessmentMode.Boss ? DemoGameContent.BossId(material.Order) : DemoGameContent.CrisisId(material.Order);

@@ -32,6 +32,42 @@ public sealed class GameTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/me/lessons/{DemoData.LessonId}/completion", new { })).StatusCode);
         return client;
     }
+    [Theory]
+    [InlineData(0, 0, 1)]
+    [InlineData(20, 0, 1)]
+    [InlineData(510, 2, 3)]
+    [InlineData(505, 3, 4)]
+    [InlineData(510, 3, 4)]
+    [InlineData(1960, 7, 7)]
+    [InlineData(959, 8, 7)]
+    [InlineData(960, 8, 8)]
+    public void RankRequiresBothExperienceAndDistinctVictories(long xp, int wins, int expected)
+    {
+        var ranks = fixture.Factory.Services.GetRequiredService<RankCalculator>();
+        var rank = ranks.Calculate(xp, wins);
+        Assert.Equal(expected, rank.Rank);
+        Assert.InRange(rank.RankProgressPercent, 0, expected == 8 ? 100 : 99);
+    }
+
+    [Fact]
+    public async Task StatisticsSeparateStudentsAndExcludePreparations()
+    {
+        using var first = await Ready();
+        using var other = await Ready();
+        await SendStart(other, DemoGameContent.CrisisId());
+        var failed = await SendStart(first, DemoGameContent.BossId());
+        for (var i = 0; i < 3; i++) failed = await Answer(first, failed, false);
+        await Pass(first, await SendStart(first, DemoGameContent.BossId()));
+        var stats = await first.GetFromJsonAsync<JsonElement>("/api/me/statistics");
+        var total = stats.GetProperty("total");
+        Assert.Equal(2, total.GetProperty("attempts").GetInt32());
+        Assert.Equal(63, total.GetProperty("accuracy").GetInt32());
+        Assert.Equal(2, stats.GetProperty("topics")[0].GetProperty("firstWinAt").GetInt32());
+        var empty = await other.GetFromJsonAsync<JsonElement>("/api/me/statistics");
+        Assert.Equal(0, empty.GetProperty("total").GetProperty("attempts").GetInt32());
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("total").GetProperty("accuracy").ValueKind);
+    }
+
     private async Task<Guid> Option(AttemptResponse attempt, bool correct)
     {
         await using var db = fixture.CreateDatabase();
@@ -187,7 +223,11 @@ public sealed class GameTests(ApiFixture fixture)
         var profile = (await client.GetFromJsonAsync<ProfileResponse>("/api/me"))!;
         Assert.Equal(245, profile.TotalXp);
         Assert.Equal(71, profile.CoinsBalance);
-        Assert.Equal(5, profile.Rank);
+        Assert.Equal(2, profile.Rank);
+        Assert.Equal(0, profile.XpToNextRank);
+        Assert.Equal(2, profile.NextRankTopics);
+        Assert.Equal(1, profile.TopicsWon);
+        Assert.Null(capped.Reward.NewRank);
         var history = (await client.GetFromJsonAsync<List<HistoryResponse>>("/api/me/attempts", Json))!;
         var lastWin = Assert.Single(history, item => item.Id == capped.Id);
         Assert.Equal(AttemptStatus.Passed, lastWin.Status);

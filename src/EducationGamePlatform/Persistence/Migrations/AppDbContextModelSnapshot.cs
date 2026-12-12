@@ -17,7 +17,7 @@ namespace EducationGamePlatform.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -463,6 +463,9 @@ namespace EducationGamePlatform.Persistence.Migrations
                     b.Property<int>("PriceCoins")
                         .HasColumnType("integer");
 
+                    b.Property<int>("RequiredTopics")
+                        .HasColumnType("integer");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 
@@ -487,31 +490,99 @@ namespace EducationGamePlatform.Persistence.Migrations
                             Key = "default",
                             Name = "Стандартный инженер",
                             PriceCoins = 0,
+                            RequiredTopics = 0,
                             SortOrder = 0
                         },
                         new
                         {
                             Id = new Guid("60000000-0000-4000-8000-000000000002"),
                             AssetKey = "characters/engineer/copper",
-                            Description = "Демонстрационный скин. Цена предварительная.",
+                            Description = "Тёплый медный оттенок и бронзовая подсветка.",
                             IsForSale = true,
                             IsStarter = false,
                             Key = "copper-engineer",
                             Name = "Медный инженер",
                             PriceCoins = 30,
+                            RequiredTopics = 0,
                             SortOrder = 1
                         },
                         new
                         {
                             Id = new Guid("60000000-0000-4000-8000-000000000003"),
                             AssetKey = "characters/engineer/neon",
-                            Description = "Демонстрационный скин. Цена предварительная.",
+                            Description = "Контрастный портрет с холодным неоновым свечением.",
                             IsForSale = true,
                             IsStarter = false,
                             Key = "neon-engineer",
                             Name = "Неоновый инженер",
                             PriceCoins = 75,
+                            RequiredTopics = 0,
                             SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = new Guid("60000000-0000-4000-8000-000000000004"),
+                            AssetKey = "characters/engineer/mint",
+                            Description = "Мягкий зелёный свет лаборатории.",
+                            IsForSale = true,
+                            IsStarter = false,
+                            Key = "mint-engineer",
+                            Name = "Малахит",
+                            PriceCoins = 65,
+                            RequiredTopics = 3,
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = new Guid("60000000-0000-4000-8000-000000000005"),
+                            AssetKey = "characters/engineer/polar",
+                            Description = "Ледяной синий свет и серебристые контуры.",
+                            IsForSale = true,
+                            IsStarter = false,
+                            Key = "polar-engineer",
+                            Name = "Полярная дуга",
+                            PriceCoins = 95,
+                            RequiredTopics = 4,
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = new Guid("60000000-0000-4000-8000-000000000006"),
+                            AssetKey = "characters/engineer/plasma",
+                            Description = "Фиолетовое свечение газового разряда.",
+                            IsForSale = true,
+                            IsStarter = false,
+                            Key = "plasma-engineer",
+                            Name = "Плазма",
+                            PriceCoins = 125,
+                            RequiredTopics = 5,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = new Guid("60000000-0000-4000-8000-000000000007"),
+                            AssetKey = "characters/engineer/solar",
+                            Description = "Яркое золото и янтарная подсветка.",
+                            IsForSale = true,
+                            IsStarter = false,
+                            Key = "solar-engineer",
+                            Name = "Солнечный импульс",
+                            PriceCoins = 170,
+                            RequiredTopics = 6,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = new Guid("60000000-0000-4000-8000-000000000008"),
+                            AssetKey = "characters/engineer/master",
+                            Description = "Награда за победу во всех восьми темах.",
+                            IsForSale = true,
+                            IsStarter = false,
+                            Key = "master-engineer",
+                            Name = "Мастер цепей",
+                            PriceCoins = 0,
+                            RequiredTopics = 8,
+                            SortOrder = 7
                         });
                 });
 
@@ -1400,8 +1471,14 @@ namespace EducationGamePlatform.Persistence.Migrations
                     b.Property<int>("CoinsAmount")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("CoursePercentAfter")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset>("GrantedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("NewRank")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Reason")
                         .IsRequired()
@@ -1411,11 +1488,11 @@ namespace EducationGamePlatform.Persistence.Migrations
                     b.Property<Guid>("TopicId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
                     b.Property<long?>("TotalXpAfter")
                         .HasColumnType("bigint");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("XpAmount")
                         .HasColumnType("integer");
