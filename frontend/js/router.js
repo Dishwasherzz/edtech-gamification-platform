@@ -113,7 +113,7 @@ export async function handleRoute() {
   const accountDeleted = root === "account" && parts[1] === "deleted";
   const isUnknownRoot = !KNOWN_ROOTS.has(root);
   const isCharacter = state.isAuth && root === "character";
-  const isTheoryLesson = state.isAuth && (root === "lesson" || (root === "topic" && parts[1] && parts[2] !== "assessment"));
+  const isTheoryLesson = state.isAuth && (root === "lesson" || (root === "topic" && parts[1]) || root === "attempt");
   const isPublicShowcase = isUnknownRoot || root === "demo" || root === "instructions" || root === "consent" || root === "session" || root === "auth" || accountDeleted || isTheoryLesson
     || (state.isAuth && ["", "topics", "profile", "shop", "settings", "completion"].includes(root));
   const publicDesign = isCharacter || isPublicShowcase || (!state.isAuth && !accountDeleted && (root === "" || !PUBLIC_ROOTS.has(root)));
@@ -155,7 +155,7 @@ export async function handleRoute() {
     }
     else if (!parts.length) view = await renderDashboard();
     else if (root === "auth" && parts[1] === "register") view = await renderRegister();
-    else if (root === "auth" && parts[1] === "forgot") view = renderForgot();
+    else if (root === "auth" && parts[1] === "forgot") view = await renderForgot();
     else if (root === "auth" && parts[1] === "recovery" && parts[2] === "sent") view = renderRecoverySent();
     else if (root === "auth" && parts[1] === "reset" && parts[2] === "done") view = renderResetDone();
     else if (root === "auth" && parts[1] === "reset" && parts[2] === "invalid") view = renderResetInvalid();
@@ -190,6 +190,12 @@ export async function handleRoute() {
       view = renderNotFound();
     }
     if (currentVersion !== version) { view.dispose?.(); return; }
+    if (state.isAuth && (root === "attempt" || (root === "topic" && parts[2] === "assessment")) && !view.classList.contains("public-design")) {
+      const trial = view;
+      view = publicShell('<div class="cv-showcase cv-trial" data-trial></div>', { theory: true, authenticated: true });
+      view.querySelector("[data-trial]").append(trial);
+      view.dispose = () => trial.dispose?.();
+    }
     app.replaceChildren(view); dispose = () => view.dispose?.();
     markActiveNav(window.location.hash || "#/");
     window.scrollTo(0, 0);

@@ -1,6 +1,6 @@
 import { element, escapeHtml as e } from "../ui.js";
 import { state } from "../state.js";
-import { moodAsset, companionCharacter } from "../assets.js";
+import { moodAsset, companionCharacter, skinClass } from "../assets.js";
 
 // Both account screens share the same heading, progress strip and illustration footprint.
 export function publicAuthHero({ title, id, illustration, width, height, alt, showSteps = true }) {
@@ -55,7 +55,7 @@ export function publicShell(content, {
           <div class="cv-menu__auth">
             <a class="cv-chip${shop ? " cv-chip--active" : ""}" href="#/shop"${shop ? ' aria-current="page"' : ""}>Магазин</a>
             <a class="cv-chip cv-chip--accent cv-chip--profile" href="#/profile"${profile ? ' aria-current="page"' : ""}>
-              ${resolvedAvatar ? `<img class="cv-chip__avatar" src="${e(resolvedAvatar)}" alt="" width="24" height="24">` : ""}
+              ${resolvedAvatar ? `<img class="cv-chip__avatar ${skinClass(state.user?.characterSkin)}" src="${e(resolvedAvatar)}" alt="" width="24" height="24">` : ""}
               <span>${e(resolvedName)}</span>
             </a>
           </div>

@@ -1,19 +1,21 @@
-﻿import { api } from "../api.js";
+﻿import { statisticsPanel } from "../components/statistics.js";
+import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
-import { escapeHtml as e } from "../ui.js";
+import { escapeHtml as e, coinUnit, remainingRank } from "../ui.js";
 import { historyTable } from "../components/history-table.js";
 import { cyberSegmentsBar } from "../components/topic-row.js";
 import { mascotMini } from "../mascot.js";
-import { companionCharacter, fullAsset, skinAsset } from "../assets.js";
+import { companionCharacter, fullAsset, skinAsset, skinClass } from "../assets.js";
 import { publicShell } from "../components/public-shell.js";
 
 export async function renderProfile(page = 1) {
   const active = await api.active();
-  const [user, history, courses, rules] = await Promise.all([
+  const [user, history, courses, rules, statistics] = await Promise.all([
     refreshProfile(),
     api.history(page),
     api.courses(),
-    api.instructions().catch(() => ({}))
+    api.instructions().catch(() => ({})),
+    api.statistics().catch(() => null)
   ]);
   const ranks = rules.rankThresholds?.length ?? 0;
 
@@ -26,7 +28,7 @@ export async function renderProfile(page = 1) {
 
   const character = companionCharacter(user);
   const mascot = mascotMini({
-    label: active ? "Спутник · Идёт испытание" : "Спутник · Готов к занятию",
+    label: active ? "Спутник · Идёт испытание" : percent === 100 ? "Спутник · Курс завершён" : "Спутник · Готов к занятию",
     character,
     mood: active ? "focus" : "calm"
   });
@@ -41,7 +43,7 @@ export async function renderProfile(page = 1) {
           <h1 class="cv-page-title">Профиль</h1>
         </div>
         <div class="cv-btn-row">
-          <a class="cv-btn cv-btn--primary" href="${nextCourse ? "#/" : "#/instructions"}">Продолжить обучение</a>
+          <a class="cv-btn cv-btn--primary" href="${nextCourse ? "#/" : "#/topics"}">${nextCourse ? "Продолжить обучение" : "Повторить темы"}</a>
           <a class="cv-btn cv-btn--outline" href="#/settings">Настройки профиля</a>
         </div>
       </header>
@@ -52,7 +54,7 @@ export async function renderProfile(page = 1) {
             <div class="cv-cyber-panel__body">
               <div class="cv-profile-card">
                 <div class="cv-profile-card__art ${e(character)}">
-                  <img src="${e(heroImage)}" alt="${e(user.displayName)}" width="80" height="88">
+                  <img class="${skinClass(user.characterSkin)}" src="${e(heroImage)}" alt="${e(user.displayName)}" width="80" height="88">
                 </div>
                 <div class="cv-profile-card__info">
                   <h2 class="cv-profile-card__name">${e(user.displayName)}</h2>
@@ -79,11 +81,13 @@ export async function renderProfile(page = 1) {
                 </article>
                 <article class="cv-reward-tile">
                   <span class="cv-reward-tile__label">Баланс</span>
-                  <strong class="cv-reward-tile__val cv-reward-tile__val--blue">${e(user.coinsBalance)} <small>монет</small></strong>
+                  <strong class="cv-reward-tile__val cv-reward-tile__val--blue">${e(user.coinsBalance)} <small>${coinUnit(user.coinsBalance)}</small></strong>
                 </article>
               </div>
             </div>
           </section>
+
+          ${statisticsPanel(statistics)}
 
           <section aria-labelledby="profile-history-title">
             <h2 class="cv-section-title" id="profile-history-title">История испытаний</h2>
@@ -110,12 +114,12 @@ export async function renderProfile(page = 1) {
                   <span class="cv-dash-rank__next">до разряда ${e(user.rank + 1)}</span>
                 </div>
                 <h3 class="cv-panel-title">До следующего разряда</h3>
-                <div class="cv-dash-rank__value"><strong>${e(user.xpToNextRank ?? 0)} XP</strong></div>
+                <div class="cv-dash-rank__value"><strong>${e(remainingRank(user))}</strong></div>
                 <div class="cv-hp cv-dash-rank__bar">
                   ${cyberSegmentsBar(user.rankProgressPercent ?? 0, "Прогресс до следующего разряда")}
                   <strong class="cv-hp__value">${e(user.rankProgressPercent ?? 0)}%</strong>
                 </div>
-                <p class="cv-dash-rank__hint">${e(user.totalXp)} XP · следующий порог ${e(user.nextRankXp)} XP</p>
+                <p class="cv-dash-rank__hint">Опыт ${e(user.totalXp)} / ${e(user.nextRankXp)} XP · темы с победой ${e(user.topicsWon)} / ${e(user.nextRankTopics)}</p>
               </div>
             </div>
           ` : ""}

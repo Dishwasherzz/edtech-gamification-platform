@@ -2,7 +2,9 @@ import { api } from "./api.js";
 import { state, clearSession, refreshProfile, updateHeaderUI, loadMascotPreference } from "./state.js";
 import { handleRoute } from "./router.js";
 import { askDialog } from "./ui.js";
+import { skinFilters } from "./skin-filters.js";
 
+document.body.insertAdjacentHTML("afterbegin", skinFilters());
 loadMascotPreference();
 
 window.addEventListener("session-expired", () => {

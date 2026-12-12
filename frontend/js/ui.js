@@ -2,6 +2,22 @@ import { escapeHtml as escape } from "./markdown.js";
 
 export { escapeHtml, markdown } from "./markdown.js";
 
+export function coinUnit(value) {
+  const count = Math.abs(value) % 100;
+  if (count >= 11 && count <= 14) return "монет";
+  if (count % 10 === 1) return "монета";
+  return count % 10 >= 2 && count % 10 <= 4 ? "монеты" : "монет";
+}
+
+export function remainingRank(user) {
+  const left = Math.max(0, (user.nextRankTopics ?? 0) - (user.topicsWon ?? 0));
+  const criteria = [];
+  if (user.xpToNextRank) criteria.push(`${user.xpToNextRank} XP`);
+  if (left === 1) criteria.push("1 победа в новой теме");
+  if (left > 1) criteria.push(`${left} ${left <= 4 ? "победы" : "побед"} в новых темах`);
+  return criteria.join(" · ");
+}
+
 export function render(target, html) {
   while (target.firstChild) {
     target.removeChild(target.firstChild);

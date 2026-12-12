@@ -96,9 +96,8 @@ export function companionAssets(user) {
   ].filter(Boolean);
 }
 
-// Изображение скина: только если для ключа есть реальный файл.
-// Пока файлов скинов нет, функция возвращает null — вызывающий код
-// показывает запасной портрет персонажа.
+export { skinClass } from "./skin-filters.js";
+
 export function skinAsset(skin) {
   if (!skin) return null;
   return ASSETS[String(skin.assetKey ?? "")] ?? null;

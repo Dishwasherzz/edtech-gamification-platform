@@ -107,6 +107,7 @@ export const api = {
   answer: (id, questionId, selectedOptionId, requestId) => request(`/attempts/${encodeURIComponent(id)}/questions/${encodeURIComponent(questionId)}/answer`, "PUT", { selectedOptionId, requestId }),
   abandon: id => request(`/attempts/${encodeURIComponent(id)}/abandon`, "POST", {}),
   active: () => request("/me/attempts/active"),
+  statistics: () => request("/me/statistics"),
   history: page => request(`/me/attempts?page=${page}`),
   instructions: () => request("/instructions"),
 

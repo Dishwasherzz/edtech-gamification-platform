@@ -1,7 +1,8 @@
 ﻿import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
-import { escapeHtml as e, render, dateShort } from "../ui.js";
-import { skinAsset, moodAsset, companionCharacter } from "../assets.js";
+import { escapeHtml as e, coinUnit, render, dateShort } from "../ui.js";
+import { skinClass, skinAsset, moodAsset, companionCharacter } from "../assets.js";
+import { mascotMini, mountMascot } from "../mascot.js";
 import { publicShell } from "../components/public-shell.js";
 
 // requestId покупки живёт до определённого ответа сервера: повтор с тем же id
@@ -13,15 +14,18 @@ function cyberSkinCard({ skin, balance, character = "male" }) {
     ? `<span class="cv-tag cv-tag--blue">Надето</span>`
     : skin.isOwned
       ? `<button type="button" class="cv-btn cv-btn--outline cv-skin-card__btn" data-equip="${e(skin.id)}">Надеть</button>`
-      : skin.isForSale
-        ? `<button type="button" class="cv-btn cv-btn--primary cv-skin-card__btn${balance < skin.priceCoins ? " is-disabled" : ""}" data-buy="${e(skin.id)}" ${balance < skin.priceCoins ? "disabled" : ""}>Купить · ${e(skin.priceCoins)}</button>`
+      : skin.isLocked
+        ? `<span class="cv-tag cv-tag--muted">После ${e(skin.requiredTopics)} тем</span>`
+        : skin.isForSale
+        ? `<button type="button" class="cv-btn cv-btn--primary cv-skin-card__btn${balance < skin.priceCoins ? " is-disabled" : ""}" data-buy="${e(skin.id)}" ${balance < skin.priceCoins ? "disabled" : ""}>${skin.priceCoins ? `Купить · ${e(skin.priceCoins)}` : "Получить бесплатно"}</button>`
         : `<span class="cv-tag cv-tag--muted">Нет в продаже</span>`;
 
   const resolvedSrc = skinAsset(skin)
     ?? (typeof skin.assetKey === "string" && /^(https?:|\/)/.test(skin.assetKey) ? skin.assetKey : null);
   const fallbackSrc = moodAsset(character, "calm");
-  const key = String(skin.assetKey ?? "").toLowerCase();
-  const variant = key.includes("copper") ? " is-copper" : key.includes("neon") ? " is-neon" : "";
+  const variant = " " + skinClass(skin);
+  const rarity = skin.requiredTopics >= 8 ? "Награда курса" : skin.requiredTopics >= 5 ? "Эпический" :
+    skin.requiredTopics >= 3 ? "Редкий" : "Обычный";
   const picture = `<img class="cv-skin-card__img${resolvedSrc ? "" : variant}" src="${e(resolvedSrc ?? fallbackSrc)}" alt="${e(skin.name)}" width="80" height="88">`;
 
   return `
@@ -29,8 +33,9 @@ function cyberSkinCard({ skin, balance, character = "male" }) {
       <div class="cv-cyber-panel__body cv-skin-card__body">
         <div class="cv-skin-card__head">
           <div class="cv-skin-card__art">${picture}</div>
-          <span class="cv-tag ${skin.isStarter ? "cv-tag--muted" : "cv-tag--blue"}">${skin.isStarter ? "Базовый скин" : `${e(skin.priceCoins)} монет`}</span>
+          <span class="cv-tag ${skin.isStarter ? "cv-tag--muted" : "cv-tag--blue"}">${skin.isStarter ? "Базовый скин" : skin.priceCoins ? `${e(skin.priceCoins)} ${coinUnit(skin.priceCoins)}` : "Бесплатно"}</span>
         </div>
+        ${skin.isStarter ? "" : `<small>${rarity}</small>`}
         <h3 class="cv-skin-card__title">${e(skin.name)}</h3>
         <p class="cv-skin-card__desc">${e(skin.description)}</p>
         <div class="cv-skin-card__actions">${action}</div>
@@ -57,13 +62,13 @@ export async function renderShop(tab = "shop") {
         <div>
           <span class="cv-eyebrow">Персонализация</span>
           <h1 class="cv-page-title">Магазин и гардероб</h1>
-          <p class="cv-page-lead">Скины меняют внешний вид персонажа и не влияют на награды.</p>
+          <div class="mascot-column cv-shop-companion" aria-live="polite"></div>
         </div>
         <div class="cv-cyber-panel cv-shop-balance-panel">
           <div class="cv-cyber-panel__body shop-balance">
             <span class="cv-shop-balance__label">Баланс</span>
             <strong class="num">${e(balance)}</strong>
-            <span class="cv-shop-balance__unit">монет</span>
+            <span class="cv-shop-balance__unit">${coinUnit(balance)}</span>
           </div>
         </div>
       </header>
@@ -94,6 +99,11 @@ export async function renderShop(tab = "shop") {
     </div>
   `, { shop: true, authenticated: true, userName: user.displayName ?? "" });
 
+  const skinLabel = skin => skin?.name ? `Спутник · ${skin.name}` : "Спутник";
+  const companion = mascotMini({ label: skinLabel(user.characterSkin), character, mood: "calm" });
+  mountMascot(root.querySelector(".cv-shop-companion"), companion);
+  root.dispose = () => companion.dispose?.();
+
   const error = root.querySelector("[data-error]");
   const balanceLabel = root.querySelector(".shop-balance .num");
   const showProblem = problem => {
@@ -117,22 +127,27 @@ export async function renderShop(tab = "shop") {
         : `<div class="cv-cyber-panel cv-shop-empty"><div class="cv-cyber-panel__body"><p class="cv-empty-note">В гардеробе пока пусто — выберите скин во вкладке «Магазин».</p></div></div>`
     );
     balanceLabel.textContent = balance;
+    root.querySelector(".cv-shop-balance__unit").textContent = coinUnit(balance);
     bind();
   };
 
   const bind = () => {
-    root.querySelectorAll("[data-equip]").forEach(button => {
+    const equipButtons = root.querySelectorAll("[data-equip]");
+    equipButtons.forEach(button => {
       button.onclick = async () => {
-        button.disabled = true;
+        equipButtons.forEach(item => { item.disabled = true; });
         error.hidden = true;
         try {
-          await api.equipSkin(button.dataset.equip);
-          await refreshProfile();
-          [shopList, wardrobeList] = await Promise.all([api.shopSkins(), api.mySkins()]);
+          const { characterSkin } = await api.equipSkin(button.dataset.equip);
+          user.characterSkin = characterSkin;
+          companion.update({ skin: characterSkin, label: skinLabel(characterSkin), mood: "calm" });
+          const avatar = root.querySelector(".cv-chip__avatar");
+          if (avatar) avatar.className = "cv-chip__avatar " + skinClass(characterSkin);
+          for (const skin of [...shopList, ...wardrobeList]) skin.isEquipped = skin.id === characterSkin.id;
           paint();
         } catch (problem) {
           showProblem(problem);
-          button.disabled = false;
+          equipButtons.forEach(item => { item.disabled = false; });
         }
       };
     });
@@ -152,7 +167,7 @@ export async function renderShop(tab = "shop") {
           error.className = "cv-shop-notice is-success";
           error.textContent = result?.isReplay
             ? "Покупка уже проходила: списания не было."
-            : `Списано ${result?.coinsSpent ?? 0} монет. Баланс: ${balance}.`;
+            : result?.coinsSpent === 0 ? "Награда добавлена в гардероб." : `Списано ${result.coinsSpent} ${coinUnit(result.coinsSpent)}. Баланс — ${balance}.`;
           error.hidden = false;
         } catch (problem) {
           if (problem.code === "InsufficientCoins" || (problem.status && problem.status >= 400 && problem.status < 500)) {
@@ -186,7 +201,7 @@ export async function renderShop(tab = "shop") {
         ? `<table class="history-table">
             <thead><tr><th>Скин</th><th>Дата</th><th>Цена</th></tr></thead>
             <tbody>${purchases.map(item => `
-              <tr><td>${e(item.skinName)}</td><td class="muted">${e(dateShort(item.purchasedAt))}</td><td class="num">−${e(item.coinsSpent)} монет</td></tr>`).join("")}</tbody>
+              <tr><td>${e(item.skinName)}</td><td class="muted">${e(dateShort(item.purchasedAt))}</td><td class="num">${item.coinsSpent ? `−${e(item.coinsSpent)} ${coinUnit(item.coinsSpent)}` : "Бесплатно"}</td></tr>`).join("")}</tbody>
           </table>${hasMore ? `<div class="cv-btn-row cv-profile-pager"><button type="button" class="cv-btn cv-btn--outline" data-purchases-page="${page + 1}">Показать ещё</button></div>` : ""}`
         : `<p class="cv-empty-note">Покупок пока нет.</p>`);
       const more = panel.querySelector("[data-purchases-page]");

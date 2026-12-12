@@ -128,6 +128,7 @@ export function renderDemo() {
   const reset = root.querySelector("[data-reset]");
 
   let answered = false;
+  let mistakes = 0;
 
   function syncHp(hp) {
     hpValue.textContent = `${hp}%`;
@@ -151,6 +152,13 @@ export function renderDemo() {
         badge.className = "cv-answer__result cv-answer__result--wrong answer-result";
         badge.textContent = "Ошибка";
         button.append(badge);
+      }
+      mistakes++;
+      if (mistakes === 3) {
+        showAnswer(null);
+        feedbackBox.classList.add("is-wrong");
+        feedback.textContent = "Три ошибки. Попытка завершена. " + DEMO.explanation;
+        return;
       }
       syncHp(100);
       feedbackBox.hidden = false;
@@ -192,6 +200,7 @@ export function renderDemo() {
 
   function resetDemo() {
     answered = false;
+    mistakes = 0;
     root.querySelectorAll("[data-option]").forEach(button => {
       button.disabled = false;
       button.classList.remove("correct", "wrong");

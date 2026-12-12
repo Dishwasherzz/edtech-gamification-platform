@@ -19,7 +19,7 @@ function routeStepCard({ number, iconSvg, title, body }) {
 }
 
 // Пороги разрядов приходят с сервера: список отсортирован по возрастанию.
-function rankTable(thresholds) {
+function rankTable(thresholds, minimums) {
   if (!Array.isArray(thresholds) || !thresholds.length) return "";
   const rows = thresholds.map((threshold, index) => {
     const isMax = index === thresholds.length - 1;
@@ -27,7 +27,7 @@ function rankTable(thresholds) {
       <tr>
         <td><span class="cv-rank-badge${isMax ? " cv-rank-badge--max" : ""}">Разряд ${index + 1}</span></td>
         <td class="cv-table-num">${e(threshold)} XP</td>
-        <td class="cv-table-muted">${isMax ? '<span class="cv-tag cv-tag--pink">Высший разряд</span>' : `Следующий: ${e(thresholds[index + 1])} XP`}</td>
+        <td class="cv-table-muted">${e(minimums?.[index] ?? "—")}</td>
       </tr>`;
   }).join("");
 
@@ -39,10 +39,11 @@ function rankTable(thresholds) {
           <span class="cv-panel-head__meta">Всего разрядов: ${thresholds.length}</span>
         </div>
         <h3 class="cv-panel-title" id="ranks-title">Таблица разрядов</h3>
+        <p>Для нового разряда нужны оба условия. Повторные победы дают опыт, но число пройденных тем не увеличивают.</p>
         <div class="cv-table-wrap">
           <table class="cv-cyber-table">
             <thead>
-              <tr><th>Разряд</th><th>Порог опыта</th><th>Следующая отметка</th></tr>
+              <tr><th>Разряд</th><th>Порог опыта</th><th>Разных тем с победой</th></tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
@@ -206,7 +207,7 @@ export async function renderInstructions() {
             </div>
           </section>
 
-          ${rankTable(rules.rankThresholds)}
+          ${rankTable(rules.rankThresholds, rules.rankTopicMinimums)}
         </div>
       </section>
     </div>

@@ -1,0 +1,58 @@
+.public-design .cv-learning {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  line-height: 1.55;
+}
+.public-design .cv-learning summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 10px 0;
+  border-top: 1px solid #303346;
+}
+.public-design .cv-learning li { margin: 8px 0 8px 18px; }
+.public-design .cv-learning strong { color: #80d5ff; }
+.public-design .cv-learning .cv-table-wrap { overflow-x: auto; }
+.public-design .cv-learning td:not(:first-child) { white-space: nowrap; }
+.public-design .cv-learning th { min-width: 90px; }
+.public-design .cv-learning th:first-child { min-width: 135px; }
+.cv-skin-filters { position: absolute; pointer-events: none; }
+.public-design .cv-skin-card__art img,
+.public-design .mascot-column .pet-mini .mascot-sprite {
+  object-fit: contain;
+  object-position: center;
+}
+.public-design .cv-tone-master:not(.cv-chip__avatar, [src*="_full_"]) {
+  outline: 1px solid #ffd478ba;
+  border-radius: 50%;
+}
+.public-design .cv-chip__avatar.cv-tone-master { border-color: #ffd478; }
+.public-design .cv-shop-companion { max-width: 100%; }
+.public-design .cv-shop-companion .pet-mini .mascot-sprite { width: 58px; height: 64px; }
+.public-design .cv-shop-companion .pet-mini span { overflow-wrap: anywhere; }
+.public-design .cv-trial { overflow-wrap: anywhere; }
+.public-design .cv-trial .panel {
+  background: #11121fee;
+  border: 1px solid #34374d;
+  border-top: 2px solid #e93169;
+  min-width: 0;
+}
+.public-design .cv-trial .button { text-decoration: none; }
+.public-design .cv-trial .answer { font: inherit; color: #f8faff; background-color: #191c2e; }
+.public-design .cv-trial .answer:enabled:hover { background-color: #233555; border-color: #52baff; }
+.public-design .cv-trial .trial-art {
+  display: grid;
+  place-items: center;
+  margin: 16px 0;
+  background: radial-gradient(ellipse at center, #202743, #101222);
+}
+.trial-art svg { width: min(100%, 300px); max-height: 155px; }
+.boss-art { color: #ff477c; }
+.qte-art { color: #67bfff; }
+@media (max-width: 480px) {
+  .public-design #forgot-title { font-size: clamp(20px, 7vw, 32px); overflow-wrap: anywhere; white-space: normal; }
+  .public-design .cv-trial .trial-art svg { max-height: 92px; }
+  .public-design .cv-trial .battle-grid { display: flex; flex-direction: column-reverse; gap: 16px; }
+  .public-design .cv-trial .battle-grid:has(.crisis) { flex-direction: column; }
+  .public-design .cv-trial .battle-grid .trial-art { display: none; }
+}
