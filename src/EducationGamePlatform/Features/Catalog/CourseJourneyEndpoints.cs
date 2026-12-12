@@ -10,7 +10,11 @@ namespace EducationGamePlatform.Features.Catalog;
 
 public sealed record PublicTopicCard(Guid Id, string Title, string Description, int SortOrder, bool RequiresSignIn,
     string? Subtitle, string? IconKey);
-public sealed record CourseSummary(long TotalXp, long CoinsBalance, int Rank, int Attempts);
+public sealed record CourseSummary(long TotalXp, long CoinsBalance, int Rank, int Attempts)
+{
+    public long CourseXp { get; init; }
+    public long CourseCoinsEarned { get; init; }
+}
 public sealed record CourseJourney(string Destination, Guid? TopicId = null, Guid? LessonId = null,
     Guid? AttemptId = null, bool CompletionPending = false, CourseSummary? Summary = null);
 
@@ -46,8 +50,9 @@ public static class CourseJourneyEndpoints
         var userId = principal.GetUserId();
         var active = await game.ActiveAsync(userId, token);
         var topics = await progress.GetTopicsAsync(courseId, userId, token);
-        if (active is not null && topics.Any(topic => topic.Id == active.TopicId))
-            return Results.Ok(new CourseJourney("Attempt", active.TopicId, AttemptId: active.Id));
+        var resume = active is not null && topics.Any(topic => topic.Id == active.TopicId)
+            ? new CourseJourney("Attempt", active.TopicId, AttemptId: active.Id) : null;
+        if (resume is not null && topics.Any(topic => topic.Status != "Completed")) return Results.Ok(resume);
         if (topics.Count == 0) return Results.Ok(new CourseJourney("Topics"));
 
         var next = topics.FirstOrDefault(topic => topic.Status == "Available");
@@ -61,9 +66,9 @@ public static class CourseJourneyEndpoints
             return Results.Ok(lesson is null ? new CourseJourney("Topic", next.Id) : new CourseJourney("Lesson", next.Id, lesson));
         }
         if (!topics.All(topic => topic.Status == "Completed")) return Results.Ok(new CourseJourney("Topics"));
-        var claimed = await database.CourseCompletionReceipts.AnyAsync(item => item.UserId == userId && item.CourseId == courseId, token);
+        var claimed = await progress.IsAcknowledgedAsync(courseId, userId, topics, token);
         var summary = await GetSummaryAsync(courseId, userId, database, ranks, token);
-        return summary is null ? Results.NotFound() : Results.Ok(new CourseJourney("Completed", CompletionPending: !claimed, Summary: summary));
+        return summary is null ? Results.NotFound() : Results.Ok((resume ?? new CourseJourney("Completed")) with { CompletionPending = !claimed, Summary = summary });
     }
 
     private static async Task<IResult> ClaimCompletionAsync(Guid courseId, ClaimsPrincipal principal,
@@ -76,15 +81,18 @@ public static class CourseJourneyEndpoints
         if (topics.Count == 0 || topics.Any(topic => topic.Status != "Completed"))
             return Results.Conflict(new { code = "CourseIncomplete" });
 
-        if (await database.CourseCompletionReceipts.AnyAsync(item => item.UserId == userId && item.CourseId == courseId, token))
+        if (await progress.IsAcknowledgedAsync(courseId, userId, topics, token))
             return Results.NoContent();
         var summary = await GetSummaryAsync(courseId, userId, database, ranks, token);
         if (summary is null) return Results.NotFound();
 
-        database.CourseCompletionReceipts.Add(new CourseCompletionReceipt
+        var receipt = await database.CourseCompletionReceipts.FindAsync([userId, courseId], token);
+        if (receipt is null)
         {
-            UserId = userId, CourseId = courseId, AcknowledgedAt = clock.GetUtcNow()
-        });
+            receipt = new CourseCompletionReceipt { UserId = userId, CourseId = courseId };
+            database.CourseCompletionReceipts.Add(receipt);
+        }
+        receipt.AcknowledgedAt = GameTime.Now(clock);
         await database.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
         return Results.Ok(summary);
@@ -98,6 +106,15 @@ public static class CourseJourneyEndpoints
         if (profile is null) return null;
         var attempts = await database.Attempts.CountAsync(attempt =>
             attempt.UserId == userId && attempt.Topic.CourseId == courseId && attempt.BegunAt != null, token);
-        return new(profile.TotalXp, profile.CoinsBalance, ranks.Calculate(profile.TotalXp).Rank, attempts);
+        var lectures = await database.LessonProgress.Where(p => p.UserId == userId && p.Lesson.Topic.CourseId == courseId)
+            .SumAsync(p => (long)p.AwardedXp, token);
+        var rewards = await database.RewardGrants.Where(g => g.UserId == userId && g.Attempt.Topic.CourseId == courseId)
+            .GroupBy(g => g.UserId)
+            .Select(g => new { Xp = g.Sum(r => (long)r.XpAmount), Coins = g.Sum(r => (long)r.CoinsAmount) })
+            .SingleOrDefaultAsync(token);
+        return new(profile.TotalXp, profile.CoinsBalance, ranks.Calculate(profile.TotalXp).Rank, attempts)
+        {
+            CourseXp = lectures + (rewards?.Xp ?? 0), CourseCoinsEarned = rewards?.Coins ?? 0
+        };
     }
 }

@@ -28,8 +28,7 @@ internal static class AnalystCourseContent
         var expected = package.Topics.SelectMany(topic =>
             new[] { VersionId(topic.Order, AssessmentMode.Boss), VersionId(topic.Order, AssessmentMode.Crisis) }).ToArray();
         var installed = await database.AssessmentVersions.CountAsync(version => expected.Contains(version.Id), token);
-        if (installed == expected.Length) return;
-        if (installed != 0) throw new InvalidOperationException("В базе найдена неполная версия пакета аналитика.");
+        if (installed != 0 && installed != expected.Length) throw new InvalidOperationException("В базе найдена неполная версия пакета аналитика.");
 
         var publishedAt = DateTimeOffset.UtcNow;
         foreach (var material in package.Topics.OrderBy(topic => topic.Order))
@@ -42,6 +41,8 @@ internal static class AnalystCourseContent
             topic.IconKey = material.IconKey;
             lesson.Title = material.Title;
             lesson.ContentMarkdown = material.Lecture;
+            // Refresh lecture text independently from immutable published question versions.
+            if (installed == expected.Length) continue;
 
             var boss = await NewVersionAsync(database, DemoGameContent.BossId(material.Order), material.Order,
                 AssessmentMode.Boss, publishedAt, token);
@@ -122,10 +123,14 @@ internal static class AnalystCourseContent
             !package.Topics.Select(topic => topic.Order).Order().SequenceEqual([1, 2, 3]) ||
             bossIds.Length != bossIds.Distinct().Count() || bossIds.Any(id => id is < 1 or > 800) ||
             package.Topics.Any(topic => string.IsNullOrWhiteSpace(topic.Lecture) ||
+                topic.Lecture.Split('\n', 2)[0].TrimEnd() != $"# Тема {topic.Order}: {topic.Title}" ||
                 topic.Boss.Length != 12 || topic.Boss.Any(question => !ValidOptions(question.Options, question.CorrectIndex, 4) ||
+                    string.IsNullOrWhiteSpace(question.Prompt) || string.IsNullOrWhiteSpace(question.Explanation) ||
                     question.Options[question.CorrectIndex] != question.CorrectAnswer) ||
-                topic.Scenarios.Length != 3 || topic.Scenarios.Any(scenario => scenario.Steps.Length != 4 ||
-                    scenario.Steps.Any(step => !ValidOptions(step.Options, step.CorrectIndex, 3)))))
+                topic.Scenarios.Length != 3 || topic.Scenarios.Any(scenario => string.IsNullOrWhiteSpace(scenario.Title) ||
+                    string.IsNullOrWhiteSpace(scenario.Introduction) || scenario.Steps.Length != 4 ||
+                    scenario.Steps.Any(step => string.IsNullOrWhiteSpace(step.Prompt) ||
+                        string.IsNullOrWhiteSpace(step.Explanation) || !ValidOptions(step.Options, step.CorrectIndex, 3)))))
             throw new InvalidOperationException("Пакет аналитика не соответствует формату учебного курса.");
     }
 }

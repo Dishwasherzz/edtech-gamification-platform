@@ -84,7 +84,10 @@ export const api = {
   updateNickname: displayName => request("/me/nickname", "PUT", { displayName }),
   updateHero: heroKey => request("/me/hero", "PUT", { heroKey }),
   updatePassword: (currentPassword, newPassword) => request("/me/password", "PUT", { currentPassword, newPassword }),
-  deleteAccount: password => request("/me", "DELETE", { password }),
+  deleteAccount: async password => {
+    await request("/me", "DELETE", { password });
+    csrfToken = undefined;
+  },
 
   // --- Каталог --------------------------------------------------------
   courses: () => request("/courses"),

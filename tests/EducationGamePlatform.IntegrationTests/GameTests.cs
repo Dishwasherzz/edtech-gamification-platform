@@ -51,6 +51,23 @@ public sealed class GameTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task DraftOnlyAssessmentCannotBlockALectureOnlyTopic()
+    {
+        using var client = await fixture.CreateStudentAsync();
+        var user = (await client.GetFromJsonAsync<ProfileResponse>("/api/me"))!;
+        await using var db = fixture.CreateDatabase();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var course = new Course { IsPublished = true, Slug = "draft-" + Guid.NewGuid() };
+        var topic = new Topic { Course = course, IsPublished = true };
+        var lesson = new Lesson { Topic = topic, IsPublished = true };
+        db.LessonProgress.Add(new LessonProgress { UserId = user.UserId, Lesson = lesson, CompletedAt = fixture.Clock.GetUtcNow() });
+        db.Assessments.Add(new Assessment { Topic = topic, IsPublished = true, Mode = AssessmentMode.Boss });
+        await db.SaveChangesAsync();
+        var state = Assert.Single(await new ProgressService(db).GetTopicsAsync(course.Id, user.UserId, default));
+        Assert.Equal("Completed", state.Status);
+    }
+
+    [Fact]
     public async Task CrisisWithFewerThanThreeScenariosIsRejectedBeforeCreatingAttempt()
     {
         using var client = await Ready();
@@ -211,6 +228,41 @@ public sealed class GameTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task HistoryUsesActualStartAndRefreshesExpiredAttemptsWithoutWorker()
+    {
+        using var client = await Ready();
+        var intro = await SendStart(client, DemoGameContent.CrisisId());
+        fixture.Clock.Advance(TimeSpan.FromMinutes(31));
+        var expired = await Read(await client.GetAsync($"/api/attempts/{intro.Id}"));
+        Assert.Null(expired.Review);
+        Assert.Empty((await client.GetFromJsonAsync<List<HistoryResponse>>("/api/me/attempts", Json))!);
+
+        var game = await SendStart(client, DemoGameContent.CrisisId());
+        fixture.Clock.Advance(TimeSpan.FromSeconds(15));
+        game = await Read(await client.PostAsJsonAsync($"/api/attempts/{game.Id}/begin", new { }));
+        fixture.Clock.Advance(TimeSpan.FromSeconds(61));
+        var row = Assert.Single((await client.GetFromJsonAsync<List<HistoryResponse>>("/api/me/attempts", Json))!);
+        Assert.Equal(game.Id, row.Id);
+        Assert.Equal(game.ExpiresAt!.Value.AddSeconds(-60), row.StartedAt);
+        Assert.Equal(AttemptStatus.Failed, row.Status);
+        Assert.Equal(game.ExpiresAt, row.FinishedAt);
+    }
+
+    [Fact]
+    public async Task QtePenaltyThatConsumesRemainingTimeEndsTheCurrentStep()
+    {
+        using var client = await Ready();
+        var game = await SendStart(client, DemoGameContent.CrisisId());
+        game = await Read(await client.PostAsJsonAsync($"/api/attempts/{game.Id}/begin", new { }));
+        fixture.Clock.Advance(TimeSpan.FromSeconds(55));
+        var result = await Answer(client, game, false);
+        Assert.Equal("TimeExpired", result.FinishReason);
+        Assert.True(result.Review![0].TimedOut);
+        Assert.Single(result.Review[0].WrongChoices);
+        Assert.DoesNotContain("Выбери другой", result.Feedback!.Message);
+    }
+
+    [Fact]
     public async Task QteIntroStartsNoGameTimerAndWrongChoiceReplayDoesNotChargeTwice()
     {
         using var client = await Ready();
@@ -219,6 +271,8 @@ public sealed class GameTests(ApiFixture fixture)
         Assert.Null(attempt.CurrentQuestion);
         fixture.Clock.Advance(TimeSpan.FromSeconds(90));
         attempt = await Read(await client.PostAsJsonAsync($"/api/attempts/{attempt.Id}/begin", new { }));
+        var restored = await Read(await client.GetAsync($"/api/attempts/{attempt.Id}"));
+        Assert.Equal(attempt.CurrentQuestion!.Options, restored.CurrentQuestion!.Options);
         var deadline = attempt.ExpiresAt;
         var questionId = attempt.CurrentQuestion!.Id;
         var request = new AnswerRequest(await Option(attempt, false), Guid.NewGuid());

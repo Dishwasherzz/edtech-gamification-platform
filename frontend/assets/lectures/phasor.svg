@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="Проекции вектора амплитуды на действительную и мнимую оси">
+<title>Проекции вектора амплитуды на действительную и мнимую оси</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<path d="M60 210 L424 210" stroke="#879bb4" />
+<path d="M412.0 204.0 424.0 210.0 412.0 216.0" stroke="#879bb4" />
+<path d="M111 245 L111 24" stroke="#879bb4" />
+<path d="M105.0 36.0 111.0 24.0 117.0 36.0" stroke="#879bb4" />
+<text x="452" y="217" fill="#193353">Re</text>
+<text x="76" y="36" fill="#193353">Im</text>
+<path d="M340 210V65H111" stroke="#879bb4" stroke-dasharray="6 7"/>
+<path d="M111 210 L340 65" stroke="#215cc5" />
+<path d="M326.7 66.4 340.0 65.0 333.1 76.5" stroke="#215cc5" />
+<path d="M182 210 A71 71 0 0 0 171 172" stroke="#b53452" />
+<text x="207" y="191" fill="#b53452">φ</text>
+<text x="220" y="113" fill="#215cc5">A</text>
+<text x="340" y="241" fill="#193353">A cos φ</text>
+<text x="477" y="72" fill="#193353">A sin φ</text>
+<path d="M350 65 L413 65" stroke="#879bb4" />
+</g>
+</svg>

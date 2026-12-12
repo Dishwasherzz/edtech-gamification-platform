@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="Три ветви нагрузки между парами линейных выводов">
+<title>Три ветви нагрузки между парами линейных выводов</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<path d="M315 43L140 226H490Z" stroke="#215cc5" />
+<circle cx="315" cy="43" r="5" fill="#193353"/>
+<circle cx="140" cy="226" r="5" fill="#193353"/>
+<circle cx="490" cy="226" r="5" fill="#193353"/>
+<text x="315" y="30" fill="#193353">A</text>
+<text x="113" y="233" fill="#193353">B</text>
+<text x="516" y="233" fill="#193353">C</text>
+<text x="174" y="123" fill="#193353">Zᴀʙ</text>
+<text x="456" y="123" fill="#193353">Zᴄᴀ</text>
+<text x="315" y="258" fill="#193353">Zʙᴄ</text>
+<text x="315" y="172" fill="#007d76">Uф = Uл</text>
+</g>
+</svg>

@@ -89,6 +89,12 @@ test("real course lectures render without broken TeX tokens or leaked local path
     const file = resolve(repoRoot, `src/EducationGamePlatform/Persistence/Content/Lectures/topic${order}_lecture.md`);
     const content = readFileSync(file, "utf8");
     const html = markdown(content);
+    assert.ok(!content.includes("file:///"));
+    const figures = [...html.matchAll(/<img src="(\/assets\/lectures\/[^"]+\.svg)"/g)];
+    assert.equal(figures.length, order === 8 ? 4 : 2);
+    for (const [, url] of figures) {
+      assert.match(readFileSync(resolve(repoRoot, "frontend" + url), "utf8"), /<svg [^>]+viewBox=/);
+    }
     assert.ok(!html.includes("$$$$"), `topic ${order} should not contain $$$$`);
     assert.ok(!html.includes("file:///"), `topic ${order} should not leak file:/// paths`);
     assert.ok(!html.includes(">dot<"), `topic ${order} should not leak unparsed \\dot`);

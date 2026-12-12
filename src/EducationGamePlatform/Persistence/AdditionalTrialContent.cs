@@ -22,7 +22,10 @@ internal static class AdditionalTrialContent
             !string.IsNullOrWhiteSpace(item.Explanation) && item.Options.Length == count &&
             item.Options.All(option => !string.IsNullOrWhiteSpace(option)) &&
             item.Options.Distinct().Count() == count && item.CorrectIndex >= 0 && item.CorrectIndex < count;
-        if (package.BossSeconds is < 45 or > 60 || !package.Topics.Select(topic => topic.Order).Order().SequenceEqual([4, 5, 6, 7, 8]) ||
+        var ids = package.Topics.SelectMany(topic => topic.Boss.Concat(topic.Scenarios.SelectMany(s => s.Steps)))
+            .Select(item => item.SourceId).ToArray();
+        if (ids.Any(string.IsNullOrWhiteSpace) || ids.Distinct().Count() != ids.Length ||
+            package.BossSeconds is < 45 or > 60 || !package.Topics.Select(topic => topic.Order).Order().SequenceEqual([4, 5, 6, 7, 8]) ||
             package.Topics.Any(topic => topic.Boss.Length != 14 || topic.Boss.Any(item => !Valid(item, 4)) ||
                 topic.Scenarios.Length != 3 || topic.Scenarios.Any(scenario => string.IsNullOrWhiteSpace(scenario.Title) ||
                     string.IsNullOrWhiteSpace(scenario.Introduction) || scenario.Steps.Length != 4 || scenario.Steps.Any(item => !Valid(item, 3)))))

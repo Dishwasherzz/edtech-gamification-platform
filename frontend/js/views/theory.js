@@ -127,11 +127,12 @@ export async function renderTopic(id) {
     return lockedTopic(found, previous, courseTitle);
   }
 
-  const [user, topics, active, lessons] = await Promise.all([
+  const [user, topics, active, lessons, rules] = await Promise.all([
     refreshProfile(),
     api.topics(topic.courseId),
     api.active(),
-    Promise.all(topic.lessons.map(lesson => api.lesson(lesson.id)))
+    Promise.all(topic.lessons.map(lesson => api.lesson(lesson.id))),
+    api.instructions()
   ]);
   const current = topics.find(item => item.id === id);
   const position = topics.findIndex(item => item.id === id);
@@ -140,7 +141,7 @@ export async function renderTopic(id) {
   // На странице темы показываем первую непрочитанную лекцию целиком, остальные — списком.
   const isLessonRead = item => Boolean(item?.completedAt) || item?.awardedXp > 0;
   const lesson = lessons.find(item => !isLessonRead(item)) ?? lessons[0] ?? null;
-  const lessonDone = isLessonRead(lesson);
+  const lessonDone = lesson?.awardedXp > 0;
   const read = Boolean(current?.isRead) || (lessons.length > 0 && lessons.every(isLessonRead));
 
   const mascot = mascotPanel({
@@ -177,7 +178,7 @@ export async function renderTopic(id) {
                 <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
                 <div class="cv-btn-row cv-theory-actions">
                   <button type="button" class="cv-btn cv-btn--primary${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
-                    ${lessonDone ? "Прочитано" : "Отметить прочитанной · +20 XP"}
+                    ${lessonDone ? "Прочитано" : `Отметить прочитанной · +${rules.lessonXp} XP`}
                   </button>
                 </div>
                 <p class="cv-settings-status" data-reward role="status"></p>
@@ -269,7 +270,7 @@ export async function renderTopic(id) {
               title: "Сравнение испытаний",
               body: `<div class="compare">
                 <article><h3>Тест · бой с боссом</h3><p>До 7 расчётных вопросов по 4 варианта. На вопрос 45–60 секунд. Верный ответ снимает 20% HP. Пять верных — победа, три ошибки — поражение.</p></article>
-                <article><h3>Авария · QTE</h3><p>4 шага, по 3 варианта. Общий отсчёт 60 секунд, включая чтение. Верный выбор даёт +10 секунд, неверный отнимает 10 секунд и блокирует выбранный вариант.</p></article>
+                <article><h3>Авария · QTE</h3><p>4 шага, по 3 варианта. Общий отсчёт 60 секунд после запуска. Чтение вводного экрана в них не входит. Верный выбор даёт +10 секунд, неверный отнимает 10 секунд и блокирует выбранный вариант.</p></article>
               </div>`,
               actions: [{ label: "Понятно", value: "ok", kind: "" }]
             });
@@ -288,7 +289,7 @@ export async function renderTopic(id) {
       title: "Сравнение испытаний",
       body: `<div class="compare">
         <article><h3>Тест · бой с боссом</h3><p>До 7 расчётных вопросов по 4 варианта. На вопрос 45–60 секунд. Верный ответ снимает 20% HP. Пять верных — победа, три ошибки — поражение.</p></article>
-        <article><h3>Авария · QTE</h3><p>4 шага, по 3 варианта. Общий отсчёт 60 секунд, включая чтение. Верный выбор даёт +10 секунд, неверный отнимает 10 секунд и блокирует выбранный вариант.</p></article>
+        <article><h3>Авария · QTE</h3><p>4 шага, по 3 варианта. Общий отсчёт 60 секунд после запуска. Чтение вводного экрана в них не входит. Верный выбор даёт +10 секунд, неверный отнимает 10 секунд и блокирует выбранный вариант.</p></article>
       </div>`,
       actions: [{ label: "Понятно", value: "ok", kind: "" }]
     });
@@ -388,7 +389,7 @@ export async function renderAssessmentBrief(topicId, assessmentId) {
 
 export async function renderLesson(id) {
   const [lesson, rules, user] = await Promise.all([api.lesson(id), api.instructions(), refreshProfile()]);
-  const lessonDone = Boolean(lesson.completedAt) || lesson.awardedXp > 0;
+  const lessonDone = lesson.awardedXp > 0;
   const mascot = mascotPanel({
     label: "Лекция",
     character: companionCharacter(user)
@@ -481,7 +482,7 @@ export async function renderAssessmentSelect(topicId) {
     const title = isBoss ? "Тест · бой с боссом" : "Авария · QTE";
     const text = isBoss
       ? "Расчётные задачи: 4 варианта, до 7 вопросов, 45–60 секунд на вопрос."
-      : "4 шага по 3 варианта. Общий отсчёт — 60 секунд, включая чтение.";
+      : "4 шага по 3 варианта. Общий отсчёт — 60 секунд после запуска. Чтение вводного экрана в них не входит.";
     const label = isBoss ? "Выбрать тест" : "Выбрать аварию";
     const isCurrent = active?.assessmentId === assessment.id;
     let button = "";

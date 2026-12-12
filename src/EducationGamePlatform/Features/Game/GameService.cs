@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using EducationGamePlatform.Domain;
 using EducationGamePlatform.Features.Cosmetics;
 using EducationGamePlatform.Persistence;
@@ -51,8 +52,8 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
         if (assessment.Mode == AssessmentMode.Boss)
         {
             var seen = await database.AttemptQuestions.Where(question => question.Attempt.UserId == userId &&
-                question.Attempt.TopicId == assessment.TopicId && question.Status != AttemptQuestionStatus.Pending)
-                .Select(question => question.QuestionId).ToListAsync(token);
+                question.AssessmentVersionId == version.Id && question.Status != AttemptQuestionStatus.Pending)
+                .Select(question => question.QuestionId).Distinct().ToListAsync(token);
             questions = version.Questions.Where(question => question.ScenarioId == null)
                 .OrderBy(question => seen.Contains(question.Id)).ThenBy(_ => Random.Shared.Next()).Take(7).ToList();
             if (questions.Count != 7 || version.QuestionTimeLimitSeconds is < 45 or > 60)
@@ -62,8 +63,10 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
         {
             if (version.Scenarios.Count != 3)
                 throw new GameRuleException(409, "InvalidContent", "Для аварии нужны три опубликованных сценария в версии испытания.");
-            var previous = await database.Attempts.Where(attempt => attempt.UserId == userId && attempt.TopicId == assessment.TopicId && attempt.ScenarioId != null)
-                .OrderByDescending(attempt => attempt.StartedAt).ThenByDescending(attempt => attempt.Id).Select(attempt => attempt.ScenarioId).ToListAsync(token);
+            var previous = await database.Attempts.Where(attempt => attempt.UserId == userId &&
+                    attempt.AssessmentVersionId == version.Id && attempt.ScenarioId != null)
+                .GroupBy(attempt => attempt.ScenarioId).Select(group => new { ScenarioId = group.Key, Last = group.Max(a => a.StartedAt) })
+                .OrderByDescending(item => item.Last).ThenByDescending(item => item.ScenarioId).Select(item => item.ScenarioId).ToListAsync(token);
             scenario = version.Scenarios.Where(candidate => previous.Count == 0 || candidate.Id != previous[0])
                 .OrderBy(candidate => previous.Contains(candidate.Id)).ThenBy(_ => Random.Shared.Next()).FirstOrDefault()
                 ?? throw new GameRuleException(409, "InvalidContent", "Сценарии аварии ещё не подготовлены.");
@@ -185,12 +188,17 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
         if (boss) attempt.BossHpRemaining = Math.Max(0, 100 - attempt.CorrectAnswers * 20);
         else attempt.ExpiresAt = attempt.ExpiresAt!.Value.AddSeconds(option.IsCorrect ? 10 : -10);
         if (attempt.ErrorCount >= 3) Fail(attempt, now, "ThreeErrors");
-        else if (!boss && attempt.ExpiresAt <= now) Fail(attempt, now, "TimeExpired");
+        else if (!boss && attempt.ExpiresAt <= now)
+        {
+            current.Status = AttemptQuestionStatus.TimedOut;
+            Fail(attempt, now, "TimeExpired");
+        }
         else if (attempt.CorrectAnswers >= (boss ? 5 : 4)) await WinAsync(attempt, profile, now, token);
         else if (boss || option.IsCorrect) Present(attempt, now);
         else if (current.ExpiresAt > current.PresentedAt && attempt.ExpiresAt > current.PresentedAt) current.ExpiresAt = attempt.ExpiresAt;
         await database.SaveChangesAsync(token);
-        var message = option.IsCorrect ? "Верно!" : boss ? "Неверно. Разбор будет в итогах." : "Неверное действие: −10 секунд. Выбери другой вариант.";
+        var message = attempt.Status == AttemptStatus.Failed ? "Испытание завершено. Посмотрите разбор." :
+            option.IsCorrect ? "Верно!" : boss ? "Неверно. Разбор будет в итогах." : "Неверное действие: −10 секунд. Выбери другой вариант.";
         return await ViewAsync(attempt, new(current.Id, option.IsCorrect, message), token);
     }, token);
 
@@ -211,10 +219,13 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
     public async Task<List<HistoryResponse>> HistoryAsync(Guid userId, int page, CancellationToken token)
     {
         if (page is < 1 or > 10000) throw new GameRuleException(400, "InvalidPage", "Недопустимый номер страницы.");
-        return await database.Attempts.AsNoTracking().Where(attempt => attempt.UserId == userId)
-            .OrderByDescending(attempt => attempt.StartedAt).ThenByDescending(attempt => attempt.Id).Skip((page - 1) * 20).Take(20)
+        var now = GameTime.Now(clock);
+        if (await database.Attempts.AnyAsync(a => a.UserId == userId && a.Status == AttemptStatus.Active && a.ExpiresAt <= now, token))
+            await ActiveAsync(userId, token);
+        return await database.Attempts.AsNoTracking().Where(attempt => attempt.UserId == userId && attempt.BegunAt != null)
+            .OrderByDescending(attempt => attempt.BegunAt).ThenByDescending(attempt => attempt.Id).Skip((page - 1) * 20).Take(20)
             .Select(attempt => new HistoryResponse(attempt.Id, attempt.TopicId, attempt.Topic.Title, attempt.AssessmentVersion.Assessment.Mode,
-                attempt.Status, attempt.StartedAt, attempt.FinishedAt, attempt.CorrectAnswers, attempt.ErrorCount,
+                attempt.Status, attempt.BegunAt!.Value, attempt.FinishedAt, attempt.CorrectAnswers, attempt.ErrorCount,
                 database.RewardGrants.Where(reward => reward.AttemptId == attempt.Id).Select(reward => reward.XpAmount).FirstOrDefault(),
                 database.RewardGrants.Where(reward => reward.AttemptId == attempt.Id).Select(reward => reward.CoinsAmount).FirstOrDefault()))
             .ToListAsync(token);
@@ -307,7 +318,9 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
         var current = attempt.Status == AttemptStatus.Active
             ? attempt.Questions.SingleOrDefault(question => question.Status == AttemptQuestionStatus.Presented) : null;
         var questionView = current == null ? null : new QuestionResponse(current.Id, current.Position + 1, current.Question.Prompt,
-            current.ExpiresAt!.Value, current.Question.Options.OrderBy(option => option.SortOrder)
+            current.ExpiresAt!.Value, current.Question.Options
+                // Stable across refreshes and retries, independent of the source file's answer positions.
+                .OrderBy(option => BitConverter.ToUInt64(SHA256.HashData(option.Id.ToByteArray()))).ThenBy(option => option.Id)
                 .Select(option => new OptionResponse(option.Id, option.Text, choices.Any(choice => choice.AttemptQuestionId == current.Id && choice.SelectedOptionId == option.Id))).ToList())
         {
             CalculationHint = current.Question.CalculationHint
@@ -321,7 +334,7 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
                 ? ranks.Calculate(xp).Rank : null
         };
         List<ReviewResponse>? review = null;
-        if (attempt.Status != AttemptStatus.Active)
+        if (attempt.Status != AttemptStatus.Active && attempt.BegunAt != null)
             review = attempt.Questions.Where(question => attempt.Status == AttemptStatus.Abandoned
                 ? question.Answer != null || question.Status == AttemptQuestionStatus.TimedOut || choices.Any(choice => choice.AttemptQuestionId == question.Id)
                 : attempt.AssessmentVersion.Assessment.Mode == AssessmentMode.Crisis || question.Status != AttemptQuestionStatus.Pending)
@@ -344,8 +357,7 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
                 nextTopic = topics[index + 1].Id;
             if (reward?.IsFirstPass == true && index >= 0 && index == topics.Count - 1 &&
                 topics.All(topic => topic.Status == "Completed") &&
-                !await database.CourseCompletionReceipts.AnyAsync(item =>
-                    item.UserId == attempt.UserId && item.CourseId == attempt.Topic.CourseId, token))
+                !await progress.IsAcknowledgedAsync(attempt.Topic.CourseId, attempt.UserId, topics, token))
                 completedCourse = attempt.Topic.CourseId;
         }
         return new(attempt.Id, attempt.TopicId, attempt.AssessmentId, attempt.Topic.Title, attempt.AssessmentVersion.Assessment.Mode,

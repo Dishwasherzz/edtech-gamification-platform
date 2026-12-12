@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="Т-схема при соединении одноимённых выводов в общей точке">
+<title>Т-схема при соединении одноимённых выводов в общей точке</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<path d="M74 90H154c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0H385c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0H566M320 90V124" stroke="#193353" />
+<g transform="translate(320 124) rotate(90)">
+<path d="M0 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0H116" stroke="#193353" />
+</g>
+<circle cx="74" cy="90" r="5" fill="#193353"/>
+<circle cx="566" cy="90" r="5" fill="#193353"/>
+<circle cx="320" cy="90" r="5" fill="#193353"/>
+<circle cx="320" cy="240" r="5" fill="#193353"/>
+<text x="198" y="45" fill="#215cc5">L₁ − M</text>
+<text x="429" y="45" fill="#215cc5">L₂ − M</text>
+<text x="390" y="173" fill="#007d76">+M</text>
+</g>
+</svg>
