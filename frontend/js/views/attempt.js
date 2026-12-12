@@ -1,3 +1,4 @@
+import { courseHref } from "../course-links.js";
 import { trialText } from "../markdown.js";
 import { trialArt } from "../components/trial-art.js";
 import { api } from "../api.js";
@@ -119,10 +120,10 @@ export async function renderAttempt(id) {
             : `<p class="muted">Награды не начислены. Опыт, монеты и ранее пройденные темы сохранены.</p>`}
 
           <div class="actions">
-            ${data.nextTopicId ? buttonLink({ href: `#/topic/${e(data.nextTopicId)}`, label: "К следующей теме" }) : ""}
-            ${data.completedCourseId ? buttonLink({ href: `#/completion/${e(data.completedCourseId)}`, label: "Курс завершён" }) : ""}
+            ${data.nextTopicId ? buttonLink({ href: courseHref("topic", data.nextTopicId), label: "К следующей теме" }) : ""}
+            ${data.completedCourseId ? buttonLink({ href: courseHref("completion", data.completedCourseId), label: "Курс завершён" }) : ""}
             ${buttonLink({ href: "#/topics", label: "К темам курса", kind: "outline" })}
-            <a class="link action-link" href="#/topic/${e(data.topicId)}">Повторить теорию / выбрать испытание</a>
+            <a class="link action-link" href="${courseHref("topic", data.topicId)}">Повторить теорию / выбрать испытание</a>
             ${buttonAction({ label: "Попробовать снова", kind: "outline", dataset: { retry: "" } })}
           </div>
           <p data-error class="error" role="alert"></p>
@@ -158,7 +159,7 @@ export async function renderAttempt(id) {
     if (data.isReady) {
       render(main, `
         ${connectionNotice()}
-        ${backLink({ href: `#/topic/${e(data.topicId)}`, label: "К теме" })}
+        ${backLink({ href: courseHref("topic", data.topicId), label: "К теме" })}
         ${panel({
           children: `
             <span class="eyebrow">Авария · виртуальный стенд</span>

@@ -1,3 +1,4 @@
+import { courseHref } from "../course-links.js";
 import { escapeHtml as e, shortModeName, statusName } from "../ui.js";
 
 function accuracy(t) {
@@ -29,7 +30,7 @@ export function statisticsPanel(stats) {
       <p>Точность <strong>${accuracy(total)}</strong> · верных ответов ${e(total.correct)} · ошибок ${e(total.errors)}</p>
       ${table("Режим", modes.map(row => summaryRow(shortModeName(row.mode), row.totals)).join(""))}
       <p class="muted">Учитываются завершённые и прерванные попытки с момента запуска таймера. Точность — доля верных ответов среди верных ответов и засчитанных ошибок.</p>
-      ${hardest ? `<a class="cv-inline-link" href="#/topic/${e(hardest.topicId)}">Повторить тему с самой низкой точностью · ${e(hardest.title)}</a>` : ""}
+      ${hardest ? `<a class="cv-inline-link" href="${courseHref("topic", hardest.topicId)}">Повторить тему с самой низкой точностью · ${e(hardest.title)}</a>` : ""}
       <details><summary>Результаты по темам</summary>
         ${table("Тема", topics.map(row => summaryRow(row.title, row.totals, row.firstWinAt)).join(""), true)}
       </details>

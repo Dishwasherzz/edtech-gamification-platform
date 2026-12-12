@@ -1,3 +1,4 @@
+import { courseHref } from "../course-links.js";
 import { escapeHtml as e, statusName as defaultStatusName } from "../ui.js";
 import { buttonAction } from "./button.js";
 
@@ -12,7 +13,7 @@ export function topicRow(topic, index, { statusName = defaultStatusName } = {}) 
   const hint = locked
     ? `Сначала завершите тему ${index}`
     : topic.subtitle ?? topic.description;
-  const href = `#/topic/${e(topic.id)}`;
+  const href = courseHref("topic", topic.id);
   const statusText = statusName ? statusName(status) : status;
   const aside = locked
     ? `<span class="status">${e(statusText)}</span>
@@ -54,7 +55,7 @@ export function cyberTopicRow(topic, index, { statusName = defaultStatusName } =
   const completed = status === "Completed";
   const action = completed ? "Повторить тему" : status === "Available" ? "Открыть тему" : "Недоступно";
   const hint = locked ? `Сначала завершите тему ${index}` : (topic.subtitle ?? topic.description);
-  const href = `#/topic/${e(topic.id)}`;
+  const href = courseHref("topic", topic.id);
   const statusText = statusName ? statusName(status) : status;
   const tagClass = locked ? "cv-tag--muted" : completed ? "cv-tag--blue" : "cv-tag--pink";
   const order = String(topic.sortOrder ?? index + 1).padStart(2, "0");
