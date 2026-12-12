@@ -146,7 +146,6 @@ export async function renderSettings(tab = "account") {
 
             <section class="cv-settings-panel" data-panel="data" ${active === "data" ? "" : "hidden"}>
               <h2 class="cv-panel-title">Персональные данные</h2>
-              <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
               <p class="cv-settings-desc">Сведения об аккаунте и прохождении курса не видны другим пользователям.</p>
               <div class="cv-settings-row">
                 <p>Прочитать согласие на обработку данных.</p>
@@ -162,25 +161,25 @@ export async function renderSettings(tab = "account") {
               <h2 class="cv-panel-title">Удаление аккаунта</h2>
               <p class="cv-settings-desc">После подтверждения доступ и сохранённый прогресс будут утрачены.</p>
               <div class="cv-btn-row">
-                <button type="button" class="cv-btn cv-btn--primary" data-delete>Удалить аккаунт</button>
+                <button type="button" class="cv-btn cv-btn--primary" data-delete aria-expanded="false" aria-controls="delete-account">Удалить аккаунт</button>
               </div>
 
-              <div class="cv-danger-zone" data-delete-panel hidden>
+              <form id="delete-account" class="cv-danger-zone" data-delete-panel hidden novalidate>
                 <h3>Удалить аккаунт?</h3>
                 <p>Вы потеряете доступ к аккаунту, истории испытаний и накопленному прогрессу. Отменить удаление после подтверждения нельзя.</p>
                 <div class="cv-field">
                   <label class="cv-field__label" for="settings-deletePassword">Пароль</label>
                   <div class="cv-field__box">
-                    <input id="settings-deletePassword" name="deletePassword" type="password" maxlength="128" autocomplete="current-password">
+                    <input id="settings-deletePassword" name="deletePassword" type="password" required aria-describedby="delete-hint" maxlength="128" autocomplete="current-password">
                     <button type="button" class="cv-eye" data-reveal aria-label="Показать символы" aria-pressed="false" aria-controls="settings-deletePassword">${EYE_SVG}</button>
                   </div>
-                  <span class="cv-field__hint" data-hint="deletePassword"></span>
+                  <span class="cv-field__hint" id="delete-hint" role="alert" data-hint="deletePassword"></span>
                 </div>
                 <div class="cv-btn-row">
-                  <button type="button" class="cv-btn cv-btn--primary" data-delete-confirm>Подтвердить удаление</button>
+                  <button type="submit" class="cv-btn cv-btn--primary" data-delete-confirm>Подтвердить удаление</button>
                   <button type="button" class="cv-btn cv-btn--outline" data-delete-cancel>Отмена</button>
                 </div>
-              </div>
+              </form>
             </section>
           </div>
         </div>
@@ -192,6 +191,7 @@ export async function renderSettings(tab = "account") {
   root.querySelectorAll("[data-tab]").forEach(button => {
     button.onclick = () => {
       const key = button.dataset.tab;
+      if (key !== "data" && !deletePanel.hidden) closeDeletion();
       root.querySelectorAll("[data-tab]").forEach(other => other.classList.toggle("is-active", other === button));
       root.querySelectorAll("[data-panel]").forEach(section => { section.hidden = section.dataset.panel !== key; });
       const subtitle = root.querySelector("[data-tab-label]");
@@ -317,43 +317,60 @@ export async function renderSettings(tab = "account") {
   /* --- Удаление аккаунта -------------------------------------------- */
   const deleteButton = root.querySelector("[data-delete]");
   const deletePanel = root.querySelector("[data-delete-panel]");
-  deleteButton.onclick = async () => {
-    const answer = await askDialog({
-      title: "Удалить аккаунт?",
-      body: "<p>Вы потеряете доступ к аккаунту, истории испытаний и накопленному прогрессу. Отменить удаление после подтверждения нельзя.</p>",
-      actions: [
-        { label: "Подтвердить удаление", value: "delete", kind: "is-error" },
-        { label: "Отмена", value: "cancel", kind: "outline" }
-      ]
-    });
-    if (answer !== "delete") return;
-    deletePanel.hidden = false;
-    deletePanel.querySelector("input").focus();
-  };
+  const passwordInput = deletePanel.querySelector("[name='deletePassword']");
+  const hint = deletePanel.querySelector("[data-hint='deletePassword']");
+  const confirm = deletePanel.querySelector("[data-delete-confirm]");
+  const cancel = deletePanel.querySelector("[data-delete-cancel]");
 
-  root.querySelector("[data-delete-cancel]").onclick = () => { deletePanel.hidden = true; };
-  root.querySelector("[data-delete-confirm]").onclick = async event => {
-    const deleteBox = root.querySelector("[data-delete-panel]");
-    const password = deleteBox.querySelector("input[name='deletePassword']").value;
-    const hint = deleteBox.querySelector("[data-hint='deletePassword']");
-    const error = root.querySelector("[data-panel='data'] [data-error]");
-    hint.textContent = "";
-    hint.classList.remove("is-error");
-    error.hidden = true;
-    if (!password) {
-      hint.textContent = "Для удаления аккаунта введи пароль.";
-      hint.classList.add("is-error");
-      return;
-    }
-    event.target.disabled = true;
+  function feedback(message = "") {
+    hint.textContent = message;
+    hint.classList.toggle("is-error", Boolean(message));
+    passwordInput.setAttribute("aria-invalid", String(Boolean(message)));
+    if (message) passwordInput.focus();
+  }
+
+  function closeDeletion() {
+    deletePanel.reset();
+    passwordInput.type = "password";
+    const reveal = deletePanel.querySelector("[data-reveal]");
+    reveal.setAttribute("aria-pressed", "false");
+    reveal.setAttribute("aria-label", "Показать символы");
+    feedback();
+    deletePanel.hidden = true;
+    deleteButton.hidden = false;
+    deleteButton.setAttribute("aria-expanded", "false");
+  }
+
+  deleteButton.onclick = () => {
+    deleteButton.hidden = true;
+    deleteButton.setAttribute("aria-expanded", "true");
+    deletePanel.hidden = false;
+    passwordInput.focus();
+  };
+  cancel.onclick = () => {
+    closeDeletion();
+    deleteButton.focus();
+  };
+  passwordInput.oninput = () => feedback();
+  deletePanel.onsubmit = async event => {
+    event.preventDefault();
+    if (confirm.disabled) return;
+    if (!passwordInput.value) return feedback("Для удаления аккаунта введите пароль.");
+    confirm.disabled = cancel.disabled = true;
+    passwordInput.readOnly = true;
     try {
-      await api.deleteAccount(password);
+      await api.deleteAccount(passwordInput.value);
+      closeDeletion();
       clearSession();
       window.location.hash = "#/account/deleted";
     } catch (problem) {
-      error.textContent = `Не удалось отправить запрос. ${problem.message} Аккаунт и данные пока не удалены.`;
-      error.hidden = false;
-      event.target.disabled = false;
+      passwordInput.value = "";
+      feedback(problem.status === 429
+        ? "Слишком много запросов. Повторите попытку через несколько минут."
+        : problem.message);
+    } finally {
+      confirm.disabled = cancel.disabled = false;
+      passwordInput.readOnly = false;
     }
   };
 
@@ -367,10 +384,10 @@ export function renderAccountDeleted() {
       <div class="cv-cyber-panel cv-state-card">
         <div class="cv-cyber-panel__body">
           <div class="cv-panel-head">
-            <span class="cv-tag cv-tag--blue">Запрос принят</span>
+            <span class="cv-tag cv-tag--blue">Аккаунт удалён</span>
           </div>
           <h1 class="cv-panel-title">Удаление аккаунта</h1>
-          <p class="cv-page-lead">Вы вышли из аккаунта. Аккаунт и связанные с ним данные будут удалены в соответствии с условиями обработки персональных данных.</p>
+          <p class="cv-page-lead">Доступ закрыт. Профиль, история испытаний и прогресс удалены из приложения.</p>
           <div class="cv-btn-row">
             <a class="cv-btn cv-btn--primary" href="#/">На главную</a>
           </div>

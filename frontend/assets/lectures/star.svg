@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="Звезда нагрузки с идеальной нейтралью">
+<title>Звезда нагрузки с идеальной нейтралью</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<text x="90" y="56" fill="#193353">A</text>
+<path d="M123 49H250v-16h118v32H250v-16M368 49H489" stroke="#193353" />
+<text x="309" y="56" fill="#215cc5">Z₁</text>
+<circle cx="489" cy="49" r="5" fill="#193353"/>
+<text x="90" y="120" fill="#193353">B</text>
+<path d="M123 113H250v-16h118v32H250v-16M368 113H489" stroke="#193353" />
+<text x="309" y="120" fill="#215cc5">Z₂</text>
+<circle cx="489" cy="113" r="5" fill="#193353"/>
+<text x="90" y="184" fill="#193353">C</text>
+<path d="M123 177H250v-16h118v32H250v-16M368 177H489" stroke="#193353" />
+<text x="309" y="184" fill="#215cc5">Z₃</text>
+<circle cx="489" cy="177" r="5" fill="#193353"/>
+<path d="M489 49V239H123" stroke="#007d76" />
+<circle cx="489" cy="239" r="5" fill="#007d76"/>
+<text x="90" y="246" fill="#007d76">N</text>
+<text x="530" y="246" fill="#007d76">N′</text>
+</g>
+</svg>

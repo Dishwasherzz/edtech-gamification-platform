@@ -82,7 +82,11 @@
 - `review`: только после завершения; элементы `{position,prompt,selectedAnswer,correctAnswer,explanation,isCorrect,timedOut,wrongChoices}`.
 
 История: `{id,topicId,topicTitle,mode,status,startedAt,finishedAt,correctAnswers,errors,xp,coins}`.
-Для повторного прохождения создать новую попытку через assessmentId; история предыдущей сохраняется.
+В истории `startedAt` означает фактический запуск игры. Подготовка QTE до нажатия «Начать отсчёт» видна в активной попытке. Если время подготовки истекло или пользователь вышел без запуска, запись в историю не попадает, разбора нет. В полном объекте попытки `startedAt` по-прежнему содержит время создания.
+
+Итог курса в `journey.summary` и ответе `completion/claim` содержит опыт за лекции и испытания курса (`courseXp`), заработанные в курсе монеты до покупок (`courseCoinsEarned`) и число начатых игр курса (`attempts`). Поля `totalXp`, `coinsBalance` и `rank` относятся ко всему профилю. При повторной игре после завершения курса маршрут остаётся `Attempt`, итог доступен одновременно.
+
+Для повторного прохождения создать новую попытку через assessmentId. История предыдущей сохраняется.
 
 `GET /api/instructions` возвращает `paidRepeatWinLimit`, `repeatWinPercent`, `repeatWinXp`, `repeatWinCoins` и `rankThresholds` из действующих настроек.
 

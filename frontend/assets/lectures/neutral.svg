@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="Смещение нейтрали N′ и напряжения фаз в примере раздела 8">
+<title>Смещение нейтрали N′ и напряжения фаз в примере раздела 8</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<path d="M175 36L355 140L175 244Z" stroke="#879bb4" stroke-dasharray="5 6"/>
+<path d="M287.25 165.98 L355 140" stroke="#215cc5" />
+<path d="M341.6 138.7 355.0 140.0 345.9 149.9" stroke="#215cc5" />
+<path d="M287.25 165.98 L175 244" stroke="#007d76" />
+<path d="M188.3 242.1 175.0 244.0 181.4 232.2" stroke="#007d76" />
+<path d="M287.25 165.98 L175 36" stroke="#b53452" />
+<path d="M178.3 49.0 175.0 36.0 187.4 41.2" stroke="#b53452" />
+<text x="380" y="145" fill="#215cc5">A</text>
+<text x="146" y="254" fill="#007d76">B</text>
+<text x="146" y="41" fill="#b53452">C</text>
+<circle cx="235" cy="140" r="5" fill="#193353"/>
+<text x="211" y="148" fill="#193353">N</text>
+<path d="M235 140 L287.25 165.98" stroke="#193353" />
+<path d="M279.2 155.3 287.3 166.0 273.8 166.0" stroke="#193353" />
+<text x="298" y="197" fill="#193353">N′</text>
+<text x="501" y="88" fill="#215cc5">U′ᴀ ≈ 133 В</text>
+<text x="501" y="147" fill="#007d76">U′ʙ ≈ 251 В</text>
+<text x="501" y="205" fill="#b53452">U′ᴄ ≈ 315 В</text>
+</g>
+</svg>

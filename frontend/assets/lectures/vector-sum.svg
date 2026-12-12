@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="Сложение токов двух параллельных ветвей из примера раздела 8">
+<title>Сложение токов двух параллельных ветвей из примера раздела 8</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<path d="M70 84 L561 84" stroke="#879bb4" />
+<path d="M549.0 78.0 561.0 84.0 549.0 90.0" stroke="#879bb4" />
+<path d="M105 84 L297 228" stroke="#215cc5" />
+<path d="M291.0 216.0 297.0 228.0 283.8 225.6" stroke="#215cc5" />
+<path d="M297 228 L369 132" stroke="#b53452" />
+<path d="M357.0 138.0 369.0 132.0 366.6 145.2" stroke="#b53452" />
+<path d="M105 84 L369 132" stroke="#007d76" />
+<path d="M358.3 124.0 369.0 132.0 356.1 135.8" stroke="#007d76" />
+<text x="568" y="66" fill="#193353">Re</text>
+<text x="152" y="178" fill="#215cc5">I₁</text>
+<text x="378" y="208" fill="#b53452">I₂</text>
+<text x="257" y="108" fill="#007d76">I</text>
+<text x="455" y="252" fill="#007d76">I = I₁ + I₂</text>
+<text x="320" y="46" fill="#193353">I₁ = 19,2 − j14,4 А  ·  I₂ = 7,2 + j9,6 А</text>
+</g>
+</svg>

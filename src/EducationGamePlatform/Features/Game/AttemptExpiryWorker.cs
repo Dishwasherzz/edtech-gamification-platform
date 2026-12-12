@@ -27,8 +27,15 @@ public sealed class AttemptExpiryWorker(IServiceScopeFactory scopes, TimeProvide
                 }
                 foreach (var row in due)
                 {
-                    await using var scope = scopes.CreateAsyncScope();
-                    await scope.ServiceProvider.GetRequiredService<GameService>().GetAsync(row.Id, row.UserId, stoppingToken);
+                    try
+                    {
+                        await using var scope = scopes.CreateAsyncScope();
+                        await scope.ServiceProvider.GetRequiredService<GameService>().GetAsync(row.Id, row.UserId, stoppingToken);
+                    }
+                    catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
+                    {
+                        logger.LogError(exception, "Could not process expired attempt {AttemptId}.", row.Id);
+                    }
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }

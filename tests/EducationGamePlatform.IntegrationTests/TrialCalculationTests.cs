@@ -9,6 +9,24 @@ public sealed class TrialCalculationTests
 {
     public static IEnumerable<object[]> ScalarAnswers()
     {
+        yield return ["T4-B01", 1000d / 50, .01d];
+        yield return ["T4-B02", 2 * Math.PI * 60, .01d];
+        yield return ["T4-B03", 220 * Math.Sqrt(2), .2d];
+        yield return ["T4-B04", 14.14 / Math.Sqrt(2), .01d];
+        yield return ["T4-B05", 60d - 20, .01d];
+        yield return ["T4-B06", 2 * Math.PI * 50 * .0637, .02d];
+        yield return ["T4-B07", 1 / (2 * Math.PI * 50 * .0001592), .01d];
+        yield return ["T4-B08", new Complex(40, 70 - 40).Magnitude, .01d];
+        yield return ["T4-B09", 200 / new Complex(30, 60 - 20).Magnitude, .01d];
+        yield return ["T4-B13", 5 * Math.Sqrt(2), .01d];
+        yield return ["T4-B14", 30d * 50 / 150, .01d];
+        yield return ["T5-B02", (1 / new Complex(3, 4)).Real, .001d];
+        yield return ["T5-B04", 1 / (2 * (1 / new Complex(4, 3)).Real), .001d];
+        yield return ["T5-B05", (new Complex(3, 4) + new Complex(5, -2)).Magnitude, .01d];
+        yield return ["T5-B06", 220 * 10 * .8, .01d];
+        yield return ["T5-B07", new Complex(6, 8).Magnitude, .01d];
+        yield return ["T5-B08", 4d / 5, .01d];
+        yield return ["T5-B12", 80 / .8, .01d];
         yield return ["T6-B01", 1 / Math.Sqrt(.01 * 10e-6), 1d];
         yield return ["T6-B02", 1 / (2 * Math.PI * Math.Sqrt(.0253 * 1e-6)), 1d];
         yield return ["T6-B03", Math.Sqrt(.1 / 10e-6), .01d];
@@ -74,6 +92,21 @@ public sealed class TrialCalculationTests
         Assert.StartsWith($"{80 - 30} мГн, {50 - 30} мГн, +30 мГн", CorrectAnswer("T7-B12"));
         // Equal nonzero branch losses also yield the Thomson frequency; the degenerate rho case is separate.
         Assert.Equal(1, Math.Sqrt((10000d - 3600) / (10000 - 3600)));
+    }
+
+    [Fact]
+    public void AcAnglesAndPowerKeepTheirSigns()
+    {
+        Assert.Contains("−45°", CorrectAnswer("T4-B10"));
+        Assert.StartsWith("5·e^(−j30°)", CorrectAnswer("T4-B11"));
+        Assert.StartsWith("5·e^(j53,1°)", CorrectAnswer("T4-B12"));
+        Assert.Contains("+53,1°", CorrectAnswer("T5-B01"));
+        Assert.StartsWith("20·e^(−j30°)", CorrectAnswer("T5-B03"));
+        Assert.StartsWith("433 + j250", CorrectAnswer("T5-B09"));
+        Assert.Contains("Q = −400", CorrectAnswer("T5-B10"));
+        Assert.StartsWith("800 − j400", CorrectAnswer("T5-B11"));
+        Assert.StartsWith("80 − j30", CorrectAnswer("T5-B13"));
+        Assert.StartsWith("8 − j6", CorrectAnswer("T5-B14"));
     }
 
     private static string CorrectAnswer(string sourceId)

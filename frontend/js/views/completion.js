@@ -73,8 +73,8 @@ export async function renderCompletion(courseId) {
           <section class="cv-cyber-panel" aria-label="Итоговые показатели">
             <div class="cv-cyber-panel__body cv-completion-body">
               <div class="cv-completion-stats" data-reward-grid>
-                ${completionStatTile({ label: "Опыт", value: `${profile.totalXp} XP`, accent: "pink" })}
-                ${completionStatTile({ label: "Монеты", value: `${profile.coinsBalance} монет`, accent: "blue" })}
+                ${completionStatTile({ label: "Опыт профиля", value: `${profile.totalXp} XP`, accent: "pink" })}
+                ${completionStatTile({ label: "Баланс монет", value: `${profile.coinsBalance} монет`, accent: "blue" })}
                 ${completionStatTile({ label: "Прогресс курса", value: `${course.progressPercent}%` })}
               </div>
 
@@ -84,7 +84,7 @@ export async function renderCompletion(courseId) {
                 <strong class="cv-hp__value">100%</strong>
               </div>
 
-              ${summary ? `<p class="cv-completion-summary">Всего попыток: ${e(summary.attempts)}. Итог курса рассчитан на ${e(summary.totalXp)} XP и ${e(summary.coinsBalance)} монет.</p>` : ""}
+              ${summary ? `<p class="cv-completion-summary">Попыток в курсе — ${e(summary.attempts)}. За курс получено ${e(summary.courseXp)} XP и ${e(summary.courseCoinsEarned)} монет.</p>` : ""}
 
               <div class="cv-btn-row">
                 <a class="cv-btn cv-btn--outline" href="#/topics">К темам курса</a>
@@ -130,8 +130,8 @@ export async function renderCompletion(courseId) {
           return;
         }
         render(root.querySelector("[data-reward-grid]"), `
-          ${completionStatTile({ label: "Опыт", value: `${result.totalXp} XP`, accent: "pink" })}
-          ${completionStatTile({ label: "Монеты", value: `${result.coinsBalance} монет`, accent: "blue" })}
+          ${completionStatTile({ label: "Опыт профиля", value: `${result.totalXp} XP`, accent: "pink" })}
+          ${completionStatTile({ label: "Баланс монет", value: `${result.coinsBalance} монет`, accent: "blue" })}
           ${completionStatTile({ label: "Разряд", value: result.rank })}`);
         claim.remove();
         status.textContent = "Итог курса сохранён.";

@@ -66,7 +66,9 @@ export async function renderDashboard() {
 
   if (active) {
     ctaHref = `#/attempt/${active.id}`;
-    description = "Незавершённое испытание ждёт. Отсчёт идёт на сервере.";
+    description = active.isReady
+      ? "Сценарий открыт. Игровой таймер запустится после подтверждения."
+      : "Незавершённое испытание ждёт. Отсчёт идёт на сервере.";
   } else if (course) {
     try {
       const journey = await api.journey(course.id);
@@ -87,7 +89,8 @@ export async function renderDashboard() {
       // Маршрут не обязателен: остаёмся на общем списке тем.
     }
   }
-  if (overall >= 100) {
+  if (overall >= 100 && course) {
+    ctaHref = `#/completion/${course.id}`;
     ctaLabel = "Итог курса";
     description = "Курс пройден. Заберите итог и посмотрите разборы.";
     journeyStep = "next";

@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EducationGamePlatform.Domain;
+using EducationGamePlatform.Features.Auth;
+using EducationGamePlatform.Features.Cosmetics;
 using EducationGamePlatform.Features.Catalog;
 using EducationGamePlatform.Features.Game;
 using EducationGamePlatform.Features.Profile;
@@ -33,7 +35,13 @@ public sealed class AdditionalLectureTests(ApiFixture fixture)
 
         await using var database = fixture.CreateDatabase();
         await DemoData.SeedAsync(database, includeAnalyst: true);
+        var firstLesson = await database.Lessons.SingleAsync(l => l.Id == DemoData.LessonId);
+        firstLesson.ContentMarkdown = "Предыдущая редакция";
+        await database.SaveChangesAsync();
         await DemoData.SeedAsync(database, includeAnalyst: true);
+        await database.Entry(firstLesson).ReloadAsync();
+        Assert.StartsWith("# Тема 1: " + firstLesson.Title, firstLesson.ContentMarkdown);
+        Assert.DoesNotContain(await database.Lessons.ToListAsync(), lesson => lesson.ContentMarkdown.Contains("file:///"));
         Assert.Equal(8, await database.Topics.CountAsync(topic => topic.CourseId == DemoData.CourseId && topic.IsPublished));
         Assert.Equal(8, await database.Lessons.CountAsync(lesson => lesson.Topic.CourseId == DemoData.CourseId));
         var resumed = await client.GetFromJsonAsync<AttemptResponse>($"/api/attempts/{attempt.Id}", Json);
@@ -58,6 +66,14 @@ public sealed class AdditionalLectureTests(ApiFixture fixture)
         }
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"/api/me/courses/{DemoData.CourseId}/completion/claim", new { })).StatusCode);
 
+        // Simulate a receipt from the original three-topic course.
+        var student = (await client.GetFromJsonAsync<ProfileResponse>("/api/me"))!;
+        database.CourseCompletionReceipts.Add(new CourseCompletionReceipt
+        {
+            UserId = student.UserId, CourseId = DemoData.CourseId, AcknowledgedAt = fixture.Clock.GetUtcNow()
+        });
+        await database.SaveChangesAsync();
+        fixture.Clock.Advance(TimeSpan.FromSeconds(1));
         for (var order = 4; order <= 8; order++)
         {
             var topic = await client.GetFromJsonAsync<TopicDetails>($"/api/topics/{DemoGameContent.TopicId(order)}", Json);
@@ -103,9 +119,39 @@ public sealed class AdditionalLectureTests(ApiFixture fixture)
         var course = Assert.Single((await client.GetFromJsonAsync<List<CourseResponse>>("/api/courses"))!);
         Assert.Equal(100, course.ProgressPercent);
         Assert.Equal(8, course.CompletedTopics);
-        (await client.PostAsJsonAsync($"/api/me/courses/{course.Id}/completion/claim", new { })).EnsureSuccessStatusCode();
+        var replay = await ReadAttempt(await client.PostAsJsonAsync($"/api/assessments/{DemoGameContent.CrisisId(8)}/attempts", new { }));
+        var journey = await client.GetFromJsonAsync<CourseJourney>($"/api/me/courses/{course.Id}/journey");
+        Assert.Equal(replay.Id, journey!.AttemptId);
+        Assert.True(journey.CompletionPending);
+        var summary = journey.Summary!;
+        Assert.Equal(24, summary.Attempts); // one abandoned boss, eight wins, fifteen QTE replays
+        Assert.Equal(8 * (20 + 150) + 15 * 25, summary.CourseXp);
+        Assert.Equal(8 * 50 + 15 * 7, summary.CourseCoinsEarned);
+        var claim = await client.PostAsJsonAsync($"/api/me/courses/{course.Id}/completion/claim", new { });
+        Assert.Equal(summary, await claim.Content.ReadFromJsonAsync<CourseSummary>());
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await client.PostAsJsonAsync($"/api/me/courses/{course.Id}/completion/claim", new { })).StatusCode);
+        (await client.PostAsJsonAsync($"/api/attempts/{replay.Id}/abandon", new { })).EnsureSuccessStatusCode();
         await DemoData.SeedAsync(database, includeAnalyst: true);
         Assert.Equal(100, Assert.Single((await client.GetFromJsonAsync<List<CourseResponse>>("/api/courses"))!).ProgressPercent);
+
+        // Delete a completed account with a receipt, purchases and an unfinished QTE.
+        (await client.PostAsJsonAsync($"/api/shop/skins/{CosmeticDefaults.CopperSkinId}/purchase",
+            new PurchaseSkinRequest(Guid.NewGuid()))).EnsureSuccessStatusCode();
+        var active = await ReadAttempt(await client.PostAsJsonAsync($"/api/assessments/{DemoGameContent.CrisisId(1)}/attempts", new { }));
+        (await client.PostAsJsonAsync($"/api/attempts/{active.Id}/begin", new { })).EnsureSuccessStatusCode();
+        using var deletion = new HttpRequestMessage(HttpMethod.Delete, "/api/me")
+        {
+            Content = JsonContent.Create(new DeleteAccountRequest("Development123!"))
+        };
+        Assert.Equal(HttpStatusCode.NoContent, (await client.SendAsync(deletion)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/me")).StatusCode);
+        database.ChangeTracker.Clear();
+        Assert.False(await database.Users.AnyAsync(u => u.Id == student.UserId));
+        Assert.False(await database.CourseCompletionReceipts.AnyAsync(r => r.UserId == student.UserId));
+        Assert.False(await database.Attempts.AnyAsync(a => a.UserId == student.UserId));
+        Assert.False(await database.RewardGrants.AnyAsync(g => g.UserId == student.UserId));
+        Assert.False(await database.SkinPurchases.AnyAsync(p => p.UserId == student.UserId));
 
         // A student who read the former lecture-only topics before trials were published keeps their completion.
         using var legacy = await fixture.CreateStudentAsync();

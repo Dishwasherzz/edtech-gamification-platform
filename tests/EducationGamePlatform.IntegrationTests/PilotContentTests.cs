@@ -69,7 +69,7 @@ public sealed class PilotContentTests(ApiFixture fixture)
         var versionCount = await database.AssessmentVersions.CountAsync();
         await DemoData.SeedAsync(database, includeAnalyst: true);
         await DemoData.SeedAsync(database, includeAnalyst: true);
-        // Two assessment versions per topic for the seven topics with trials; repeated imports add no duplicates.
+        // Two assessment versions per topic for the eight topics with trials; repeated imports add no duplicates.
         Assert.Equal(versionCount + 16, await database.AssessmentVersions.CountAsync());
         for (var order = 1; order <= 3; order++)
         {

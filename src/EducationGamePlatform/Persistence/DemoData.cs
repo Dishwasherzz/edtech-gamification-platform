@@ -6,6 +6,9 @@ namespace EducationGamePlatform.Persistence;
 public static class DemoData
 {
     public static readonly Guid CourseId = Guid.Parse("10000000-0000-4000-8000-000000000001");
+    private const string DemoDescription = "Демонстрационные данные для разработки. Материалы требуют согласования с преподавателем.";
+    private const string CourseDescription = "Восемь тем от закона Ома до трёхфазных цепей. Изучите лекции и проверьте знания в тестах и на виртуальном стенде.";
+
     public static readonly Guid TopicId = Guid.Parse("20000000-0000-4000-8000-000000000001");
     public static readonly Guid LessonId = Guid.Parse("30000000-0000-4000-8000-000000000001");
 
@@ -19,7 +22,7 @@ public static class DemoData
             database.Courses.Add(new Course
             {
                 Id = CourseId, Slug = "electrical-engineering", Title = "Электротехника",
-                Description = "Демонстрационные данные для разработки. Материалы требуют согласования с преподавателем.",
+                Description = DemoDescription,
                 IsPublished = true,
                 Topics = [new Topic
                 {
@@ -47,6 +50,8 @@ public static class DemoData
         if (includePilot) await PilotGameContent.SeedAsync(database, cancellationToken);
         if (includeAnalyst)
         {
+            var course = await database.Courses.SingleAsync(item => item.Id == CourseId, cancellationToken);
+            if (course.Description == DemoDescription) course.Description = CourseDescription;
             await AnalystCourseContent.SeedAsync(database, cancellationToken);
             await AdditionalLectureContent.SeedAsync(database, cancellationToken);
             await AdditionalTrialContent.SeedAsync(database, cancellationToken);

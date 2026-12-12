@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="В резонансе токи ветвей идеального параллельного LC-контура компенсируются">
+<title>В резонансе токи ветвей идеального параллельного LC-контура компенсируются</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<path d="M183 139 L183 34" stroke="#007d76" />
+<path d="M177.0 46.0 183.0 34.0 189.0 46.0" stroke="#007d76" />
+<path d="M183 139 L183 244" stroke="#b53452" />
+<path d="M189.0 232.0 183.0 244.0 177.0 232.0" stroke="#b53452" />
+<path d="M183 139 L356 139" stroke="#215cc5" />
+<path d="M344.0 133.0 356.0 139.0 344.0 145.0" stroke="#215cc5" />
+<text x="385" y="146" fill="#215cc5">U</text>
+<text x="138" y="49" fill="#007d76">I꜀</text>
+<text x="138" y="236" fill="#b53452">Iₗ</text>
+<text x="472" y="89" fill="#193353">|I꜀| = |Iₗ| = U / ρ</text>
+<text x="470" y="207" fill="#193353">Iвх = 0</text>
+</g>
+</svg>

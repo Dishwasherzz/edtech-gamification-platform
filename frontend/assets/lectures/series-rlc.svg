@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="Импедансы элементов последовательной цепи RLC">
+<title>Импедансы элементов последовательной цепи RLC</title>
+<rect width="640" height="280" rx="14" fill="#f3f8ff"/>
+<g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Arial, sans-serif" font-size="21">
+<path d="M55 143H125V124H217V162H125V143M217 143H280c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0c0 -34 22 -34 22 0H460M460 106V180M482 106V180M482 143H585" stroke="#193353" />
+<circle cx="55" cy="143" r="5" fill="#193353"/>
+<circle cx="585" cy="143" r="5" fill="#193353"/>
+<text x="171" y="86" fill="#193353">R</text>
+<text x="324" y="86" fill="#193353">L</text>
+<text x="471" y="86" fill="#193353">C</text>
+<text x="171" y="218" fill="#215cc5">R</text>
+<text x="324" y="218" fill="#007d76">jωL</text>
+<text x="471" y="218" fill="#b53452">−j / (ωC)</text>
+</g>
+</svg>
