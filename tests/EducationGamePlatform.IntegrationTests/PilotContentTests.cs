@@ -56,7 +56,7 @@ public sealed class PilotContentTests(ApiFixture fixture)
         await ReadAsync(await client.PostAsJsonAsync($"/api/attempts/{old.Id}/abandon", new { }));
         var boss = await PassAsync(client, await StartAsync(client, bossId));
         Assert.Equal(150, boss.Reward!.Xp);
-        Assert.Equal(4, boss.Reward.NewRank);
+        Assert.Equal(2, boss.Reward.NewRank);
         var crisis = await PassAsync(client, await StartAsync(client, crisisId));
         Assert.Equal(25, crisis.Reward!.Xp);
         Assert.Equal(4, crisis.Review!.Count);

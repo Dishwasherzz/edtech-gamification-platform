@@ -112,7 +112,8 @@ public static class CourseJourneyEndpoints
             .GroupBy(g => g.UserId)
             .Select(g => new { Xp = g.Sum(r => (long)r.XpAmount), Coins = g.Sum(r => (long)r.CoinsAmount) })
             .SingleOrDefaultAsync(token);
-        return new(profile.TotalXp, profile.CoinsBalance, ranks.Calculate(profile.TotalXp).Rank, attempts)
+        return new(profile.TotalXp, profile.CoinsBalance, ranks.Calculate(profile.TotalXp,
+            await database.TopicProgress.CountAsync(t => t.UserId == userId, token)).Rank, attempts)
         {
             CourseXp = lectures + (rewards?.Xp ?? 0), CourseCoinsEarned = rewards?.Coins ?? 0
         };

@@ -14,9 +14,11 @@ public sealed class CosmeticsService(AppDbContext database, TimeProvider clock)
         var skins = await database.CharacterSkins.AsNoTracking()
             .Where(skin => ownedOnly ? skin.IsStarter || owned.Contains(skin.Id) : skin.IsForSale || skin.IsStarter)
             .OrderBy(skin => skin.SortOrder).ThenBy(skin => skin.Id).ToListAsync(token);
+        var wins = await database.TopicProgress.CountAsync(p => p.UserId == userId, token);
         var equipped = profile.EquippedSkinId ?? CosmeticDefaults.DefaultSkinId;
         return skins.Select(skin => new SkinResponse(skin.Id, skin.Key, skin.Name, skin.Description, skin.AssetKey,
-            skin.PriceCoins, skin.IsStarter, skin.IsForSale, skin.IsStarter || owned.Contains(skin.Id), skin.Id == equipped)).ToList();
+            skin.PriceCoins, skin.IsStarter, skin.IsForSale, skin.IsStarter || owned.Contains(skin.Id), skin.Id == equipped,
+            skin.RequiredTopics, !owned.Contains(skin.Id) && wins < skin.RequiredTopics)).ToList();
     }
 
     public Task<List<MascotResponse>> MascotsAsync(CancellationToken token) => database.Mascots.AsNoTracking()
@@ -88,6 +90,8 @@ public sealed class CosmeticsService(AppDbContext database, TimeProvider clock)
         if (skin.IsStarter || await database.UserSkins.AnyAsync(item => item.UserId == userId && item.SkinId == skinId, token))
             throw new GameRuleException(409, "SkinAlreadyOwned", "Этот скин уже есть в гардеробе.");
         if (!skin.IsForSale) throw new GameRuleException(409, "SkinNotForSale", "Этот скин сейчас не продаётся.");
+        if (skin.RequiredTopics > 0 && await database.TopicProgress.CountAsync(p => p.UserId == userId, token) < skin.RequiredTopics)
+            throw new GameRuleException(409, "SkinLocked", $"Для этого образа нужно пройти тем: {skin.RequiredTopics}.");
         if (profile.CoinsBalance < skin.PriceCoins) throw new GameRuleException(409, "InsufficientCoins", "Недостаточно монет.");
         var now = GameTime.Now(clock);
         var purchase = new SkinPurchase { UserId = userId, SkinId = skinId, RequestId = requestId, PricePaid = skin.PriceCoins, CreatedAt = now };

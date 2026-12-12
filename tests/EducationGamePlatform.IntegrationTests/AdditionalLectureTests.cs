@@ -50,6 +50,7 @@ public sealed class AdditionalLectureTests(ApiFixture fixture)
         (await client.PostAsJsonAsync($"/api/attempts/{attempt.Id}/abandon", new { })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Conflict, (await client.GetAsync($"/api/lessons/{DemoGameContent.LessonId(4)}")).StatusCode);
 
+        Guid firstVictory = default;
         for (var order = 1; order <= 3; order++)
         {
             (await client.PutAsJsonAsync($"/api/me/lessons/{DemoGameContent.LessonId(order)}/completion", new { })).EnsureSuccessStatusCode();
@@ -63,11 +64,18 @@ public sealed class AdditionalLectureTests(ApiFixture fixture)
             }
             Assert.Equal(AttemptStatus.Passed, game.Status);
             Assert.Null(game.CompletedCourseId);
+            if (order == 1) firstVictory = game.Id;
+            Assert.Equal(order * 100 / 8, game.Reward!.CoursePercentAfter);
         }
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"/api/me/courses/{DemoData.CourseId}/completion/claim", new { })).StatusCode);
 
         // Simulate a receipt from the original three-topic course.
         var student = (await client.GetFromJsonAsync<ProfileResponse>("/api/me"))!;
+        Assert.Equal(4, student.Rank);
+        var master = CosmeticDefaults.Skins().Single(s => s.RequiredTopics == 8);
+        var rewardPath = $"/api/shop/skins/{master.Id}/purchase";
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await client.PostAsJsonAsync(rewardPath, new PurchaseSkinRequest(Guid.NewGuid()))).StatusCode);
         database.CourseCompletionReceipts.Add(new CourseCompletionReceipt
         {
             UserId = student.UserId, CourseId = DemoData.CourseId, AcknowledgedAt = fixture.Clock.GetUtcNow()
@@ -89,6 +97,7 @@ public sealed class AdditionalLectureTests(ApiFixture fixture)
             Assert.Equal(0, (await response.Content.ReadFromJsonAsync<CompletionResponse>())!.XpAwarded);
             var after = await client.GetFromJsonAsync<ProfileResponse>("/api/me");
             Assert.Equal(before!.TotalXp + 20, after!.TotalXp);
+            Assert.Equal(Math.Min(order, 7), after.Rank);
             Assert.Equal(before.CoinsBalance, after.CoinsBalance);
             var beforeVictory = await client.GetFromJsonAsync<List<TopicResponse>>($"/api/courses/{DemoData.CourseId}/topics");
             Assert.Equal("Available", beforeVictory!.Single(item => item.SortOrder == order).Status);
@@ -118,12 +127,24 @@ public sealed class AdditionalLectureTests(ApiFixture fixture)
         }
         var course = Assert.Single((await client.GetFromJsonAsync<List<CourseResponse>>("/api/courses"))!);
         Assert.Equal(100, course.ProgressPercent);
+        var historical = await ReadAttempt(await client.GetAsync($"/api/attempts/{firstVictory}/result"));
+        Assert.Equal(12, historical.Reward!.CoursePercentAfter);
+        Assert.Equal(2, historical.Reward.NewRank);
+        var stats = await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/me/statistics");
+        Assert.Equal(24, stats.GetProperty("total").GetProperty("attempts").GetInt32());
+        Assert.Equal(160, stats.GetProperty("lessonXp").GetInt32());
+        Assert.Equal(375, stats.GetProperty("repeatXp").GetInt32());
+        Assert.Equal(8, stats.GetProperty("topics").GetArrayLength());
+        var gift = await client.PostAsJsonAsync(rewardPath, new PurchaseSkinRequest(Guid.NewGuid()));
+        gift.EnsureSuccessStatusCode();
+        Assert.Equal(0, (await gift.Content.ReadFromJsonAsync<PurchaseResponse>())!.CoinsSpent);
         Assert.Equal(8, course.CompletedTopics);
         var replay = await ReadAttempt(await client.PostAsJsonAsync($"/api/assessments/{DemoGameContent.CrisisId(8)}/attempts", new { }));
         var journey = await client.GetFromJsonAsync<CourseJourney>($"/api/me/courses/{course.Id}/journey");
         Assert.Equal(replay.Id, journey!.AttemptId);
         Assert.True(journey.CompletionPending);
         var summary = journey.Summary!;
+        Assert.Equal(8, summary.Rank);
         Assert.Equal(24, summary.Attempts); // one abandoned boss, eight wins, fifteen QTE replays
         Assert.Equal(8 * (20 + 150) + 15 * 25, summary.CourseXp);
         Assert.Equal(8 * 50 + 15 * 7, summary.CourseCoinsEarned);

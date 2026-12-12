@@ -14,6 +14,7 @@ public sealed record FeedbackResponse(Guid QuestionId, bool IsCorrect, string Me
 public sealed record RewardResponse(int Xp, int Coins, bool IsFirstPass, bool PerfectBonus)
 {
     public bool RepeatLimitReached { get; init; }
+    public int? CoursePercentAfter { get; init; }
     public int? NewRank { get; init; }
 }
 public sealed record ReviewResponse(int Position, string Prompt, string? SelectedAnswer, string CorrectAnswer,

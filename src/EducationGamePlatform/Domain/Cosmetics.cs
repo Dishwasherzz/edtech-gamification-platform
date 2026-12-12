@@ -10,6 +10,7 @@ public sealed class CharacterSkin
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string AssetKey { get; set; } = string.Empty;
+    public int RequiredTopics { get; set; }
     public int PriceCoins { get; set; }
     public bool IsStarter { get; set; }
     public bool IsForSale { get; set; }

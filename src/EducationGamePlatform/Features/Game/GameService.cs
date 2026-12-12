@@ -299,6 +299,12 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
             coins = 0;
             reason = RewardReason.RepeatLimitReached;
         }
+        // Capture both values under the same profile lock as the award, before SaveChanges.
+        var won = await database.TopicProgress.CountAsync(t => t.UserId == attempt.UserId, token);
+        var beforeRank = ranks.Calculate(profile.TotalXp, won).Rank;
+        var afterRank = ranks.Calculate(profile.TotalXp + xp, won + (first ? 1 : 0)).Rank;
+        var topics = await progress.GetTopicsAsync(attempt.Topic.CourseId, attempt.UserId, token);
+        var completed = topics.Count(t => t.Id == attempt.TopicId || t.Status == "Completed");
         if (first) database.TopicProgress.Add(new TopicProgress
         {
             UserId = attempt.UserId, TopicId = attempt.TopicId, FirstAttemptId = attempt.Id, CompletedAt = now
@@ -306,6 +312,8 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
         database.RewardGrants.Add(new RewardGrant
         {
             UserId = attempt.UserId, TopicId = attempt.TopicId, AssessmentId = attempt.AssessmentId, AttemptId = attempt.Id,
+            NewRank = afterRank > beforeRank ? afterRank : null,
+            CoursePercentAfter = topics.Count == 0 ? null : completed * 100 / topics.Count,
             Reason = reason, XpAmount = xp, TotalXpAfter = profile.TotalXp + xp, CoinsAmount = coins, GrantedAt = now
         });
         profile.TotalXp += xp;
@@ -330,8 +338,7 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
             grant.Reason == RewardReason.FirstPass, grant.Reason == RewardReason.FirstPass && attempt.ErrorCount == 0)
         {
             RepeatLimitReached = grant.Reason == RewardReason.RepeatLimitReached,
-            NewRank = grant.TotalXpAfter is long xp && ranks.Calculate(xp).Rank > ranks.Calculate(xp - grant.XpAmount).Rank
-                ? ranks.Calculate(xp).Rank : null
+            NewRank = grant.NewRank, CoursePercentAfter = grant.CoursePercentAfter
         };
         List<ReviewResponse>? review = null;
         if (attempt.Status != AttemptStatus.Active && attempt.BegunAt != null)

@@ -4,7 +4,7 @@ namespace EducationGamePlatform.Features.Cosmetics;
 
 public sealed record SkinReference(Guid Id, string Key, string Name, string AssetKey);
 public sealed record SkinResponse(Guid Id, string Key, string Name, string Description, string AssetKey,
-    int PriceCoins, bool IsStarter, bool IsForSale, bool IsOwned, bool IsEquipped);
+    int PriceCoins, bool IsStarter, bool IsForSale, bool IsOwned, bool IsEquipped, int RequiredTopics, bool IsLocked);
 public sealed record MascotResponse(Guid Id, string Key, string Name, string Description, string AssetKey);
 public sealed record ReactionResponse(Guid Id, MascotEvent Event, MascotContext Context, int Variant, string AssetKey, string Message);
 public sealed record MascotDetails(MascotResponse Mascot, List<ReactionResponse> Reactions);
