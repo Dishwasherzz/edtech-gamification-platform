@@ -18,7 +18,7 @@ export async function renderTopics() {
   const percent = totals.topics ? Math.floor(totals.done * 100 / totals.topics) : 0;
 
   const mascot = mascotPanel({
-    label: "Готов к занятию",
+    label: percent === 100 ? "Курс завершён" : "Готов к занятию",
     character: companionCharacter(user)
   });
 
@@ -27,7 +27,7 @@ export async function renderTopics() {
       <header class="cv-showcase__top">
         <span class="cv-eyebrow">Каталог программы</span>
         <h1 class="cv-page-title">Темы курса</h1>
-        <p class="cv-page-lead">${totals.done ? `Пройдена ${e(totals.done)} тема из ${e(totals.topics)}` : `Всего ${e(totals.topics)} тем`} · ${e(percent)}%</p>
+        <p class="cv-page-lead">${totals.done ? `Пройдено тем — ${e(totals.done)} из ${e(totals.topics)}` : `Всего ${e(totals.topics)} тем`} · ${e(percent)}%</p>
       </header>
 
       <div class="cv-topics-grid">

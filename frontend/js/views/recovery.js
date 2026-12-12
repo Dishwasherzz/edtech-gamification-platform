@@ -18,7 +18,16 @@ function bindPasswordToggle(root) {
 }
 
 // Запрос письма со ссылкой для смены пароля.
-export function renderForgot() {
+export async function renderForgot() {
+  const options = await api.registration().catch(() => null);
+  if (options?.passwordRecoveryAvailable === false) {
+    return publicShell(`<div class="cv-showcase cv-consent-declined"><section class="cv-cyber-panel cv-state-card">
+      <div class="cv-cyber-panel__body">
+        <h1 class="cv-page-title">Сброс пароля временно недоступен</h1>
+        <p>Отправка писем отключена. Если вы ещё вошли в аккаунт и помните пароль, смените его в настройках профиля. Иначе обратитесь к администратору курса.</p>
+        <a class="cv-btn cv-btn--primary" href="#/auth">Вернуться ко входу</a>
+      </div></section></div>`, { login: true });
+  }
   const root = publicShell(`
     <div class="cv-main">
       ${publicAuthHero({

@@ -1,4 +1,5 @@
 ﻿import { publicHome, publicShell } from "../components/public-shell.js";
+import { coinUnit, remainingRank } from "../ui.js";
 import { api } from "../api.js";
 import { state, refreshProfile } from "../state.js";
 import { element, escapeHtml as e } from "../ui.js";
@@ -62,6 +63,7 @@ export async function renderDashboard() {
   let ctaLabel = "Продолжить обучение";
   let headline = "Мой курс";
   let description = `Следующая тема: ${topics.find(topic => topic.status === "Available")?.title ?? "—"}.`;
+  let pending = false;
   let journeyStep = active ? "attempt" : "lesson";
 
   if (active) {
@@ -72,6 +74,7 @@ export async function renderDashboard() {
   } else if (course) {
     try {
       const journey = await api.journey(course.id);
+      pending = journey.completionPending;
       if (journey.destination === "Attempt" && journey.attemptId) {
         ctaHref = `#/attempt/${journey.attemptId}`;
         journeyStep = "attempt";
@@ -89,10 +92,10 @@ export async function renderDashboard() {
       // Маршрут не обязателен: остаёмся на общем списке тем.
     }
   }
-  if (overall >= 100 && course) {
+  if (overall >= 100 && course && !active && journeyStep !== "attempt") {
     ctaHref = `#/completion/${course.id}`;
     ctaLabel = "Итог курса";
-    description = "Курс пройден. Заберите итог и посмотрите разборы.";
+    description = pending ? "Курс пройден. Заберите итог и посмотрите разборы." : "Курс пройден. Итоги и разборы доступны в профиле и на странице курса.";
     journeyStep = "next";
   }
 
@@ -105,7 +108,9 @@ export async function renderDashboard() {
 
   // Событие и подсказка связаны: панель сама берёт настроение и реплику персонажа.
   const mascot = mascotPanel({
-    label: active ? "Идёт испытание" : "Готов к занятию",
+    label: active ? "Идёт испытание" : overall === 100 ? "Курс завершён" : "Готов к занятию",
+    message: active ? description : overall === 100 ? "Все темы пройдены. Можно повторить материал или разобрать ошибки." :
+      journeyStep === "attempt" ? "Лекция прочитана. Выберите испытание по теме." : null,
     character: companionCharacter(user)
   });
 
@@ -116,12 +121,12 @@ export async function renderDashboard() {
         <span class="cv-dash-rank__next">до разряда ${e(user.rank + 1)}</span>
       </div>
       <h3 class="cv-panel-title">До следующего разряда</h3>
-      <div class="cv-dash-rank__value"><strong>${e(user.xpToNextRank ?? 0)} XP</strong></div>
+      <div class="cv-dash-rank__value"><strong>${e(remainingRank(user))}</strong></div>
       <div class="cv-hp cv-dash-rank__bar">
         ${cyberSegmentsBar(user.rankProgressPercent ?? 0, "Прогресс до следующего разряда")}
         <strong class="cv-hp__value">${e(user.rankProgressPercent ?? 0)}%</strong>
       </div>
-      <p class="cv-dash-rank__hint">${e(user.totalXp)} XP · следующий порог ${e(user.nextRankXp)} XP</p>
+      <p class="cv-dash-rank__hint">Опыт ${e(user.totalXp)} / ${e(user.nextRankXp)} XP · темы с победой ${e(user.topicsWon)} / ${e(user.nextRankTopics)}</p>
     `
     : `
       <div class="cv-panel-head">
@@ -177,7 +182,7 @@ export async function renderDashboard() {
         <article class="cv-reward-tile">
           <span class="cv-reward-tile__label">Баланс</span>
           <strong class="cv-reward-tile__val cv-reward-tile__val--blue">${e(user.coinsBalance)}</strong>
-          <span class="cv-reward-tile__note">монет на скины</span>
+          <span class="cv-reward-tile__note">${coinUnit(user.coinsBalance)} на скины</span>
         </article>
       </section>
 
@@ -203,7 +208,7 @@ export async function renderDashboard() {
           <div class="cv-cyber-panel cv-dash-topics-panel">
             <div class="cv-cyber-panel__body">
               <div class="cv-panel-head">
-                <span class="cv-tag cv-tag--blue">Ближайшие шаги</span>
+                <span class="cv-tag cv-tag--blue">${overall === 100 ? "Повторение" : "Ближайшие шаги"}</span>
                 <span class="cv-dash-rank__next">${e(totals.done)} из ${e(totals.topics)} пройдено</span>
               </div>
               ${focusTopics.length

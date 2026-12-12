@@ -710,14 +710,6 @@
   object-position: top center;
 }
 
-.public-design .cv-skin-card__img.is-copper {
-  filter: sepia(0.45) saturate(1.35) hue-rotate(-14deg);
-}
-
-.public-design .cv-skin-card__img.is-neon {
-  filter: saturate(1.45) hue-rotate(28deg) contrast(1.06);
-}
-
 .public-design .cv-skin-card__mark {
   font-size: 12px;
   font-weight: 700;

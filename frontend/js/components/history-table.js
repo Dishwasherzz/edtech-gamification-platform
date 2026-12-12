@@ -1,5 +1,5 @@
 import { escapeHtml as e } from "../ui.js";
-import { shortModeName, dateShort } from "../ui.js";
+import { coinUnit, shortModeName, dateShort } from "../ui.js";
 import { buttonLink } from "./button.js";
 
 // Таблица истории попыток: тема, результат, награда.
@@ -15,7 +15,7 @@ export function historyTable(input = {}) {
       : attempt.status === "Failed" ? "Поражение"
         : attempt.status === "Abandoned" ? "Прервана" : "В процессе";
     const reward = attempt.xp || attempt.coins
-      ? `+${attempt.xp} XP<br>+${attempt.coins} монет`
+      ? `+${attempt.xp} XP<br>+${attempt.coins} ${coinUnit(attempt.coins)}`
       : "—";
     return `
       <tr>

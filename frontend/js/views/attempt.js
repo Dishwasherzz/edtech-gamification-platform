@@ -1,3 +1,5 @@
+import { trialText } from "../markdown.js";
+import { trialArt } from "../components/trial-art.js";
 import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
 import { element, escapeHtml as e, render, progressBar, modeName, statusName, mascotEventName, askDialog } from "../ui.js";
@@ -38,28 +40,11 @@ export async function renderAttempt(id) {
   let feedback = "";
   let offline = false;
   let restored = false;
-  let coursePercent = null;
-
-  // Процент курса нужен только на экране итога: считаем его один раз.
-  async function loadCoursePercent() {
-    if (coursePercent !== null) return coursePercent;
-    // Даже при недоступном каталоге результат должен оставаться на экране.
-    coursePercent = undefined;
-    try {
-      const courses = await api.courses();
-      for (const course of courses) {
-        const topics = await api.topics(course.id);
-        if (topics.some(topic => topic.id === data.topicId)) { coursePercent = course.progressPercent; break; }
-      }
-    } catch {
-      // Прогресс курса не критичен для показа итога.
-    }
-    return coursePercent;
-  }
-
   // Спутник во время испытания — короткой строкой в блоке босса, как в макете.
   const mascot = mascotMini({
     label: "Спутник · Идёт испытание",
+    // В испытании и его разборе показываем образ на момент старта.
+    skin: data.characterSkin ?? user?.characterSkin,
     character,
     mood: "focus"
   });
@@ -126,7 +111,7 @@ export async function renderAttempt(id) {
           ${data.reward ? `<div class="reward-grid">
               ${rewardStat({ label: "Опыт", value: `+${data.reward.xp}` })}
               ${rewardStat({ label: "Монеты", value: `+${data.reward.coins}` })}
-              ${rewardStat({ label: "Прогресс курса", value: coursePercent == null ? "—" : `${coursePercent}%` })}
+              ${rewardStat({ label: "После попытки", value: data.reward.coursePercentAfter == null ? "Нет данных" : `${data.reward.coursePercentAfter}% курса` })}
             </div>
             <p class="small" style="margin-top:12px">${data.reward.isFirstPass ? "Первая победа по теме" : "Повторная победа"}${data.reward.perfectBonus ? " · Бонус без ошибок" : ""}</p>
             ${data.reward.repeatLimitReached ? '<p class="small">Лимит наград за повторы в этой теме исчерпан.</p>' : ""}
@@ -167,9 +152,6 @@ export async function renderAttempt(id) {
           catch (error) { main.querySelector("[data-error]").textContent = error.message; button.disabled = false; }
         };
       }
-      if (coursePercent === null) {
-        loadCoursePercent().then(() => { if (!disposed) draw(); });
-      }
       return;
     }
 
@@ -182,7 +164,7 @@ export async function renderAttempt(id) {
             <span class="eyebrow">Авария · виртуальный стенд</span>
             <h1>${e(data.scenario.title)}</h1>
             ${illustration(data.scenario.illustrationKey)}
-            <p class="muted">${e(data.scenario.introduction)}</p>
+            <p class="muted">${trialText(data.scenario.introduction)}</p>
             <div class="actions">
               ${buttonAction({ label: "Начать отсчёт", kind: busy ? "is-disabled" : "", disabled: busy, dataset: { begin: "" } })}
               ${buttonAction({ label: "Отменить подготовку", kind: "outline", dataset: { abandon: "" } })}
@@ -231,19 +213,20 @@ export async function renderAttempt(id) {
           ${panel({ className: `${isBoss ? "" : `crisis intensity-${data.errors}`}`, children: `
             <h2>${isBoss ? "Состояние босса" : "Состояние установки"}</h2>
             ${isBoss
-              ? `<div class="media-placeholder large"><span>${e(data.bossName)}</span></div>
+              ? `<div class="trial-art">${trialArt(true)}</div><p>${e(data.bossName)}</p>
                  <p class="muted">Каждый верный ответ снимает 20% HP.</p>
                  <div class="actions" data-pet-slot></div>`
-              : `<div class="media-placeholder large" aria-hidden="true">${illustration(data.scenario.illustrationKey)}</div>
+              : `<div class="trial-art" aria-hidden="true">${illustration(data.scenario.illustrationKey)}</div>
                  <p class="muted small">${e(data.scenario.title)}</p>
-                 <p class="muted">${e(data.scenario.introduction)}</p>
+                 <p class="muted">${trialText(data.scenario.introduction)}</p>
                  <p class="muted">${lastCorrect !== null
                    ? lastCorrect ? "Верно! Переходите к следующему шагу." : "Неверно. Выберите другое действие."
                    : data.errors ? "В модели нарастает перегрузка. Выберите другое действие." : "Состояние модели стабильно."}</p>
                  <div class="actions" data-pet-slot></div>`}
           ` })}
 
-          ${panel({ title: question.prompt, children: `
+          ${panel({ children: `
+            <h2>${trialText(question.prompt)}</h2>
             <div class="answers">${question.options.map(option => answerButton({ option, disabled: pending || sending })).join("")}</div>
             <p class="feedback" role="status">${e(feedback)}</p>
             <p class="error" data-error role="alert">${e(errorMessage)}</p>
@@ -316,7 +299,8 @@ export async function renderAttempt(id) {
   function tick() {
     const timer = main.querySelector("[data-timer]");
     if (!timer) return;
-    const msRemaining = Date.parse(data.expiresAt) - (Date.now() + offset);
+    const msRemaining = Date.parse(data.expiresAt ?? data.currentQuestion?.expiresAt) - (Date.now() + offset);
+    if (!Number.isFinite(msRemaining)) { timer.textContent = "—"; return; }
     const remaining = Math.max(0, Math.ceil(msRemaining / 1000));
     timer.textContent = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`;
     timer.classList.toggle("urgent", remaining <= 10);

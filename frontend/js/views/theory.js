@@ -8,6 +8,7 @@ import { pageHead } from "../components/page-head.js";
 import { panel } from "../components/panel.js";
 import { buttonLink, buttonAction } from "../components/button.js";
 import { backLink } from "../components/back-link.js";
+import { trialArt } from "../components/trial-art.js";
 import { publicShell } from "../components/public-shell.js";
 
 function renderAccessSection(topic, read, active, nextTopic = null) {
@@ -173,8 +174,8 @@ export async function renderTopic(id) {
                 <div class="cv-panel-head">
                   <span class="cv-tag ${lessonDone ? "cv-tag--blue" : "cv-tag--pink"}" data-lesson-badge>${lessonDone ? "Прочитано" : "Материал лекции"}</span>
                 </div>
-                <h2 class="cv-panel-title">${e(lesson.title)}</h2>
-                <div class="lesson-content cv-lesson-body">${markdown(lesson.contentMarkdown)}</div>
+                ${lessons.length > 1 ? `<h2 class="cv-panel-title">${e(lesson.title)}</h2>` : ""}
+                <div class="lesson-content cv-lesson-body">${lessonBody(lesson.contentMarkdown)}</div>
                 <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
                 <div class="cv-btn-row cv-theory-actions">
                   <button type="button" class="cv-btn cv-btn--primary${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
@@ -247,6 +248,8 @@ export async function renderTopic(id) {
         await refreshProfile();
         lesson.completedAt = result.completedAt ?? new Date().toISOString();
         const allRead = lessons.every(isLessonRead);
+        if (allRead) mascot.update({ label: "Лекция", message: topic.assessments.length
+          ? "Лекция прочитана. Теперь доступны тест и авария." : "Лекция прочитана. Тема завершена." });
         complete.textContent = "Прочитано";
         complete.classList.add("is-disabled");
         complete.disabled = true;
@@ -328,14 +331,13 @@ export async function renderAssessmentBrief(topicId, assessmentId) {
         ${panel({
           title: boss ? "Перед боем" : "Сценарий аварии",
           children: `
-            <div class="media-placeholder large"><span>${boss ? "Босс" : "Сценарий аварии"}</span></div>
+            <div class="trial-art" aria-hidden="true">${trialArt(boss)}</div>
             <p class="muted">${e(boss
               ? "Условия расчётных задач будут показаны по одному. Проверьте формулу, единицы и оставшееся время."
               : "После запуска откроются условия аварийного сценария. Выберите безопасный порядок действий.")}</p>
             <p data-error class="error" role="alert" hidden></p>
             <div class="actions">
               ${buttonAction({ label: boss ? "В бой" : "Открыть сценарий", dataset: { start: assessment.id } })}
-              <a class="link action-link" href="#/topic/${e(topic.id)}/assessment">Назад к выбору</a>
             </div>
           `
         })}
@@ -387,11 +389,16 @@ export async function renderAssessmentBrief(topicId, assessmentId) {
   return root;
 }
 
+function lessonBody(markdownText) {
+  return markdown(markdownText.replace(/^\uFEFF?#\s+Тема\s+\d+:[^\n]*\n/i, ""));
+}
+
 export async function renderLesson(id) {
   const [lesson, rules, user] = await Promise.all([api.lesson(id), api.instructions(), refreshProfile()]);
   const lessonDone = lesson.awardedXp > 0;
   const mascot = mascotPanel({
     label: "Лекция",
+    message: lessonDone ? "Лекция прочитана. Вернитесь к теме, чтобы продолжить обучение." : null,
     character: companionCharacter(user)
   });
 
@@ -407,7 +414,7 @@ export async function renderLesson(id) {
         <div class="cv-theory-main">
           <article class="cv-cyber-panel">
             <div class="cv-cyber-panel__body">
-              <div class="lesson-content cv-lesson-body">${markdown(lesson.contentMarkdown)}</div>
+              <div class="lesson-content cv-lesson-body">${lessonBody(lesson.contentMarkdown)}</div>
               <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
               <div class="cv-btn-row cv-theory-actions">
                 <button type="button" class="cv-btn cv-btn--primary${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
@@ -439,6 +446,7 @@ export async function renderLesson(id) {
     try {
       const result = await api.complete(id);
       await refreshProfile();
+      mascot.update({ message: "Лекция прочитана. Вернитесь к теме, чтобы продолжить обучение." });
       button.textContent = "Прочитано";
       button.classList.add("is-disabled");
       root.querySelector("[data-reward]").textContent = result.xpAwarded
@@ -468,13 +476,6 @@ export async function renderAssessmentSelect(topicId) {
   const boss = topic.assessments.find(item => item.mode === "Boss");
   const crisis = topic.assessments.find(item => item.mode === "Crisis");
 
-  const pictureIcon = `<span class="picture-mark" aria-hidden="true">
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4">
-      <rect x="1" y="2" width="14" height="12" rx="1"></rect>
-      <circle cx="5" cy="6" r="1.5"></circle>
-      <path d="M2 12l4-4 3 3 2-2 3 3"></path>
-    </svg>
-  </span>`;
 
   function card(assessment) {
     if (!assessment) return "";
@@ -498,7 +499,7 @@ export async function renderAssessmentSelect(topicId) {
     return panel({
       title: title,
       children: `
-        <div class="media-placeholder large" aria-hidden="true">${pictureIcon}</div>
+        <div class="trial-art" aria-hidden="true">${trialArt(isBoss)}</div>
         <p class="muted">${e(text)}</p>
         <div class="actions">${button}</div>
       `
@@ -510,8 +511,7 @@ export async function renderAssessmentSelect(topicId) {
 
     ${pageHead({
       title: "Выберите испытание",
-      description: topic.title,
-      actions: `<a class="link action-link" href="#/topic/${e(topic.id)}">К лекции</a>`
+      description: topic.title
     })}
 
     <div class="step-line">

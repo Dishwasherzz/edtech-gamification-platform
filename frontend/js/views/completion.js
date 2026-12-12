@@ -1,4 +1,5 @@
-﻿import { api } from "../api.js";
+﻿import { coinUnit } from "../ui.js";
+import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
 import { escapeHtml as e, render } from "../ui.js";
 import { cyberSegmentsBar } from "../components/topic-row.js";
@@ -59,6 +60,7 @@ export async function renderCompletion(courseId) {
         <div>
           <span class="cv-eyebrow">${e(course.title)}</span>
           <h1 class="cv-page-title">Курс завершён</h1>
+          ${profile.topicsWon >= 8 ? '<a href="#/shop" class="cv-inline-link">В магазине доступен бесплатный образ «Мастер цепей»</a>' : ""}
           <p class="cv-page-lead">Пройдены все темы курса. Учебные материалы и разборы остаются доступны.</p>
         </div>
         <div class="cv-btn-row">
@@ -74,8 +76,8 @@ export async function renderCompletion(courseId) {
             <div class="cv-cyber-panel__body cv-completion-body">
               <div class="cv-completion-stats" data-reward-grid>
                 ${completionStatTile({ label: "Опыт профиля", value: `${profile.totalXp} XP`, accent: "pink" })}
-                ${completionStatTile({ label: "Баланс монет", value: `${profile.coinsBalance} монет`, accent: "blue" })}
-                ${completionStatTile({ label: "Прогресс курса", value: `${course.progressPercent}%` })}
+                ${completionStatTile({ label: "Баланс монет", value: `${profile.coinsBalance} ${coinUnit(profile.coinsBalance)}`, accent: "blue" })}
+                ${completionStatTile({ label: "Разряд", value: String(profile.rank) })}
               </div>
 
               <div class="cv-hp cv-completion-bar">
@@ -84,7 +86,7 @@ export async function renderCompletion(courseId) {
                 <strong class="cv-hp__value">100%</strong>
               </div>
 
-              ${summary ? `<p class="cv-completion-summary">Попыток в курсе — ${e(summary.attempts)}. За курс получено ${e(summary.courseXp)} XP и ${e(summary.courseCoinsEarned)} монет.</p>` : ""}
+              ${summary ? `<p class="cv-completion-summary">Попыток в курсе — ${e(summary.attempts)}. За курс получено ${e(summary.courseXp)} XP и ${e(summary.courseCoinsEarned)} ${coinUnit(summary.courseCoinsEarned)}.</p>` : ""}
 
               <div class="cv-btn-row">
                 <a class="cv-btn cv-btn--outline" href="#/topics">К темам курса</a>
@@ -131,7 +133,7 @@ export async function renderCompletion(courseId) {
         }
         render(root.querySelector("[data-reward-grid]"), `
           ${completionStatTile({ label: "Опыт профиля", value: `${result.totalXp} XP`, accent: "pink" })}
-          ${completionStatTile({ label: "Баланс монет", value: `${result.coinsBalance} монет`, accent: "blue" })}
+          ${completionStatTile({ label: "Баланс монет", value: `${result.coinsBalance} ${coinUnit(result.coinsBalance)}`, accent: "blue" })}
           ${completionStatTile({ label: "Разряд", value: result.rank })}`);
         claim.remove();
         status.textContent = "Итог курса сохранён.";

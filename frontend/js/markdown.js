@@ -5,6 +5,14 @@ export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
 
+// Plain-text questions use short subscripts and exponents, not full Markdown.
+export function trialText(value) {
+  return escapeHtml(value)
+    .replace(/([A-Za-zА-Яа-яΩρφψωΣ])_([A-Za-zА-Яа-я0-9]+)/gu, "$1<sub>$2</sub>")
+    .replace(/\^\(([-+−jJ0-9.,°]+)\)/gu, "<sup>$1</sup>")
+    .replace(/\^([-−]?\d+)/gu, "<sup>$1</sup>");
+}
+
 /* ----------------------------- Формулы TeX ----------------------------- */
 
 const TEX_SYMBOLS = {

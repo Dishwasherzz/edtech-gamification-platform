@@ -1,6 +1,6 @@
 import { escapeHtml as e, render } from "./ui.js";
 import { state } from "./state.js";
-import { moodAsset } from "./assets.js";
+import { moodAsset, skinClass } from "./assets.js";
 
 // Состояния персонажа: как он выглядит на экране.
 export const MOODS = {
@@ -107,9 +107,13 @@ export function hintForLabel(label, character = DEFAULT_CHARACTER) {
   return character === "female" ? item.female : item.male;
 }
 
-// Портрет персонажа: отдельный файл на каждое состояние.
-function portrait(character, mood, label, width, height) {
-  return `<img class="character-img character-portrait mascot-sprite" src="${e(moodAsset(character, mood))}" alt="${e(label)}" data-sprite width="${width}" height="${height}">`;
+// Эмоция меняет файл портрета, а скин сохраняется при смене кадра.
+export function mascotSpriteClass(skin = state.user?.characterSkin) {
+  return ["character-img", "character-portrait", "mascot-sprite", skinClass(skin)].filter(Boolean).join(" ");
+}
+
+function portrait(character, mood, label, width, height, skin) {
+  return `<img class="${mascotSpriteClass(skin)}" src="${e(moodAsset(character, mood))}" alt="${e(label)}" data-sprite width="${width}" height="${height}">`;
 }
 
 // Плавная смена кадра: на время загрузки нового изображения старое затухает.
@@ -126,7 +130,7 @@ function swapSprite(sprite, src, alt) {
 
 // Панель спутника: портрет, реакция на событие и подсказка по текущему экрану.
 export function mascotPanel({ label = "Готов к занятию", message = null, hint = null,
-  character = DEFAULT_CHARACTER, mood = null, href = "#/settings?tab=mascot",
+  character = DEFAULT_CHARACTER, mood = null, skin, href = "#/settings?tab=mascot",
   hrefLabel = "Настроить спутника", collapsed = false } = {}) {
   let currentLabel = label;
   let currentCharacter = character;
@@ -142,7 +146,7 @@ export function mascotPanel({ label = "Готов к занятию", message = 
       <button type="button" class="link action-link" data-collapse>${collapsed ? "Открыть" : "Свернуть"}</button>
     </header>
     <div class="pet-portrait">
-      ${portrait(currentCharacter, currentMood, "Спутник", 64, 72)}
+      ${portrait(currentCharacter, currentMood, "Спутник", 64, 72, skin)}
       <div>
         <p class="white" data-label>${e(label)}</p>
         <p class="small">Подсказка по экрану</p>
@@ -166,6 +170,7 @@ export function mascotPanel({ label = "Готов к занятию", message = 
 
   root.update = next => {
     if (!next) return;
+    if (next.skin !== undefined) sprite.className = mascotSpriteClass(next.skin);
     if (next.label !== undefined) {
       currentLabel = next.label;
       root.querySelector("[data-label]").textContent = next.label;
@@ -203,7 +208,7 @@ export function mascotPanel({ label = "Готов к занятию", message = 
 }
 
 // Компактная строка спутника: портрет, подпись и ссылка «Открыть».
-export function mascotMini({ label = "Спутник", character = DEFAULT_CHARACTER, mood = null,
+export function mascotMini({ label = "Спутник", character = DEFAULT_CHARACTER, mood = null, skin,
   href = "#/settings?tab=mascot" } = {}) {
   let currentCharacter = character;
   let currentMood = mood ?? moodForLabel(label);
@@ -211,13 +216,14 @@ export function mascotMini({ label = "Спутник", character = DEFAULT_CHARA
   root.className = "pet-mini";
   root.setAttribute("data-pet", "mini");
   render(root, `
-    ${portrait(currentCharacter, currentMood, "Спутник", 32, 36)}
+    ${portrait(currentCharacter, currentMood, "Спутник", 32, 36, skin)}
     <span data-label>${e(label)}</span>
     <a class="link action-link" href="${e(href)}">Открыть</a>`);
 
   const sprite = root.querySelector("[data-sprite]");
   root.update = next => {
     if (!next) return;
+    if (next.skin !== undefined) sprite.className = mascotSpriteClass(next.skin);
     if (next.label !== undefined) root.querySelector("[data-label]").textContent = next.label;
     const nextCharacter = next.character ?? currentCharacter;
     const nextMood = next.mood
