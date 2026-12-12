@@ -1,3 +1,4 @@
+import { courseHref } from "../course-links.js";
 ﻿import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
 import { element, escapeHtml as e, render, markdown, showError, askDialog } from "../ui.js";
@@ -21,7 +22,7 @@ function renderAccessSection(topic, read, active, nextTopic = null) {
           </div>
           <h3 class="cv-panel-title">${read ? "Лекция прочитана" : "Тема для чтения"}</h3>
           <p class="cv-theory-aside-card__text">${read ? "Тема завершена." : "Отметьте все лекции прочитанными, чтобы завершить тему. Испытание не требуется."}</p>
-          ${read ? `<div class="cv-btn-row"><a class="cv-btn cv-btn--primary" href="${nextTopic ? `#/topic/${e(nextTopic.id)}` : `#/completion/${e(topic.courseId)}`}">${nextTopic ? "К следующей теме" : "К итогу курса"}</a></div>` : ""}
+          ${read ? `<div class="cv-btn-row"><a class="cv-btn cv-btn--primary" href="${nextTopic ? courseHref("topic", nextTopic.id) : courseHref("completion", topic.courseId)}">${nextTopic ? "К следующей теме" : "К итогу курса"}</a></div>` : ""}
         </div>
       </div>`;
   }
@@ -47,7 +48,7 @@ function renderAccessSection(topic, read, active, nextTopic = null) {
           ${topic.assessments.length
             ? (!read
                 ? `<button type="button" class="cv-btn cv-btn--outline cv-theory-aside-card__btn" disabled>Действие недоступно</button>`
-                : `<a class="cv-btn cv-btn--primary cv-theory-aside-card__btn" href="#/topic/${e(topic.id)}/assessment">Выбрать испытание</a>`)
+                : `<a class="cv-btn cv-btn--primary cv-theory-aside-card__btn" href="${courseHref("topic", topic.id, "assessment")}">Выбрать испытание</a>`)
             : `<p class="cv-empty-note">Испытания ещё не опубликованы.</p>`}
           ${topic.assessments.length > 1
             ? `<button type="button" class="cv-btn cv-btn--outline cv-theory-aside-card__btn" data-compare>Сравнить испытания</button>`
@@ -82,7 +83,7 @@ async function lockedTopic(topic, previous, courseTitle) {
             <h2 class="cv-panel-title">Сначала завершите предыдущую тему</h2>
             <p class="cv-page-lead">Чтобы открыть эту тему, завершите предыдущую${previous ? ` «${e(previous.title)}»` : ""}: победите в испытании или прочитайте все лекции, если испытаний нет.</p>
             <div class="cv-btn-row">
-              ${previous ? `<a class="cv-btn cv-btn--primary" href="#/topic/${e(previous.id)}">Открыть предыдущую тему</a>` : ""}
+              ${previous ? `<a class="cv-btn cv-btn--primary" href="${courseHref("topic", previous.id)}">Открыть предыдущую тему</a>` : ""}
               <a class="cv-btn cv-btn--outline" href="#/topics">Все темы</a>
             </div>
           </div>
@@ -199,7 +200,7 @@ export async function renderTopic(id) {
                   ${lessons.map(item => `
                     <div class="cv-theory-list__row">
                       <span>${e(item.title)}</span>
-                      <a class="cv-inline-link" data-lesson-link="${e(item.id)}" href="#/lesson/${e(item.id)}">${isLessonRead(item) ? "Прочитано" : "Читать"}</a>
+                      <a class="cv-inline-link" data-lesson-link="${e(item.id)}" href="${courseHref("lesson", item.id)}">${isLessonRead(item) ? "Прочитано" : "Читать"}</a>
                     </div>
                   `).join("")}
                 </div>
@@ -213,7 +214,7 @@ export async function renderTopic(id) {
                 <h2 class="cv-panel-title">Следующая тема</h2>
                 <p class="cv-theory-next__title">${e(nextTopic.title)}</p>
                 <p class="cv-theory-aside-card__text">${nextTopic.status === "Locked" ? (topic.assessments.length ? "Откроется после победы в этом испытании." : "Откроется после прочтения лекции.") : "Тема уже доступна."}</p>
-                ${nextTopic.status !== "Locked" ? `<div class="cv-btn-row"><a class="cv-btn cv-btn--outline" href="#/topic/${e(nextTopic.id)}">Открыть тему</a></div>` : ""}
+                ${nextTopic.status !== "Locked" ? `<div class="cv-btn-row"><a class="cv-btn cv-btn--outline" href="${courseHref("topic", nextTopic.id)}">Открыть тему</a></div>` : ""}
               ` : `
                 <h2 class="cv-panel-title">Это последняя тема курса</h2>
                 <p class="cv-theory-aside-card__text">После завершения темы доступен итог курса.</p>
@@ -319,7 +320,7 @@ export async function renderAssessmentBrief(topicId, assessmentId) {
   });
 
   const root = element(`
-    ${backLink({ href: `#/topic/${e(topic.id)}/assessment`, label: "Назад к выбору" })}
+    ${backLink({ href: courseHref("topic", topic.id, "assessment"), label: "Назад к выбору" })}
 
     ${pageHead({
       title: boss ? "Бой с боссом" : "Подготовка к аварии",
@@ -405,7 +406,7 @@ export async function renderLesson(id) {
   const root = publicShell(`
     <div class="cv-showcase cv-theory">
       <header class="cv-showcase__top">
-        <a class="cv-back" href="#/topic/${e(lesson.topicId)}">← К теме и испытаниям</a>
+        <a class="cv-back" href="${courseHref("topic", lesson.topicId)}">← К теме и испытаниям</a>
         <span class="cv-eyebrow">Материал лекции</span>
         <h1 class="cv-page-title">${e(lesson.title)}</h1>
       </header>
@@ -420,7 +421,7 @@ export async function renderLesson(id) {
                 <button type="button" class="cv-btn cv-btn--primary${lessonDone ? " is-disabled" : ""}" data-complete ${lessonDone ? "disabled" : ""}>
                   ${lessonDone ? "Прочитано" : `Отметить прочитанной · +${rules.lessonXp} XP`}
                 </button>
-                <a class="cv-btn cv-btn--outline" href="#/topic/${e(lesson.topicId)}">К теме</a>
+                <a class="cv-btn cv-btn--outline" href="${courseHref("topic", lesson.topicId)}">К теме</a>
               </div>
               <p class="cv-settings-status" data-reward role="status"></p>
             </div>
@@ -494,7 +495,7 @@ export async function renderAssessmentSelect(topicId) {
     } else if (active && active.assessmentId !== assessment.id) {
       button = `<span class="status">Действие недоступно</span>`;
     } else {
-      button = buttonLink({ href: `#/topic/${e(topic.id)}/assessment/${e(assessment.id)}`, label, kind: isBoss ? "blue" : "outline" });
+      button = buttonLink({ href: courseHref("topic", topic.id, "assessment", assessment.id), label, kind: isBoss ? "blue" : "outline" });
     }
     return panel({
       title: title,
@@ -507,7 +508,7 @@ export async function renderAssessmentSelect(topicId) {
   }
 
   const root = element(`
-    ${backLink({ href: `#/topic/${e(topic.id)}`, label: "К лекции" })}
+    ${backLink({ href: courseHref("topic", topic.id), label: "К лекции" })}
 
     ${pageHead({
       title: "Выберите испытание",

@@ -1,3 +1,4 @@
+import { resolveCourseRoute } from "./course-links.js";
 import { renderDashboard, renderGuestGate } from "./views/dashboard.js";
 import { renderProfile } from "./views/profile.js";
 import { renderAuth } from "./views/auth.js";
@@ -108,7 +109,11 @@ export async function handleRoute() {
   dispose(); dispose = () => {};
   const currentVersion = ++version;
   const url = new URL((window.location.hash || "#/").slice(1), window.location.origin);
-  const parts = url.pathname.split("/").filter(Boolean);
+  const { parts, redirect } = resolveCourseRoute(url.pathname.split("/").filter(Boolean));
+  if (redirect) {
+    // Старая закладка открывается без повторного hashchange и лишнего шага «Назад».
+    window.history.replaceState(window.history.state, "", redirect + url.search + url.hash);
+  }
   const root = parts[0] ?? "";
   const accountDeleted = root === "account" && parts[1] === "deleted";
   const isUnknownRoot = !KNOWN_ROOTS.has(root);
@@ -165,13 +170,13 @@ export async function handleRoute() {
     else if (root === "auth") view = renderAuth();
     else if (root === "settings") view = await renderSettings(url.searchParams.get("tab") ?? "account");
     else if (root === "profile") view = await renderProfile(Math.max(1, Number(url.searchParams.get("page")) || 1));
-    else if (root === "topic" && parts[1] && parts[2] === "assessment" && parts[3]) {
+    else if (root === "topic" && parts[1] && parts[2] === "assessment" && parts.length === 4) {
       view = await renderAssessmentBrief(parts[1], parts[3]);
     }
-    else if (root === "topic" && parts[1] && parts[2] === "assessment") {
+    else if (root === "topic" && parts.length === 3 && parts[2] === "assessment") {
       view = await renderAssessmentSelect(parts[1]);
     }
-    else if (root === "topic" && parts[1]) view = await renderTopic(parts[1]);
+    else if (root === "topic" && parts.length === 2) view = await renderTopic(parts[1]);
     else if (root === "lesson" && parts[1]) view = await renderLesson(parts[1]);
     else if (root === "attempt" && parts[1]) view = await renderAttempt(parts[1]);
     else if (root === "instructions") view = await renderInstructions();

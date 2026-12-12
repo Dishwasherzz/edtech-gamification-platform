@@ -1,3 +1,4 @@
+import { courseHref } from "../course-links.js";
 ﻿import { publicHome, publicShell } from "../components/public-shell.js";
 import { coinUnit, remainingRank } from "../ui.js";
 import { api } from "../api.js";
@@ -79,13 +80,13 @@ export async function renderDashboard() {
         ctaHref = `#/attempt/${journey.attemptId}`;
         journeyStep = "attempt";
       } else if (journey.destination === "Lesson" && journey.lessonId) {
-        ctaHref = `#/lesson/${journey.lessonId}`;
+        ctaHref = courseHref("lesson", journey.lessonId);
         journeyStep = "lesson";
       } else if (journey.destination === "Topic" && journey.topicId) {
-        ctaHref = `#/topic/${journey.topicId}`;
+        ctaHref = courseHref("topic", journey.topicId);
         journeyStep = "attempt";
       } else if (journey.destination === "Completed") {
-        ctaHref = `#/completion/${course.id}`;
+        ctaHref = courseHref("completion", course.id);
         journeyStep = "next";
       }
     } catch {
@@ -93,7 +94,7 @@ export async function renderDashboard() {
     }
   }
   if (overall >= 100 && course && !active && journeyStep !== "attempt") {
-    ctaHref = `#/completion/${course.id}`;
+    ctaHref = courseHref("completion", course.id);
     ctaLabel = "Итог курса";
     description = pending ? "Курс пройден. Заберите итог и посмотрите разборы." : "Курс пройден. Итоги и разборы доступны в профиле и на странице курса.";
     journeyStep = "next";
