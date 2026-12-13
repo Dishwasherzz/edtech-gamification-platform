@@ -9,16 +9,19 @@ namespace EducationGamePlatform.Features.Profile;
 internal static class LearningStatistics
 {
     private sealed record Result(Guid TopicId, string Title, int Order, AssessmentMode Mode, AttemptStatus Status,
-        DateTimeOffset Start, DateTimeOffset End, int Correct, int Errors, int Xp, bool FirstPass);
+        DateTimeOffset Start, DateTimeOffset End, int Correct, int Errors, int Timeouts, int Xp, bool FirstPass);
 
     private static object Totals(IEnumerable<Result> results)
     {
         var rows = results.ToArray();
         var correct = rows.Sum(r => r.Correct);
         var errors = rows.Sum(r => r.Errors);
+        var wins = rows.Count(r => r.Status == AttemptStatus.Passed);
         return new
         {
-            attempts = rows.Length, wins = rows.Count(r => r.Status == AttemptStatus.Passed),
+            attempts = rows.Length, wins,
+            winRate = rows.Length == 0 ? (int?)null : (int)Math.Round(100.0 * wins / rows.Length, MidpointRounding.AwayFromZero),
+            timeouts = rows.Sum(r => r.Timeouts),
             correct, errors,
             accuracy = correct + errors == 0 ? (int?)null : (int)Math.Round(100.0 * correct / (correct + errors), MidpointRounding.AwayFromZero),
             averageSeconds = rows.Length == 0 ? (int?)null :
@@ -37,6 +40,7 @@ internal static class LearningStatistics
             orderby a.BegunAt, a.Id
             select new Result(a.TopicId, a.Topic.Title, a.Topic.SortOrder, a.AssessmentVersion.Assessment.Mode,
                 a.Status, a.BegunAt!.Value, a.FinishedAt!.Value, a.CorrectAnswers, a.ErrorCount,
+                a.Questions.Count(q => q.Status == AttemptQuestionStatus.TimedOut),
                 grant == null ? 0 : grant.XpAmount, grant != null && grant.Reason == RewardReason.FirstPass))
             .ToListAsync(token);
         var repeated = await db.AttemptChoices.Where(c => !c.IsCorrect && closed.Any(a => a.Id == c.AttemptId))
@@ -54,7 +58,7 @@ internal static class LearningStatistics
                 .Select(g => new { g.Key.TopicId, g.Key.Title, totals = Totals(g),
                     firstWinAt = g.Any(r => r.Status == AttemptStatus.Passed)
                         ? g.TakeWhile(r => r.Status != AttemptStatus.Passed).Count() + 1 : (int?)null }),
-            recent = rows.TakeLast(8).Select(r => new { r.Title, r.Mode, r.Status, r.Correct, r.Errors }),
+            recent = rows.TakeLast(8).Select(r => new { r.Title, r.Mode, r.Status, r.Correct, r.Errors, r.Timeouts }),
             repeated
         });
     }

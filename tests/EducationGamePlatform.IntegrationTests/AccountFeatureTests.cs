@@ -19,6 +19,10 @@ public sealed class AccountFeatureTests(ApiFixture fixture)
     public async Task GuestSeesMetadataAndInstructionsWhileLessonContentStaysProtected()
     {
         using var client = fixture.CreateClient();
+        var settings = await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/auth/registration");
+        Assert.Equal("cybervolt@tpu.ru", settings.GetProperty("supportEmail").GetString());
+        Assert.Equal("2026-11-14", settings.GetProperty("consent").GetProperty("version").GetString());
+        Assert.Equal("Алекс", settings.GetProperty("heroes")[0].GetProperty("name").GetString());
         var path = $"/api/public/courses/{DemoData.CourseId}/topics";
         var cards = await client.GetFromJsonAsync<List<PublicTopicCard>>(path);
         Assert.Equal(3, cards!.Count);
@@ -49,6 +53,7 @@ public sealed class AccountFeatureTests(ApiFixture fixture)
         var profile = (await client.GetFromJsonAsync<ProfileResponse>("/api/me"))!;
         Assert.Equal(email, profile.Email);
         Assert.Equal("ampere", profile.Hero!.Key);
+        Assert.Equal("Мира", profile.Hero.Name);
         Assert.Equal("test-v2", profile.ConsentVersion);
         Assert.NotNull(profile.ConsentAcceptedAt);
 

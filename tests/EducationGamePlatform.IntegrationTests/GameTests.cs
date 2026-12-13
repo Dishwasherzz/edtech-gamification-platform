@@ -61,10 +61,13 @@ public sealed class GameTests(ApiFixture fixture)
         var stats = await first.GetFromJsonAsync<JsonElement>("/api/me/statistics");
         var total = stats.GetProperty("total");
         Assert.Equal(2, total.GetProperty("attempts").GetInt32());
+        Assert.Equal(50, total.GetProperty("winRate").GetInt32());
+        Assert.Equal(0, total.GetProperty("timeouts").GetInt32());
         Assert.Equal(63, total.GetProperty("accuracy").GetInt32());
         Assert.Equal(2, stats.GetProperty("topics")[0].GetProperty("firstWinAt").GetInt32());
         var empty = await other.GetFromJsonAsync<JsonElement>("/api/me/statistics");
         Assert.Equal(0, empty.GetProperty("total").GetProperty("attempts").GetInt32());
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("total").GetProperty("winRate").ValueKind);
         Assert.Equal(JsonValueKind.Null, empty.GetProperty("total").GetProperty("accuracy").ValueKind);
     }
 
@@ -157,7 +160,11 @@ public sealed class GameTests(ApiFixture fixture)
     {
         using var client = await fixture.CreateStudentAsync();
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"/api/assessments/{DemoGameContent.BossId()}/attempts", new { })).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await client.GetAsync($"/api/lessons/{DemoGameContent.LessonId(2)}")).StatusCode);
+        var locked = await client.GetAsync($"/api/lessons/{DemoGameContent.LessonId(2)}");
+        Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
+        var problem = await locked.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("TopicLocked", problem.GetProperty("code").GetString());
+        Assert.Equal(DemoGameContent.TopicId(2), problem.GetProperty("topicId").GetGuid());
         await client.PutAsJsonAsync($"/api/me/lessons/{DemoData.LessonId}/completion", new { });
         var attempt = await SendStart(client, DemoGameContent.BossId());
         using var other = await fixture.CreateStudentAsync();
@@ -265,6 +272,9 @@ public sealed class GameTests(ApiFixture fixture)
         Assert.Equal(3, result.Errors);
         Assert.Null(result.Reward);
         Assert.Equal(attempt.ExpiresAt!.Value.AddSeconds(120), result.FinishedAt);
+        var stats = await client.GetFromJsonAsync<JsonElement>("/api/me/statistics");
+        Assert.Equal(3, stats.GetProperty("total").GetProperty("timeouts").GetInt32());
+        Assert.Equal(3, stats.GetProperty("modes")[0].GetProperty("totals").GetProperty("timeouts").GetInt32());
     }
 
     [Fact]
@@ -370,6 +380,12 @@ public sealed class GameTests(ApiFixture fixture)
         Assert.Equal("TimeExpired", result.FinishReason);
         Assert.Equal(attempt.ExpiresAt, result.FinishedAt);
         Assert.Null(result.Reward);
+        var stats = await client.GetFromJsonAsync<JsonElement>("/api/me/statistics");
+        var totals = stats.GetProperty("topics")[0].GetProperty("totals");
+        Assert.Equal(1, totals.GetProperty("timeouts").GetInt32());
+        Assert.Equal(0, totals.GetProperty("errors").GetInt32());
+        Assert.Equal(0, totals.GetProperty("winRate").GetInt32());
+        Assert.Equal(JsonValueKind.Null, totals.GetProperty("accuracy").ValueKind);
     }
 
     [Fact]

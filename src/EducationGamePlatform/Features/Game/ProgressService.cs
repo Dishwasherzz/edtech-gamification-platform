@@ -60,7 +60,8 @@ public sealed class ProgressService(AppDbContext database)
             .Select(topic => (Guid?)topic.CourseId).SingleOrDefaultAsync(token);
         if (courseId is null) throw new GameRuleException(404, "NotFound", "Тема не найдена.");
         var state = (await GetTopicsAsync(courseId.Value, userId, token)).Single(topic => topic.Id == topicId);
-        if (state.Status == "Locked") throw new GameRuleException(409, "TopicLocked", "Сначала пройди предыдущую тему.");
+        if (state.Status == "Locked")
+            throw new GameRuleException(409, "TopicLocked", "Сначала пройди предыдущую тему.") { TopicId = topicId };
         if (requireRead && !state.IsRead) throw new GameRuleException(409, "LectureRequired", "Сначала отметь лекцию как прочитанную.");
         return state;
     }

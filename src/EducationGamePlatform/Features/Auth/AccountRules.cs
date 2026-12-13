@@ -10,6 +10,7 @@ namespace EducationGamePlatform.Features.Auth;
 public sealed class AccountOptions
 {
     public bool RequireConsent { get; set; } = true;
+    public string? SupportEmail { get; set; }
     public string? ConsentVersion { get; set; }
     public string? ConsentText { get; set; }
     public bool ConsentIsConfigured => ConsentVersion is { Length: > 0 and <= 80 } &&
@@ -22,7 +23,7 @@ internal static partial class AccountRules
 {
     public const int MinimumPasswordLength = 8;
     public static IReadOnlyList<HeroOption> Heroes { get; } =
-        [new("phase", "Фаз", "heroes/phase"), new("ampere", "Ампер", "heroes/ampere")];
+        [new("phase", "Алекс", "heroes/phase"), new("ampere", "Мира", "heroes/ampere")];
 
     public static HeroOption? Hero(string? key) => Heroes.SingleOrDefault(item => item.Key == key);
 

@@ -23,6 +23,7 @@ public static class AuthEndpoints
             IOptions<PasswordMailOptions> mail) => Results.Ok(new
         {
             passwordRecoveryAvailable = mailer.Enabled && PasswordResetWorker.ResetPage(mail.Value.ResetPageUrl) is not null,
+            supportEmail = AccountRules.ValidEmail(options.Value.SupportEmail) ? options.Value.SupportEmail!.Trim() : null,
             heroes = AccountRules.Heroes,
             defaultHeroKey = AccountRules.Heroes[0].Key,
             minimumPasswordLength = AccountRules.MinimumPasswordLength,

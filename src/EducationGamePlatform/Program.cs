@@ -45,8 +45,8 @@ builder.Services.AddOptions<AccountOptions>().BindConfiguration("Account").PostC
 {
     if (string.IsNullOrWhiteSpace(options.ConsentVersion) && string.IsNullOrWhiteSpace(options.ConsentText))
     {
-        options.ConsentVersion = builder.Configuration["Account:DraftConsentVersion"];
-        options.ConsentText = builder.Configuration["Account:DraftConsentText"];
+        options.ConsentVersion = builder.Configuration["Account:DefaultConsentVersion"];
+        options.ConsentText = builder.Configuration["Account:DefaultConsentText"];
     }
 });
 builder.Services.AddOptions<PasswordMailOptions>().BindConfiguration("PasswordMail");

@@ -7,6 +7,7 @@ services:
     environment:
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       Account__RequireConsent: "${Account__RequireConsent:-true}"
+      Account__SupportEmail: "${Account__SupportEmail:-cybervolt@tpu.ru}"
       Account__ConsentVersion: "${Account__ConsentVersion:-}"
       Account__ConsentText: "${Account__ConsentText:-}"
       PasswordMail__Host: "${PasswordMail__Host:-}"
