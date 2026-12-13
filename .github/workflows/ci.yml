@@ -59,7 +59,11 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:5244/ >/dev/null
           curl --fail --silent --show-error http://127.0.0.1:5244/api/public/courses | jq -e 'any(.[]; .slug == "electrical-engineering")'
           curl --fail --silent --show-error http://127.0.0.1:5244/api/auth/registration |
-            jq -e '.canRegister and .requiresConsent and (.consent.version | endswith("-draft")) and (.consent.text | length > 0)'
+            jq -e --slurpfile settings src/EducationGamePlatform/appsettings.json '
+              .canRegister and .requiresConsent
+              and (.consent.version | type == "string" and length > 0)
+              and (.consent.version == $settings[0].Account.DefaultConsentVersion)
+              and (.consent.text | type == "string" and length > 0)'
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
