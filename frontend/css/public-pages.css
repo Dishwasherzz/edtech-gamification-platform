@@ -968,7 +968,10 @@
 /* ==================== АДАПТИВ ==================== */
 
 @media (max-width: 1060px) {
-  .public-design .cv-demo__grid,
+  .public-design .cv-demo__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .public-design .cv-rewards-layout {
     grid-template-columns: 1fr;
   }
@@ -1013,12 +1016,21 @@
   }
 
   .public-design .cv-demo__mascot {
-    width: 108px;
+    width: min(108px, 40%);
   }
 
   .public-design .cv-circuit-values {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+  }
+
+  .public-design .cv-circuit-values dt {
+    overflow-wrap: anywhere;
+  }
+
+  .public-design .cv-boss-card__actions .cv-btn {
+    padding-inline: 16px;
+    text-align: center;
   }
 
   .public-design .cv-circuit-values__item + .cv-circuit-values__item::before {

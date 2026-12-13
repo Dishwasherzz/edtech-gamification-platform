@@ -1,5 +1,6 @@
 import { heroDisplayName } from "../assets.js";
 import { api } from "../api.js";
+import { loginDestination } from "../navigation.js";
 import { refreshProfile } from "../state.js";
 import { escapeHtml as e, render } from "../ui.js";
 import { panel } from "../components/panel.js";
@@ -53,6 +54,7 @@ function characterSelectCard(hero, checked) {
 
 export async function renderCharacter(options = {}) {
   const first = Boolean(options.first);
+  const destination = first ? loginDestination(options.next) : "#/profile";
   const [config, user] = await Promise.all([
     api.registration().catch(() => ({ heroes: [] })),
     refreshProfile()
@@ -89,7 +91,7 @@ export async function renderCharacter(options = {}) {
           <button type="button" class="cs-confirm${selected ? "" : " is-disabled"}" ${selected ? "" : "disabled"} data-save>
             ${first ? "Подтвердить выбор" : "Сохранить выбор"}
           </button>
-          ${first ? `<a class="cs-later" href="#/">Выбрать позже</a>` : `<a class="cs-later" href="#/profile">Отмена</a>`}
+          <a class="cs-later" href="${e(destination)}">${first ? "Выбрать позже" : "Отмена"}</a>
         </div>
       </div>
     </div>
@@ -133,7 +135,7 @@ export async function renderCharacter(options = {}) {
     try {
       await api.updateHero(selected);
       await refreshProfile();
-      window.location.hash = first ? "#/" : "#/profile";
+      window.location.hash = destination;
     } catch (problem) {
       error.textContent = problem.message;
       error.hidden = false;

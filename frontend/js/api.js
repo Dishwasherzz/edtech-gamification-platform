@@ -1,3 +1,5 @@
+import { notifyLogout } from "./logout-sync.js";
+
 let csrfToken;
 
 const IDENTITY_ERRORS = {
@@ -37,7 +39,12 @@ async function refreshCsrf() {
   csrfToken = (await response.json()).token;
 }
 
-async function request(path, method = "GET", body, retried = false) {
+async function request(path, method, body) {
+  const { data } = await requestWithHeaders(path, method, body);
+  return data;
+}
+
+async function requestWithHeaders(path, method = "GET", body, retried = false) {
   const changesData = method !== "GET";
   if (changesData && !csrfToken) await refreshCsrf();
   let response;
@@ -60,12 +67,12 @@ async function request(path, method = "GET", body, retried = false) {
   if (!response.ok) {
     if (response.status === 400 && data?.code === "InvalidCsrfToken" && !retried) {
       await refreshCsrf();
-      return request(path, method, body, true);
+      return requestWithHeaders(path, method, body, true);
     }
     if (response.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event("session-expired"));
     throw new ApiError(response.status, data || {});
   }
-  return data;
+  return { data, headers: response.headers };
 }
 
 export const api = {
@@ -76,7 +83,11 @@ export const api = {
     csrfToken = undefined;
   },
   login: async (email, password) => { await request("/auth/login", "POST", { email, password }); csrfToken = undefined; await refreshCsrf(); },
-  logout: async () => { await request("/auth/logout", "POST", {}); csrfToken = undefined; },
+  logout: async () => {
+    await request("/auth/logout", "POST", {});
+    csrfToken = undefined;
+    notifyLogout();
+  },
   forgotPassword: email => request("/auth/forgot-password", "POST", { email }),
   resetPassword: (userId, token, newPassword) => request("/auth/reset-password", "POST", { userId, token, newPassword }),
 
@@ -88,6 +99,7 @@ export const api = {
   deleteAccount: async password => {
     await request("/me", "DELETE", { password });
     csrfToken = undefined;
+    notifyLogout();
   },
 
   // --- Каталог --------------------------------------------------------
@@ -109,7 +121,10 @@ export const api = {
   abandon: id => request(`/attempts/${encodeURIComponent(id)}/abandon`, "POST", {}),
   active: () => request("/me/attempts/active"),
   statistics: () => request("/me/statistics"),
-  history: page => request(`/me/attempts?page=${page}`),
+  history: async page => {
+    const { data, headers } = await requestWithHeaders(`/me/attempts?page=${page}`);
+    return { history: data, hasNext: headers.get("X-Has-Next-Page") === "true" };
+  },
   instructions: () => request("/instructions"),
 
   // --- Магазин и внешний вид -------------------------------------------

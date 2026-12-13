@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { allowRoute, loginDestination, showStatus } from "../../navigation.js";
+import { accountLinks, allowRoute, loginDestination, showStatus } from "../../navigation.js";
 import { passwordHint, validNewPassword, recoveryHelp } from "../../account-ui.js";
 import { consentDocument } from "../../views/consent.js";
+import { resetInvalidContent } from "../../views/recovery.js";
 import { heroDisplayName } from "../../assets.js";
 
 test("status screens need a matching event and cannot be replayed", t => {
@@ -28,6 +29,42 @@ test("login returns to the requested course or account page", () => {
   for (const path of [null, "#/account/deleted", "#/auth", "#/topics-extra"]) {
     assert.equal(loginDestination(path), "#/");
   }
+});
+
+test("the return address survives switching account forms and the first character step", () => {
+  const destination = "#/topic/zakon-oma/test?mode=a&note=b%20c";
+  const query = href => new URL(href.slice(1), "https://example.test").searchParams;
+  for (const sequence of [["login", "forgot", "login"], ["register", "login"], ["login", "register", "consent", "register"]]) {
+    let next = destination;
+    for (const step of sequence) {
+      next = query(accountLinks(next)[step]).get("next");
+      assert.equal(loginDestination(next), destination);
+    }
+  }
+  const onboarding = query(accountLinks(destination).onboarding);
+  assert.equal(onboarding.get("first"), "1");
+  assert.equal(onboarding.get("next"), destination);
+  assert.equal(accountLinks("#/character").onboarding, "#/character?first=1");
+  for (const next of [undefined, "#/", "#/auth", "#/session"]) {
+    assert.deepEqual(accountLinks(next), {
+      login: "#/auth", register: "#/auth/register", forgot: "#/auth/forgot", consent: "#/consent",
+      onboarding: "#/character?first=1"
+    });
+  }
+});
+
+test("an invalid reset link offers support instead of unavailable mail delivery", () => {
+  const options = { passwordRecoveryAvailable: false, supportEmail: "help@example.test" };
+  const disabled = resetInvalidContent(options, "#/topic/zakon-oma/test");
+  assert.match(disabled, /Отправка писем отключена/);
+  assert.ok(disabled.includes('href="mailto:help@example.test"'));
+  assert.ok(disabled.includes('href="#/auth?next=%23%2Ftopic%2Fzakon-oma%2Ftest"'));
+  assert.doesNotMatch(disabled, /Запросить ссылку|auth\/forgot/);
+  assert.match(resetInvalidContent({ passwordRecoveryAvailable: false }), /преподавателю/);
+  const enabled = resetInvalidContent({ passwordRecoveryAvailable: true });
+  assert.ok(enabled.includes('href="#/auth/forgot">Запросить ссылку'));
+  assert.doesNotMatch(enabled, /отключена/);
+  assert.match(resetInvalidContent(null), /Как восстановить доступ/);
 });
 
 test("the password hint describes the same rules as validation", () => {

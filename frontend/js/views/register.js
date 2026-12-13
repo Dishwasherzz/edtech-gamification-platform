@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { accountLinks } from "../navigation.js";
 import { refreshProfile } from "../state.js";
 import { passwordHint, validNewPassword } from "../account-ui.js";
 import { consentDocument } from "./consent.js";
@@ -6,7 +7,8 @@ import { askDialog, errorNotice } from "../ui.js";
 import { bindForm } from "./auth-layout.js";
 import { publicShell, publicAuthHero } from "../components/public-shell.js";
 
-export async function renderRegister() {
+export async function renderRegister(next) {
+  const links = accountLinks(next);
   const config = await api.registration();
   const consent = config.consent ?? null;
   const consentRequired = Boolean(config.requiresConsent);
@@ -21,7 +23,7 @@ export async function renderRegister() {
       <section class="cv-panel" aria-label="Форма регистрации">
         <div class="cv-panel__body">
           <div class="cv-tabs">
-            <a class="cv-tabs__item" href="#/auth">Вход</a>
+            <a class="cv-tabs__item" href="${links.login}">Вход</a>
             <span class="cv-tabs__item cv-tabs__item--active" aria-current="page">Регистрация</span>
           </div>
           <div class="cv-register-error">${errorNotice("Регистрация не завершена")}</div>
@@ -54,7 +56,7 @@ export async function renderRegister() {
                   <span>Мне исполнилось 18 лет. Я даю согласие на обработку персональных данных.</span>
                 </label>
                 <div class="cv-consent__links">
-                  <a href="#/consent" data-consent-link>Прочитать согласие</a>
+                  <a href="${links.consent}" data-consent-link>Прочитать согласие</a>
                   <button type="button" data-why>Зачем нужно согласие</button>
                 </div>
               </div>
@@ -70,7 +72,7 @@ export async function renderRegister() {
         </div>
       </section>
     </div>
-  `, { registration: true });
+  `, { registration: true, next });
 
   const checkbox = root.querySelector('input[name="consent"]');
   const hint = root.querySelector("[data-consent-hint]");
@@ -153,6 +155,6 @@ export async function renderRegister() {
 
     await api.register(payload);
     await refreshProfile();
-    window.location.hash = "#/character?first=1";
+    window.location.hash = links.onboarding;
   });
 }

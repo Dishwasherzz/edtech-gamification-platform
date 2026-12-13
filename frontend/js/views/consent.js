@@ -1,4 +1,5 @@
 ﻿import { api } from "../api.js";
+import { accountLinks } from "../navigation.js";
 import { state } from "../state.js";
 import { escapeHtml as e } from "../ui.js";
 import { publicShell } from "../components/public-shell.js";
@@ -33,12 +34,12 @@ function paragraphs(text) {
     .join("");
 }
 
-export async function renderConsent() {
+export async function renderConsent(next) {
   const config = await api.registration().catch(() => null);
   const actionsHtml = state.isAuth
     ? `<a class="cv-btn cv-btn--primary" href="#/">На главную</a>
        <a class="cv-btn cv-btn--outline" href="#/settings">Настройки</a>`
-    : `<a class="cv-btn cv-btn--primary" href="#/auth/register">Вернуться к регистрации</a>
+    : `<a class="cv-btn cv-btn--primary" href="${accountLinks(next).register}">Вернуться к регистрации</a>
        <a class="cv-btn cv-btn--outline" href="#/demo">Продолжить без аккаунта</a>`;
 
   return publicShell(`
@@ -59,11 +60,11 @@ export async function renderConsent() {
         ${actionsHtml}
       </div>
     </div>
-  `, { consent: true, authenticated: state.isAuth, userName: state.user?.displayName ?? "" });
+  `, { consent: true, next, authenticated: state.isAuth, userName: state.user?.displayName ?? "" });
 }
 
 // Отказ от согласия: аккаунт не создаётся, форма никуда не отправляется.
-export function renderConsentDeclined() {
+export function renderConsentDeclined(next) {
   return publicShell(`
     <div class="cv-showcase cv-consent-declined">
       <div class="cv-cyber-panel cv-state-card">
@@ -75,10 +76,10 @@ export function renderConsentDeclined() {
           <p class="cv-page-lead">Регистрация не отправлена. Данные формы не передаются. Отказ не закрывает бесплатный демо-маршрут: пример уровня доступен без входа.</p>
           <div class="cv-btn-row">
             <a class="cv-btn cv-btn--primary" href="#/demo">Открыть пример</a>
-            <a class="cv-btn cv-btn--outline" href="#/auth/register">Вернуться к регистрации</a>
+            <a class="cv-btn cv-btn--outline" href="${accountLinks(next).register}">Вернуться к регистрации</a>
           </div>
         </div>
       </div>
     </div>
-  `, { consent: true, authenticated: state.isAuth, userName: state.user?.displayName ?? "" });
+  `, { consent: true, next, authenticated: state.isAuth, userName: state.user?.displayName ?? "" });
 }

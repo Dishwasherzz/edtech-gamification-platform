@@ -1,5 +1,6 @@
 import { element, escapeHtml as e } from "../ui.js";
 import { state } from "../state.js";
+import { accountLinks } from "../navigation.js";
 import { moodAsset, companionCharacter, skinClass } from "../assets.js";
 
 // Both account screens share the same heading, progress strip and illustration footprint.
@@ -22,6 +23,7 @@ export function publicAuthHero({ title, id, illustration, width, height, alt, sh
 export function publicShell(content, {
   registration = false,
   login = false,
+  next,
   character = false,
   onboarding = false,
   demo = false,
@@ -40,6 +42,7 @@ export function publicShell(content, {
 } = {}) {
   const isHome = !registration && !login && !character && !demo && !instructions && !topics && !profile && !shop && !consent && !settings && !theory && !completion;
   const memberMode = character || authenticated;
+  const links = accountLinks(next);
   const resolvedName = userName || state.user?.displayName || "Профиль";
   const resolvedAvatar = userAvatar ?? (state.user ? moodAsset(companionCharacter(state.user), "calm") : null);
   const menuContent = onboarding
@@ -67,8 +70,8 @@ export function publicShell(content, {
             <a href="#/instructions"${instructions ? ' aria-current="page"' : ""}>Инструкция</a>
           </nav>
           <div class="cv-menu__auth">
-            <a class="cv-chip" href="#/auth"${login ? ' aria-current="page"' : ""}>Войти</a>
-            <a class="cv-chip cv-chip--accent" href="#/auth/register"${registration ? ' aria-current="page"' : ""}>Регистрация</a>
+            <a class="cv-chip" href="${links.login}"${login ? ' aria-current="page"' : ""}>Войти</a>
+            <a class="cv-chip cv-chip--accent" href="${links.register}"${registration ? ' aria-current="page"' : ""}>Регистрация</a>
           </div>
         </div>`;
 
@@ -102,7 +105,7 @@ export function publicShell(content, {
         ${footerNav}
       </nav>
       <div class="cv-footer__col cv-footer__legal">
-        <a href="#/consent">Обработка данных</a>
+        <a href="${links.consent}">Обработка данных</a>
         <p class="cv-footer__copy">© 2026 Электротехника</p>
       </div>
     </div>

@@ -6,7 +6,13 @@ import { buttonLink } from "./button.js";
 // history — массив попыток с полями: id, topicTitle, mode, startedAt, status, xp, coins.
 export function historyTable(input = {}) {
   const history = Array.isArray(input) ? input : (input?.history ?? []);
+  const page = input?.page ?? 1;
+  const hasNext = input?.hasNext === true;
   if (!history.length) {
+    if (page > 1) {
+      return `<p class="muted">На этой странице нет попыток.</p>
+        <div class="actions">${buttonLink({ href: "#/profile", label: "К началу истории", kind: "outline" })}</div>`;
+    }
     return `<p class="muted">Пока нет завершенных попыток.</p>
       <div class="actions">${buttonLink({ href: "#/topics", label: "Открыть первую тему", kind: "outline" })}</div>`;
   }
@@ -31,5 +37,10 @@ export function historyTable(input = {}) {
     <table class="history-table">
       <thead><tr><th>Тема и испытание</th><th>Результат</th><th>Награда</th></tr></thead>
       <tbody>${rows}</tbody>
-    </table>`;
+    </table>
+    ${page > 1 || hasNext ? `
+      <nav class="cv-btn-row cv-profile-pager" aria-label="Страницы истории">
+        ${page > 1 ? `<a class="cv-btn cv-btn--outline" href="#/profile?page=${page - 1}">Назад</a>` : ""}
+        ${hasNext ? `<a class="cv-btn cv-btn--outline" href="#/profile?page=${page + 1}">Дальше</a>` : ""}
+      </nav>` : ""}`;
 }

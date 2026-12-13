@@ -4,9 +4,21 @@ import { showStatus } from "./navigation.js";
 import { handleRoute } from "./router.js";
 import { askDialog } from "./ui.js";
 import { skinFilters } from "./skin-filters.js";
+import { watchLogout } from "./logout-sync.js";
 
 document.body.insertAdjacentHTML("afterbegin", skinFilters());
 loadMascotPreference();
+
+let loadingProfile = true;
+watchLogout(() => {
+  if (!state.isAuth && !loadingProfile) return;
+  clearSession();
+  document.getElementById("app").replaceChildren();
+  document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close("cancel"));
+  // Перезапуск сбрасывает также таймеры и незавершённые запросы прежнего профиля.
+  window.history.replaceState(null, "", "#/");
+  window.location.reload();
+});
 
 window.addEventListener("session-expired", () => {
   const wasAuthenticated = state.isAuth;
@@ -77,6 +89,7 @@ if (sheetToggle && sheet) {
 
 try { await refreshProfile(); }
 catch (error) { clearSession(); if (error.status !== 401) document.getElementById("global-error").textContent = error.message; }
+loadingProfile = false;
 updateHeaderUI();
 window.addEventListener("hashchange", () => { closeMenu(); closeSheet(); handleRoute(); });
 await handleRoute();

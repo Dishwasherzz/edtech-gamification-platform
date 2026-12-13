@@ -1,6 +1,32 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { historyTable } from "../history-table.js";
+import { api } from "../../api.js";
+
+test("the history pager follows the server even when the last page is full", async t => {
+  const rows = Array.from({ length: 20 }, (_, id) => ({
+    id, topicTitle: "Тема", mode: "Boss", status: "Passed", startedAt: "2026-01-01T10:00:00Z"
+  }));
+  let more = false;
+  t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(url, "/api/me/attempts?page=2");
+    return Response.json(rows, { headers: { "X-Has-Next-Page": String(more) } });
+  });
+  const last = historyTable({ ...await api.history(2), page: 2 });
+  assert.match(last, /href="#\/profile\?page=1">Назад/);
+  assert.doesNotMatch(last, /Дальше/);
+  more = true;
+  const middle = historyTable({ ...await api.history(2), page: 2 });
+  assert.match(middle, /href="#\/profile\?page=3">Дальше/);
+  assert.doesNotMatch(historyTable({ history: rows, page: 1, hasNext: false }), /Дальше|Назад/);
+});
+
+test("an empty page after page one links back to history, not to the first topic", () => {
+  const html = historyTable({ history: [], page: 2, hasNext: false });
+  assert.match(html, /К началу истории/);
+  assert.match(html, /href="#\/profile"/);
+  assert.doesNotMatch(html, /Открыть первую тему|Пока нет завершенных попыток|Дальше/);
+});
 
 test("historyTable renders empty state", () => {
   const html = historyTable({ history: [] });

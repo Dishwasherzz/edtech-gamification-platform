@@ -1,4 +1,5 @@
 import { courseHref } from "../course-links.js";
+import { accountLinks } from "../navigation.js";
 import { publicHome, publicShell } from "../components/public-shell.js";
 import { coinUnit, remainingRank } from "../ui.js";
 import { api } from "../api.js";
@@ -18,6 +19,7 @@ async function renderGuestHome() {
 // Гость открыл личный раздел: главная страница под затемнением и входом.
 export async function renderGuestGate(next) {
   const view = await renderGuestHome();
+  const links = accountLinks(next);
   view.append(element(`
     <dialog class="cv-dialog" data-guest-gate aria-labelledby="guest-gate-title">
       <section class="cv-cyber-panel cv-guest-modal">
@@ -28,8 +30,8 @@ export async function renderGuestGate(next) {
           <h2 class="cv-panel-title" id="guest-gate-title">Войдите, чтобы начать курс</h2>
           <p class="cv-page-lead">Лекции, испытания и личный прогресс доступны после входа. Пример уровня можно посмотреть без аккаунта.</p>
           <div class="cv-btn-row">
-            <a class="cv-btn cv-btn--primary" autofocus href="#/auth?next=${e(encodeURIComponent(next))}">Войти</a>
-            <a class="cv-btn cv-btn--outline" href="#/auth/register">Регистрация</a>
+            <a class="cv-btn cv-btn--primary" autofocus href="${links.login}">Войти</a>
+            <a class="cv-btn cv-btn--outline" href="${links.register}">Регистрация</a>
             <a class="cv-inline-link" href="#/demo">Остаться в демо</a>
           </div>
         </div>

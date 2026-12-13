@@ -1,4 +1,4 @@
-﻿import { showStatus } from "../navigation.js";
+﻿import { accountLinks, showStatus, withLoginDestination } from "../navigation.js";
 import { passwordHint, validNewPassword, recoveryHelp } from "../account-ui.js";
 import { api } from "../api.js";
 import { element, errorNotice } from "../ui.js";
@@ -20,7 +20,8 @@ function bindPasswordToggle(root) {
 }
 
 // Запрос письма со ссылкой для смены пароля.
-export async function renderForgot() {
+export async function renderForgot(next) {
+  const links = accountLinks(next);
   const options = await api.registration().catch(() => null);
   if (options?.passwordRecoveryAvailable === false) {
     return publicShell(`<div class="cv-showcase cv-consent-declined"><section class="cv-cyber-panel cv-state-card">
@@ -28,8 +29,8 @@ export async function renderForgot() {
         <h1 class="cv-page-title">Сброс пароля временно недоступен</h1>
         <p>Отправка писем отключена. ${recoveryHelp(options)}</p>
         <p>Если помните пароль и уже вошли в аккаунт, его можно сменить в настройках профиля.</p>
-        <a class="cv-btn cv-btn--primary" href="#/auth">Вернуться ко входу</a>
-      </div></section></div>`, { login: true });
+        <a class="cv-btn cv-btn--primary" href="${links.login}">Вернуться ко входу</a>
+      </div></section></div>`, { login: true, next });
   }
   const root = publicShell(`
     <div class="cv-main">
@@ -46,8 +47,8 @@ export async function renderForgot() {
       <section class="cv-panel" aria-label="Восстановление доступа">
         <div class="cv-panel__body">
           <div class="cv-tabs">
-            <a class="cv-tabs__item" href="#/auth">Вход</a>
-            <a class="cv-tabs__item" href="#/auth/register">Регистрация</a>
+            <a class="cv-tabs__item" href="${links.login}">Вход</a>
+            <a class="cv-tabs__item" href="${links.register}">Регистрация</a>
           </div>
           <div class="cv-register-error">${errorNotice("Не удалось отправить ссылку")}</div>
           <form class="cv-form" novalidate>
@@ -63,25 +64,26 @@ export async function renderForgot() {
                 <div class="cv-submit">
                   <button class="cv-submit__button" type="submit">Отправить ссылку</button>
                 </div>
-                <a class="cv-form__back" href="#/auth">Вернуться ко входу</a>
+                <a class="cv-form__back" href="${links.login}">Вернуться ко входу</a>
               </div>
             </fieldset>
           </form>
         </div>
       </section>
     </div>
-  `, { login: true });
+  `, { login: true, next });
 
   return bindForm(root, async values => {
     const email = values.get("email").trim();
     if (!email) throw new Error("Введите электронную почту.");
     await api.forgotPassword(email);
-    showStatus("auth/recovery/sent");
+    showStatus("auth/recovery/sent", next);
   });
 }
 
 // Письмо отправлено. Ответ не раскрывает, зарегистрирован ли адрес.
-export function renderRecoverySent() {
+export function renderRecoverySent(next) {
+  const links = accountLinks(next);
   return publicShell(`
     <div class="cv-showcase cv-consent-declined">
       <div class="cv-cyber-panel cv-state-card">
@@ -92,19 +94,20 @@ export function renderRecoverySent() {
           <h1 class="cv-panel-title">Проверьте почту</h1>
           <p class="cv-page-lead">Если на этот адрес зарегистрирован аккаунт, придёт письмо со ссылкой для смены пароля. Проверьте также папку «Спам».</p>
           <div class="cv-btn-row">
-            <a class="cv-btn cv-btn--primary" href="#/auth">Ко входу</a>
-            <a class="cv-btn cv-btn--outline" href="#/auth/forgot">Отправить ещё раз</a>
+            <a class="cv-btn cv-btn--primary" href="${links.login}">Ко входу</a>
+            <a class="cv-btn cv-btn--outline" href="${links.forgot}">Отправить ещё раз</a>
           </div>
         </div>
       </div>
     </div>
-  `, { login: true });
+  `, { login: true, next });
 }
 
 // Новый пароль по ссылке из письма.
-export function renderReset(userId, token) {
+export function renderReset(userId, token, next) {
+  const links = accountLinks(next);
   if (!userId || !token) {
-    window.location.hash = "#/auth/reset/invalid";
+    window.location.hash = withLoginDestination("#/auth/reset/invalid", next);
     return element("");
   }
 
@@ -123,8 +126,8 @@ export function renderReset(userId, token) {
       <section class="cv-panel" aria-label="Новый пароль">
         <div class="cv-panel__body">
           <div class="cv-tabs">
-            <a class="cv-tabs__item" href="#/auth">Вход</a>
-            <a class="cv-tabs__item" href="#/auth/register">Регистрация</a>
+            <a class="cv-tabs__item" href="${links.login}">Вход</a>
+            <a class="cv-tabs__item" href="${links.register}">Регистрация</a>
           </div>
           <div class="cv-register-error">${errorNotice("Не удалось сохранить пароль")}</div>
           <form class="cv-form" novalidate>
@@ -141,14 +144,14 @@ export function renderReset(userId, token) {
                 <div class="cv-submit">
                   <button class="cv-submit__button" type="submit">Сохранить пароль</button>
                 </div>
-                <a class="cv-form__back" href="#/auth">Вернуться ко входу</a>
+                <a class="cv-form__back" href="${links.login}">Вернуться ко входу</a>
               </div>
             </fieldset>
           </form>
         </div>
       </section>
     </div>
-  `, { login: true });
+  `, { login: true, next });
 
   bindPasswordToggle(root);
 
@@ -158,16 +161,17 @@ export function renderReset(userId, token) {
       await api.resetPassword(userId, token, values.get("newPassword"));
     } catch (error) {
       if (error.errors?.token) {
-        window.location.hash = "#/auth/reset/invalid";
+        window.location.hash = withLoginDestination("#/auth/reset/invalid", next);
         return;
       }
       throw error;
     }
-    showStatus("auth/reset/done");
+    showStatus("auth/reset/done", next);
   });
 }
 
-export function renderResetDone() {
+export function renderResetDone(next) {
+  const links = accountLinks(next);
   return publicShell(`
     <div class="cv-showcase cv-consent-declined">
       <div class="cv-cyber-panel cv-state-card">
@@ -178,16 +182,23 @@ export function renderResetDone() {
           <h1 class="cv-panel-title">Пароль изменён</h1>
           <p class="cv-page-lead">Используйте новый пароль для входа в аккаунт.</p>
           <div class="cv-btn-row">
-            <a class="cv-btn cv-btn--primary" href="#/auth">Перейти ко входу</a>
+            <a class="cv-btn cv-btn--primary" href="${links.login}">Перейти ко входу</a>
           </div>
         </div>
       </div>
     </div>
-  `, { login: true });
+  `, { login: true, next });
 }
 
-export function renderResetInvalid() {
-  return publicShell(`
+export async function renderResetInvalid(next) {
+  const options = await api.registration().catch(() => null);
+  return publicShell(resetInvalidContent(options, next), { login: true, next });
+}
+
+export function resetInvalidContent(options, next) {
+  const links = accountLinks(next);
+  const recoveryOff = options?.passwordRecoveryAvailable === false;
+  return `
     <div class="cv-showcase cv-consent-declined">
       <div class="cv-cyber-panel cv-state-card">
         <div class="cv-cyber-panel__body">
@@ -196,12 +207,13 @@ export function renderResetInvalid() {
           </div>
           <h1 class="cv-panel-title">Ссылка недействительна</h1>
           <p class="cv-page-lead">Текущая ссылка уже использована или срок её действия истёк.</p>
+          ${recoveryOff ? `<p>Отправка писем отключена. ${recoveryHelp(options)}</p>` : ""}
           <div class="cv-btn-row">
-            <a class="cv-btn cv-btn--primary" href="#/auth/forgot">Запросить ссылку</a>
-            <a class="cv-btn cv-btn--outline" href="#/auth">Войти</a>
+            ${recoveryOff ? "" : `<a class="cv-btn cv-btn--primary" href="${links.forgot}">${options?.passwordRecoveryAvailable ? "Запросить ссылку" : "Как восстановить доступ"}</a>`}
+            <a class="cv-btn ${recoveryOff ? "cv-btn--primary" : "cv-btn--outline"}" href="${links.login}">Войти</a>
           </div>
         </div>
       </div>
     </div>
-  `, { login: true });
+  `;
 }

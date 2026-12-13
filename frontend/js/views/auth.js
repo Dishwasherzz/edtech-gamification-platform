@@ -1,10 +1,12 @@
 import { api } from "../api.js";
+import { accountLinks } from "../navigation.js";
 import { refreshProfile } from "../state.js";
 import { errorNotice } from "../ui.js";
 import { bindForm } from "./auth-layout.js";
 import { publicShell, publicAuthHero } from "../components/public-shell.js";
 
 export function renderAuth(next = "#/") {
+  const links = accountLinks(next);
   const root = publicShell(`
     <div class="cv-main">
       ${publicAuthHero({ title: "Вход", id: "login-title", illustration: "mascots-studying.png", width: 684, height: 617,
@@ -15,7 +17,7 @@ export function renderAuth(next = "#/") {
         <div class="cv-panel__body">
           <div class="cv-tabs">
             <span class="cv-tabs__item cv-tabs__item--active" aria-current="page">Вход</span>
-            <a class="cv-tabs__item" href="#/auth/register">Регистрация</a>
+            <a class="cv-tabs__item" href="${links.register}">Регистрация</a>
           </div>
           <div class="cv-register-error">${errorNotice("Не удалось войти")}</div>
           <form class="cv-form" novalidate>
@@ -34,16 +36,16 @@ export function renderAuth(next = "#/") {
                   </button>
                 </div>
               </div>
-              <a class="cv-login__forgot" href="#/auth/forgot">Забыли пароль?</a>
+              <a class="cv-login__forgot" href="${links.forgot}">Забыли пароль?</a>
               <div class="cv-submit"><button class="cv-submit__button" type="submit">Войти</button></div>
-              <a class="cv-form__back" href="#/auth/register">Создать аккаунт</a>
+              <a class="cv-form__back" href="${links.register}">Создать аккаунт</a>
               </div>
             </fieldset>
           </form>
         </div>
       </section>
     </div>
-  `, { login: true });
+  `, { login: true, next });
 
   const reveal = root.querySelector("[data-password-toggle]");
   reveal.onclick = () => {

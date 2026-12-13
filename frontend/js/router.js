@@ -1,4 +1,4 @@
-import { allowRoute, loginDestination } from "./navigation.js";
+import { accountLinks, allowRoute, loginDestination } from "./navigation.js";
 import { resolveCourseRoute } from "./course-links.js";
 import { renderDashboard, renderGuestGate } from "./views/dashboard.js";
 import { renderProfile } from "./views/profile.js";
@@ -110,9 +110,10 @@ export async function handleRoute() {
   dispose(); dispose = () => {};
   const currentVersion = ++version;
   const url = new URL((window.location.hash || "#/").slice(1), window.location.origin);
+  const next = loginDestination(url.searchParams.get("next"));
   const { parts, redirect } = resolveCourseRoute(url.pathname.split("/").filter(Boolean));
   if (!allowRoute(parts)) {
-    window.history.replaceState(window.history.state, "", state.isAuth ? "#/" : "#/auth");
+    window.history.replaceState(window.history.state, "", state.isAuth ? "#/" : accountLinks(next).login);
     return handleRoute();
   }
   if (redirect) {
@@ -164,15 +165,15 @@ export async function handleRoute() {
       view = await renderGuestGate(window.location.hash);
     }
     else if (!parts.length) view = await renderDashboard();
-    else if (root === "auth" && parts[1] === "register") view = await renderRegister();
-    else if (root === "auth" && parts[1] === "forgot") view = await renderForgot();
-    else if (parts.join("/") === "auth/recovery/sent") view = renderRecoverySent();
-    else if (parts.join("/") === "auth/reset/done") view = renderResetDone();
-    else if (root === "auth" && parts[1] === "reset" && parts[2] === "invalid") view = renderResetInvalid();
+    else if (root === "auth" && parts[1] === "register") view = await renderRegister(next);
+    else if (root === "auth" && parts[1] === "forgot") view = await renderForgot(next);
+    else if (parts.join("/") === "auth/recovery/sent") view = renderRecoverySent(next);
+    else if (parts.join("/") === "auth/reset/done") view = renderResetDone(next);
+    else if (root === "auth" && parts[1] === "reset" && parts[2] === "invalid") view = await renderResetInvalid(next);
     else if (root === "auth" && parts[1] === "reset") {
-      view = renderReset(url.searchParams.get("userId"), url.searchParams.get("token"));
+      view = renderReset(url.searchParams.get("userId"), url.searchParams.get("token"), next);
     }
-    else if (root === "auth") view = renderAuth(loginDestination(url.searchParams.get("next")));
+    else if (root === "auth") view = renderAuth(next);
     else if (root === "settings") view = await renderSettings(url.searchParams.get("tab") ?? "account");
     else if (root === "profile") view = await renderProfile(Math.max(1, Number(url.searchParams.get("page")) || 1));
     else if ((root === "topic" || root === "lesson") && parts[1]) {
@@ -190,9 +191,9 @@ export async function handleRoute() {
     else if (root === "attempt" && parts[1]) view = await renderAttempt(parts[1]);
     else if (root === "instructions") view = await renderInstructions();
     else if (root === "topics") view = await renderTopics();
-    else if (root === "consent" && parts[1] === "declined") view = renderConsentDeclined();
-    else if (root === "consent") view = await renderConsent();
-    else if (root === "character") view = await renderCharacter({ first: url.searchParams.get("first") === "1" });
+    else if (root === "consent" && parts[1] === "declined") view = renderConsentDeclined(next);
+    else if (root === "consent") view = await renderConsent(next);
+    else if (root === "character") view = await renderCharacter({ first: url.searchParams.get("first") === "1", next });
     else if (root === "shop") view = await renderShop(url.searchParams.get("tab") ?? "shop");
     else if (root === "completion") view = await renderCompletion(parts[1] ?? null);
     else if (root === "demo") view = renderDemo();

@@ -9,8 +9,9 @@ import { heroDisplayName, companionCharacter, fullAsset, skinAsset, skinClass } 
 import { publicShell } from "../components/public-shell.js";
 
 export async function renderProfile(page = 1) {
+  if (!Number.isInteger(page) || page < 1 || page > 10000) page = 1;
   const active = await api.active();
-  const [user, history, courses, rules, statistics] = await Promise.all([
+  const [user, historyPage, courses, rules, statistics] = await Promise.all([
     refreshProfile(),
     api.history(page),
     api.courses(),
@@ -93,13 +94,7 @@ export async function renderProfile(page = 1) {
             <h2 class="cv-section-title" id="profile-history-title">История испытаний</h2>
             <div class="cv-cyber-panel">
               <div class="cv-cyber-panel__body cv-table-wrap">
-                ${historyTable({ history })}
-                ${page > 1 || history.length === 20 ? `
-                  <div class="cv-btn-row cv-profile-pager">
-                    ${page > 1 ? `<a class="cv-btn cv-btn--outline" href="#/profile?page=${page - 1}">Назад</a>` : ""}
-                    ${history.length === 20 ? `<a class="cv-btn cv-btn--outline" href="#/profile?page=${page + 1}">Дальше</a>` : ""}
-                  </div>
-                ` : ""}
+                ${historyTable({ ...historyPage, page })}
               </div>
             </div>
           </section>

@@ -16,6 +16,26 @@ const TABS = [
 const EYE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const LOCK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
 
+function mascotVisibilityNote(visible) {
+  return visible
+    ? "Включено · подсказки по запросу"
+    : "Выключено · курс и награды без изменений. Спутник и его пункт меню скрыты.";
+}
+
+export function mascotVisibilityRow(visible) {
+  return `<div class="cv-settings-row">
+    <div>
+      <label class="cv-settings-row__title" for="settings-mascot-visible">Показывать спутника</label>
+      <p id="settings-mascot-note" data-mascot-note>${mascotVisibilityNote(visible)}</p>
+    </div>
+    <span class="cv-switch">
+      <input id="settings-mascot-visible" type="checkbox" aria-describedby="settings-mascot-note"
+        data-mascot-visible ${visible ? "checked" : ""}>
+      <span class="toggle${visible ? " on" : ""}" aria-hidden="true"><span></span></span>
+    </span>
+  </div>`;
+}
+
 export async function renderSettings(tab = "account") {
   const [user, options] = await Promise.all([refreshProfile(), api.registration().catch(() => null)]);
   const minimumLength = options?.minimumPasswordLength ?? 8;
@@ -121,18 +141,7 @@ export async function renderSettings(tab = "account") {
             <section class="cv-settings-panel" data-panel="mascot" ${active === "mascot" ? "" : "hidden"}>
               <h2 class="cv-panel-title">Видимость спутника</h2>
               <p data-error class="cv-shop-notice is-error" role="alert" hidden></p>
-              <div class="cv-settings-row">
-                <div>
-                  <strong class="cv-settings-row__title">Показывать спутника</strong>
-                  <p data-mascot-note>${state.mascotVisible
-                    ? "Включено · подсказки по запросу"
-                    : "Выключено · курс и награды без изменений. Спутник и его пункт меню скрыты."}</p>
-                </div>
-                <label class="cv-switch">
-                  <input type="checkbox" data-mascot-visible ${state.mascotVisible ? "checked" : ""}>
-                  <span class="toggle${state.mascotVisible ? " on" : ""}"><span></span></span>
-                </label>
-              </div>
+              ${mascotVisibilityRow(state.mascotVisible)}
 
               <div class="cv-settings-rule"></div>
 
@@ -310,10 +319,7 @@ export async function renderSettings(tab = "account") {
   visibleBox.onchange = () => {
     setMascotVisible(visibleBox.checked);
     toggle.classList.toggle("on", visibleBox.checked);
-    const note = root.querySelector("[data-mascot-note]");
-    note.textContent = visibleBox.checked
-      ? "Включено · подсказки по запросу"
-      : "Выключено · курс и награды без изменений. Спутник и его пункт меню скрыты.";
+    root.querySelector("[data-mascot-note]").textContent = mascotVisibilityNote(visibleBox.checked);
   };
 
   /* --- Удаление аккаунта -------------------------------------------- */
