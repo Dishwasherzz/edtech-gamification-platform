@@ -5,7 +5,7 @@ import { escapeHtml as e, coinUnit, remainingRank } from "../ui.js";
 import { historyTable } from "../components/history-table.js";
 import { cyberSegmentsBar } from "../components/topic-row.js";
 import { mascotMini } from "../mascot.js";
-import { companionCharacter, fullAsset, skinAsset, skinClass } from "../assets.js";
+import { heroDisplayName, companionCharacter, fullAsset, skinAsset, skinClass } from "../assets.js";
 import { publicShell } from "../components/public-shell.js";
 
 export async function renderProfile(page = 1) {
@@ -39,7 +39,7 @@ export async function renderProfile(page = 1) {
     <div class="cv-showcase cv-profile">
       <header class="cv-showcase__top cv-profile-head">
         <div>
-          <span class="cv-eyebrow">Разряд ${e(user.rank)}${ranks ? ` из ${e(ranks)}` : ""}${user.hero?.name ? ` · ${e(user.hero.name)}` : ""}</span>
+          <span class="cv-eyebrow">Разряд ${e(user.rank)}${ranks ? ` из ${e(ranks)}` : ""}${user.hero ? ` · ${e(heroDisplayName(user.hero))}` : ""}</span>
           <h1 class="cv-page-title">Профиль</h1>
         </div>
         <div class="cv-btn-row">

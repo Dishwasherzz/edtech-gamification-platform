@@ -64,12 +64,15 @@ test("companion follows the equipped skin, except when an attempt supplies its o
 });
 
 test("statistics distinguish an empty account and show first win and repeated mistakes", () => {
-  const total = {attempts: 2, wins: 1, accuracy: 63, errors: 3, correct: 5, averageSeconds: 37};
+  const total = {attempts: 2, wins: 1, winRate: 50, timeouts: 2, accuracy: 63, errors: 3, correct: 5, averageSeconds: 37};
   const stats = {total, lessonXp: 20, firstXp: 150, repeatXp: 0, modes: [{mode:"Boss", totals:total}],
     topics:[{title:"Закон Ома", topicId:"test", totals:total, firstWinAt:2}], recent:[],
     repeated:[{prompt:"I < 2 А", attempts:2}]};
   const html = statisticsPanel(stats);
   assert.match(html, /63%/);
+  assert.match(html, /Доля побед <strong>50%/);
+  assert.match(html, /тайм-аутов 2/);
+  assert.match(html, /Точность ответов/);
   assert.match(html, /I &lt; 2 А/);
   assert.match(html, /37 с/);
   assert.match(html, /<td>2<\/td>/);

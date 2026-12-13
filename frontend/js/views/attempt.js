@@ -97,27 +97,31 @@ export async function renderAttempt(id) {
     if (disposed) return;
     if (data.status !== "Active") {
       // Итог попытки: спутник реагирует на результат — радость или поддержка.
-      const outcome = outcomeEvent();
+      // При отмене до запуска сервер возвращает null, а после запуска без ответов — пустой массив.
+      const cancelled = data.status === "Abandoned" && data.mode === "Crisis" && data.review == null;
+      const outcome = cancelled ? "Подготовка отменена" : outcomeEvent();
       mascot.update({ label: `Спутник · ${outcome}`, character });
       render(main, `
         ${restored ? `<div class="notice info">Попытка восстановлена. Предыдущий ответ учтён.</div>` : ""}
         ${panel({ className: "result", children: `
           <span class="eyebrow">${e(modeName(data.mode))}</span>
-          <h1>${e(statusName(data.status))}</h1>
+          <h1>${cancelled ? "Подготовка отменена" : e(statusName(data.status))}</h1>
           <h2>${e(data.topicTitle)}</h2>
           <div class="pet-slot" data-pet-slot></div>
-          <p class="muted">Верных: ${data.correctAnswers}. Ошибок: ${data.errors}.</p>
-          <p class="muted">${data.finishReason === "TimeExpired" ? "Время истекло." : data.finishReason === "ThreeErrors" ? "Допущены три ошибки." : data.finishReason === "Abandoned" ? "Попытка прекращена." : ""}</p>
+          ${cancelled ? '<p class="muted">Отсчёт не начинался. Результат в статистику не записан.</p>'
+            : `<p class="muted">Верных ответов — ${data.correctAnswers}. Ошибок — ${data.errors}.</p>`}
+          ${data.finishReason === "TimeExpired" ? '<p class="muted">Время истекло.</p>' : ""}
+          ${data.finishReason === "ThreeErrors" ? '<p class="muted">Допущены три ошибки.</p>' : ""}
 
           ${data.reward ? `<div class="reward-grid">
               ${rewardStat({ label: "Опыт", value: `+${data.reward.xp}` })}
               ${rewardStat({ label: "Монеты", value: `+${data.reward.coins}` })}
-              ${rewardStat({ label: "После попытки", value: data.reward.coursePercentAfter == null ? "Нет данных" : `${data.reward.coursePercentAfter}% курса` })}
+              ${data.reward.coursePercentAfter == null ? "" : rewardStat({ label: "После попытки", value: `${data.reward.coursePercentAfter}% курса` })}
             </div>
             <p class="small" style="margin-top:12px">${data.reward.isFirstPass ? "Первая победа по теме" : "Повторная победа"}${data.reward.perfectBonus ? " · Бонус без ошибок" : ""}</p>
             ${data.reward.repeatLimitReached ? '<p class="small">Лимит наград за повторы в этой теме исчерпан.</p>' : ""}
             ${data.reward.newRank ? `<p class="small">Новый разряд: ${data.reward.newRank}.</p>` : ""}`
-            : `<p class="muted">Награды не начислены. Опыт, монеты и ранее пройденные темы сохранены.</p>`}
+            : cancelled ? "" : `<p class="muted">Награды не начислены. Опыт, монеты и ранее пройденные темы сохранены.</p>`}
 
           <div class="actions">
             ${data.nextTopicId ? buttonLink({ href: courseHref("topic", data.nextTopicId), label: "К следующей теме" }) : ""}
@@ -129,18 +133,10 @@ export async function renderAttempt(id) {
           <p data-error class="error" role="alert"></p>
         ` })}
 
-        ${panel({ title: data.mode === "Crisis" ? "Правильная последовательность" : "Разбор ответов", children: `
-          ${(data.review || []).map(item => reviewRow({
-            position: item.position,
-            prompt: item.prompt,
-            isCorrect: item.isCorrect,
-            timedOut: item.timedOut,
-            selectedAnswer: item.selectedAnswer,
-            wrongChoices: item.wrongChoices,
-            correctAnswer: item.correctAnswer,
-            explanation: item.explanation
-          })).join("") || `<p class="muted">Разбор появится после завершения попытки.</p>`}
-        ` })}
+        ${data.review?.length ? panel({
+          title: data.mode === "Crisis" ? "Правильная последовательность" : "Разбор ответов",
+          children: data.review.map(reviewRow).join("")
+        }) : ""}
 `);
       const retry = main.querySelector("[data-retry]");
       const resultSlot = main.querySelector("[data-pet-slot]");
@@ -229,7 +225,7 @@ export async function renderAttempt(id) {
           ${panel({ children: `
             <h2>${trialText(question.prompt)}</h2>
             <div class="answers">${question.options.map(option => answerButton({ option, disabled: pending || sending })).join("")}</div>
-            <p class="feedback" role="status">${e(feedback)}</p>
+            <p class="feedback ${lastCorrect === null ? "" : lastCorrect ? "is-correct" : "is-wrong"}" role="status">${e(feedback)}</p>
             <p class="error" data-error role="alert">${e(errorMessage)}</p>
             ${sending
               ? `<p class="small muted" role="status">Отправка ответа…</p>`
@@ -265,11 +261,13 @@ export async function renderAttempt(id) {
       abandon.onclick = async () => {
         if (busy || disposed) return;
         const answer = await askDialog({
-          title: "Завершить попытку без награды?",
-          body: "<p>Текущее испытание будет прекращено. Опыт, монеты и ранее пройденные темы сохранятся.</p>",
+          title: data.isReady ? "Отменить подготовку?" : "Завершить попытку без награды?",
+          body: data.isReady
+            ? "<p>Отсчёт ещё не начался. Отмена не повлияет на статистику.</p>"
+            : "<p>Текущее испытание будет прекращено. Опыт, монеты и ранее пройденные темы сохранятся.</p>",
           actions: [
-            { label: "Прекратить попытку", value: "abandon", kind: "is-error" },
-            { label: "Продолжить испытание", value: "stay", kind: "outline" }
+            { label: data.isReady ? "Отменить подготовку" : "Прекратить попытку", value: "abandon", kind: "is-error" },
+            { label: data.isReady ? "Вернуться к подготовке" : "Продолжить испытание", value: "stay", kind: "outline" }
           ]
         });
         if (answer !== "abandon" || busy || disposed) return;

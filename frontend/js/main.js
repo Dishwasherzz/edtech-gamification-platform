@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { state, clearSession, refreshProfile, updateHeaderUI, loadMascotPreference } from "./state.js";
+import { showStatus } from "./navigation.js";
 import { handleRoute } from "./router.js";
 import { askDialog } from "./ui.js";
 import { skinFilters } from "./skin-filters.js";
@@ -11,7 +12,7 @@ window.addEventListener("session-expired", () => {
   const wasAuthenticated = state.isAuth;
   clearSession();
   // Истёкшая сессия — отдельный экран. Гостю показываем вход, а не ошибку.
-  if (wasAuthenticated) window.location.hash = "#/session";
+  if (wasAuthenticated) showStatus("session");
 });
 
 async function logout() {

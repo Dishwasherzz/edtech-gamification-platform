@@ -26,6 +26,7 @@ export class ApiError extends Error {
     super(validation || title || `Не удалось выполнить запрос (${status}).`);
     this.status = status;
     this.code = problem.code;
+    this.topicId = problem.topicId;
     this.errors = errors;
   }
 }

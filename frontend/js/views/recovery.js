@@ -1,4 +1,6 @@
-﻿import { api } from "../api.js";
+﻿import { showStatus } from "../navigation.js";
+import { passwordHint, validNewPassword, recoveryHelp } from "../account-ui.js";
+import { api } from "../api.js";
 import { element, errorNotice } from "../ui.js";
 import { bindForm } from "./auth-layout.js";
 import { publicShell, publicAuthHero } from "../components/public-shell.js";
@@ -24,7 +26,8 @@ export async function renderForgot() {
     return publicShell(`<div class="cv-showcase cv-consent-declined"><section class="cv-cyber-panel cv-state-card">
       <div class="cv-cyber-panel__body">
         <h1 class="cv-page-title">Сброс пароля временно недоступен</h1>
-        <p>Отправка писем отключена. Если вы ещё вошли в аккаунт и помните пароль, смените его в настройках профиля. Иначе обратитесь к администратору курса.</p>
+        <p>Отправка писем отключена. ${recoveryHelp(options)}</p>
+        <p>Если помните пароль и уже вошли в аккаунт, его можно сменить в настройках профиля.</p>
         <a class="cv-btn cv-btn--primary" href="#/auth">Вернуться ко входу</a>
       </div></section></div>`, { login: true });
   }
@@ -73,7 +76,7 @@ export async function renderForgot() {
     const email = values.get("email").trim();
     if (!email) throw new Error("Введите электронную почту.");
     await api.forgotPassword(email);
-    window.location.hash = "#/auth/recovery/sent";
+    showStatus("auth/recovery/sent");
   });
 }
 
@@ -133,7 +136,7 @@ export function renderReset(userId, token) {
                     <input id="reset-newPassword" name="newPassword" type="password" autocomplete="new-password" placeholder="Введите пароль" maxlength="128" required>
                     <button class="cv-eye" type="button" data-password-toggle aria-label="Показать символы" aria-pressed="false" aria-controls="reset-newPassword">${EYE_SVG}</button>
                   </div>
-                  <p class="cv-field__hint">От 8 символов, строчная и заглавная буквы, цифра.</p>
+                  <p class="cv-field__hint">${passwordHint()}</p>
                 </div>
                 <div class="cv-submit">
                   <button class="cv-submit__button" type="submit">Сохранить пароль</button>
@@ -150,6 +153,7 @@ export function renderReset(userId, token) {
   bindPasswordToggle(root);
 
   return bindForm(root, async values => {
+    if (!validNewPassword(values.get("newPassword"))) throw new Error(passwordHint());
     try {
       await api.resetPassword(userId, token, values.get("newPassword"));
     } catch (error) {
@@ -159,7 +163,7 @@ export function renderReset(userId, token) {
       }
       throw error;
     }
-    window.location.hash = "#/auth/reset/done";
+    showStatus("auth/reset/done");
   });
 }
 

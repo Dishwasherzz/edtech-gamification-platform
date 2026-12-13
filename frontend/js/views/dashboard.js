@@ -1,5 +1,5 @@
 import { courseHref } from "../course-links.js";
-﻿import { publicHome, publicShell } from "../components/public-shell.js";
+import { publicHome, publicShell } from "../components/public-shell.js";
 import { coinUnit, remainingRank } from "../ui.js";
 import { api } from "../api.js";
 import { state, refreshProfile } from "../state.js";
@@ -16,11 +16,11 @@ async function renderGuestHome() {
 }
 
 // Гость открыл личный раздел: главная страница под затемнением и входом.
-export async function renderGuestGate() {
+export async function renderGuestGate(next) {
   const view = await renderGuestHome();
   view.append(element(`
-    <div class="modal-layer cv-modal-layer">
-      <section class="cv-cyber-panel cv-guest-modal" role="dialog" aria-modal="true" aria-labelledby="guest-gate-title">
+    <dialog class="cv-dialog" data-guest-gate aria-labelledby="guest-gate-title">
+      <section class="cv-cyber-panel cv-guest-modal">
         <div class="cv-cyber-panel__body">
           <div class="cv-panel-head">
             <span class="cv-tag cv-tag--pink">Требуется вход</span>
@@ -28,14 +28,15 @@ export async function renderGuestGate() {
           <h2 class="cv-panel-title" id="guest-gate-title">Войдите, чтобы начать курс</h2>
           <p class="cv-page-lead">Лекции, испытания и личный прогресс доступны после входа. Пример уровня можно посмотреть без аккаунта.</p>
           <div class="cv-btn-row">
-            <a class="cv-btn cv-btn--primary" href="#/auth">Войти</a>
+            <a class="cv-btn cv-btn--primary" autofocus href="#/auth?next=${e(encodeURIComponent(next))}">Войти</a>
             <a class="cv-btn cv-btn--outline" href="#/auth/register">Регистрация</a>
             <a class="cv-inline-link" href="#/demo">Остаться в демо</a>
           </div>
         </div>
       </section>
-    </div>
+    </dialog>
   `));
+  view.querySelector("[data-guest-gate]").oncancel = () => { window.location.hash = "#/"; };
   return view;
 }
 

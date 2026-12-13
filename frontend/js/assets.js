@@ -18,6 +18,11 @@ const HERO_FACES = {
 };
 
 // Ключ героя → персонаж: у «Фаза» мужской, у «Ампера» женский.
+const HERO_DISPLAY_NAMES = { phase: "Алекс", ampere: "Мира" };
+export function heroDisplayName(hero) {
+  return HERO_DISPLAY_NAMES[hero?.key] ?? hero?.name ?? "не выбран";
+}
+
 const HERO_CHARACTER = { phase: "male", ampere: "female" };
 
 // Кадры персонажа по состоянию и полные ракурсы. Имена совпадают

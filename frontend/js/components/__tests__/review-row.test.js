@@ -72,5 +72,13 @@ test("reviewRow escapes HTML", () => {
   assert.ok(html.includes("&lt;i&gt;"));
 });
 
-
-
+test("single incorrect answer is not repeated and unvisited steps are distinct", () => {
+  const item = { position: 2, prompt: "Вопрос", correctAnswer: "B", explanation: "Решение" };
+  const incorrect = reviewRow({ ...item, selectedAnswer: "A", wrongChoices: ["A"] });
+  assert.match(incorrect, /Неверно/);
+  assert.match(incorrect, /Твой ответ: A/);
+  assert.doesNotMatch(incorrect, /Ошибочные действия/);
+  assert.match(reviewRow(item), /Шаг не начат/);
+  assert.match(reviewRow({ ...item, timedOut: true }), /Время истекло/);
+  assert.match(reviewRow({ ...item, isCorrect: true, selectedAnswer: "B", wrongChoices: ["A"] }), /Ошибочные действия: A/);
+});

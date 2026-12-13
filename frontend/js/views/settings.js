@@ -1,15 +1,11 @@
-﻿import { api } from "../api.js";
+﻿import { showStatus } from "../navigation.js";
+import { api } from "../api.js";
 import { state, clearSession, refreshProfile, setMascotVisible } from "../state.js";
 import { escapeHtml as e, askDialog } from "../ui.js";
 import { publicShell } from "../components/public-shell.js";
+import { passwordHint, validNewPassword, recoveryHelp } from "../account-ui.js";
+import { heroDisplayName } from "../assets.js";
 
-// Правила Identity на сервере: длина от 8 символов, строчная и заглавная буквы, цифра.
-const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[\S]{8,128}$/;
-const HERO_DISPLAY_NAMES = { phase: "Алекс", ampere: "Мира" };
-function heroDisplayName(hero) {
-  if (!hero) return "не выбран";
-  return HERO_DISPLAY_NAMES[hero.key] ?? hero.name ?? "не выбран";
-}
 const TABS = [
   { key: "account", label: "Аккаунт" },
   { key: "password", label: "Пароль" },
@@ -21,7 +17,8 @@ const EYE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-
 const LOCK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
 
 export async function renderSettings(tab = "account") {
-  const user = await refreshProfile();
+  const [user, options] = await Promise.all([refreshProfile(), api.registration().catch(() => null)]);
+  const minimumLength = options?.minimumPasswordLength ?? 8;
   const active = TABS.some(item => item.key === tab) ? tab : "account";
 
   const root = publicShell(`
@@ -67,7 +64,9 @@ export async function renderSettings(tab = "account") {
                     <input id="settings-email" name="email" type="email" value="${e(user.email ?? "")}" readonly>
                     <span class="cv-field__lock" title="Только для чтения" aria-hidden="true">${LOCK_SVG}</span>
                   </div>
-                  <span class="cv-field__hint">Только для чтения · используется для входа и восстановления</span>
+                  <span class="cv-field__hint">Адрес используется для входа. ${options?.passwordRecoveryAvailable
+                    ? "На него можно получить ссылку для сброса пароля."
+                    : options?.passwordRecoveryAvailable === false ? recoveryHelp(options) : ""}</span>
                 </div>
               </div>
               <div class="cv-btn-row">
@@ -110,7 +109,7 @@ export async function renderSettings(tab = "account") {
                     <input id="settings-newPassword" name="newPassword" type="password" maxlength="128" autocomplete="new-password" required>
                     <button type="button" class="cv-eye" data-reveal aria-label="Показать символы" aria-pressed="false" aria-controls="settings-newPassword">${EYE_SVG}</button>
                   </div>
-                  <span class="cv-field__hint">От 8 символов, строчная и заглавная буквы, цифра.</span>
+                  <span class="cv-field__hint" data-hint="newPassword">${passwordHint(minimumLength)}</span>
                 </div>
               </div>
               <div class="cv-btn-row">
@@ -272,20 +271,23 @@ export async function renderSettings(tab = "account") {
     const status = form.querySelector("[data-status]");
     const error = form.querySelector("[data-error]");
     const hint = form.querySelector("[data-hint='currentPassword']");
+    const newHint = form.querySelector("[data-hint='newPassword']");
+    newHint.textContent = passwordHint(minimumLength);
+    newHint.classList.remove("is-error");
     error.hidden = true;
     status.textContent = "";
     hint.textContent = "";
     hint.classList.remove("is-error");
 
     if (!current) { hint.textContent = "Введите текущий пароль."; hint.classList.add("is-error"); return; }
-    if (!PASSWORD_RULE.test(next)) {
-      hint.textContent = "Новый пароль: от 8 символов, строчная и заглавная буквы, цифра.";
-      hint.classList.add("is-error");
+    if (!validNewPassword(next, minimumLength)) {
+      newHint.classList.add("is-error");
+      form.querySelector("[name=newPassword]").focus();
       return;
     }
     if (current === next) {
-      hint.textContent = "Новый пароль должен отличаться от текущего.";
-      hint.classList.add("is-error");
+      newHint.textContent = "Новый пароль должен отличаться от текущего.";
+      newHint.classList.add("is-error");
       return;
     }
 
@@ -362,7 +364,7 @@ export async function renderSettings(tab = "account") {
       await api.deleteAccount(passwordInput.value);
       closeDeletion();
       clearSession();
-      window.location.hash = "#/account/deleted";
+      showStatus("account/deleted");
     } catch (problem) {
       passwordInput.value = "";
       feedback(problem.status === 429

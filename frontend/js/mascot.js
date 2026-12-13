@@ -207,7 +207,7 @@ export function mascotPanel({ label = "Готов к занятию", message = 
   return root;
 }
 
-// Компактная строка спутника: портрет, подпись и ссылка «Открыть».
+// Компактная строка спутника: портрет, подпись и ссылка на настройки.
 export function mascotMini({ label = "Спутник", character = DEFAULT_CHARACTER, mood = null, skin,
   href = "#/settings?tab=mascot" } = {}) {
   let currentCharacter = character;
@@ -218,7 +218,7 @@ export function mascotMini({ label = "Спутник", character = DEFAULT_CHARA
   render(root, `
     ${portrait(currentCharacter, currentMood, "Спутник", 32, 36, skin)}
     <span data-label>${e(label)}</span>
-    <a class="link action-link" href="${e(href)}">Открыть</a>`);
+    <a class="link action-link" href="${e(href)}">Настройки</a>`);
 
   const sprite = root.querySelector("[data-sprite]");
   root.update = next => {

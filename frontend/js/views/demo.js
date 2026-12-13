@@ -1,3 +1,4 @@
+import { companionCharacter, moodAsset, skinClass } from "../assets.js";
 import { state } from "../state.js";
 import { escapeHtml as e } from "../ui.js";
 import { publicShell } from "../components/public-shell.js";
@@ -22,13 +23,15 @@ const DEMO = {
 
 export function renderDemo() {
   const guest = !state.isAuth;
+  const character = companionCharacter(state.user);
+  const portrait = guest ? "/assets/public-design/mascot-thinking.png" : moodAsset(character, "focus");
   const segments = Array.from({ length: 10 }, (_, index) => `<i data-hp-seg="${index}"></i>`).join("");
 
   const root = publicShell(`
     <div class="cv-showcase cv-demo">
       <div class="cv-showcase__top">
         <a class="cv-back" href="#/">← На главную</a>
-        <p class="cv-eyebrow">Пример уровня · без входа и наград</p>
+        <p class="cv-eyebrow">Пример уровня · ${guest ? "без входа и наград" : "без сохранения результата и наград"}</p>
         <h1 class="cv-page-title" id="demo-title">Постоянный ток: <span>${e(DEMO.title)}</span></h1>
         <p class="cv-page-lead">Вычислите силу тока в цепи и посмотрите, как ответ влияет на щит босса в боевом испытании.</p>
       </div>
@@ -43,7 +46,7 @@ export function renderDemo() {
             <h2 class="cv-panel-title" id="demo-task-title">${e(DEMO.title)}</h2>
 
             <div class="cv-demo__scene" aria-label="Пример цепи: напряжение 12 вольт и сопротивление 6 ом">
-              <img class="cv-demo__mascot" src="/assets/public-design/mascot-thinking.png" alt="Персонаж курса размышляет над схемой" width="200" height="288">
+              <img class="cv-demo__mascot ${guest ? "" : skinClass(state.user?.characterSkin)}" src="${e(portrait)}" alt="Спутник" width="200" height="288">
               <div class="cv-demo__circuit">
                 <dl class="cv-circuit-values">
                   ${DEMO.values.map(item => `
@@ -127,6 +130,11 @@ export function renderDemo() {
   const reveal = root.querySelector("[data-reveal]");
   const reset = root.querySelector("[data-reset]");
 
+  const mascot = root.querySelector(".cv-demo__mascot");
+  function setMood(mood) {
+    if (!guest) mascot.src = moodAsset(character, mood);
+  }
+
   let answered = false;
   let mistakes = 0;
 
@@ -143,6 +151,7 @@ export function renderDemo() {
     if (answered) return;
     const correct = Boolean(selected?.correct);
 
+    setMood(correct ? "joy" : selected ? "surprise" : "support");
     if (selected && !correct) {
       const button = root.querySelector(`[data-option="${CSS.escape(selected.key)}"]`);
       if (button && !button.disabled) {
@@ -199,6 +208,7 @@ export function renderDemo() {
   }
 
   function resetDemo() {
+    setMood("focus");
     answered = false;
     mistakes = 0;
     root.querySelectorAll("[data-option]").forEach(button => {

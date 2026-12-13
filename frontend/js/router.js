@@ -1,10 +1,11 @@
+import { allowRoute, loginDestination } from "./navigation.js";
 import { resolveCourseRoute } from "./course-links.js";
 import { renderDashboard, renderGuestGate } from "./views/dashboard.js";
 import { renderProfile } from "./views/profile.js";
 import { renderAuth } from "./views/auth.js";
 import { renderRegister } from "./views/register.js";
 import { renderSettings, renderAccountDeleted } from "./views/settings.js";
-import { renderTopic, renderLesson, renderAssessmentBrief, renderAssessmentSelect } from "./views/theory.js";
+import { renderTopic, renderLockedTopic, renderLesson, renderAssessmentBrief, renderAssessmentSelect } from "./views/theory.js";
 import { renderAttempt } from "./views/attempt.js";
 import { renderInstructions } from "./views/instructions.js";
 import { renderTopics } from "./views/topics.js";
@@ -110,12 +111,16 @@ export async function handleRoute() {
   const currentVersion = ++version;
   const url = new URL((window.location.hash || "#/").slice(1), window.location.origin);
   const { parts, redirect } = resolveCourseRoute(url.pathname.split("/").filter(Boolean));
+  if (!allowRoute(parts)) {
+    window.history.replaceState(window.history.state, "", state.isAuth ? "#/" : "#/auth");
+    return handleRoute();
+  }
   if (redirect) {
     // Старая закладка открывается без повторного hashchange и лишнего шага «Назад».
     window.history.replaceState(window.history.state, "", redirect + url.search + url.hash);
   }
   const root = parts[0] ?? "";
-  const accountDeleted = root === "account" && parts[1] === "deleted";
+  const accountDeleted = parts.join("/") === "account/deleted";
   const isUnknownRoot = !KNOWN_ROOTS.has(root);
   const isCharacter = state.isAuth && root === "character";
   const isTheoryLesson = state.isAuth && (root === "lesson" || (root === "topic" && parts[1]) || root === "attempt");
@@ -153,31 +158,35 @@ export async function handleRoute() {
   try {
     let view;
     if (isUnknownRoot) view = renderNotFound();
-    else if (root === "account" && parts[1] === "deleted") view = renderAccountDeleted();
+    else if (accountDeleted) view = renderAccountDeleted();
     else if (!state.isAuth && !PUBLIC_ROOTS.has(root)) {
       // Гость открыл личный раздел: главная под затемнением и предложением войти.
-      view = await renderGuestGate();
+      view = await renderGuestGate(window.location.hash);
     }
     else if (!parts.length) view = await renderDashboard();
     else if (root === "auth" && parts[1] === "register") view = await renderRegister();
     else if (root === "auth" && parts[1] === "forgot") view = await renderForgot();
-    else if (root === "auth" && parts[1] === "recovery" && parts[2] === "sent") view = renderRecoverySent();
-    else if (root === "auth" && parts[1] === "reset" && parts[2] === "done") view = renderResetDone();
+    else if (parts.join("/") === "auth/recovery/sent") view = renderRecoverySent();
+    else if (parts.join("/") === "auth/reset/done") view = renderResetDone();
     else if (root === "auth" && parts[1] === "reset" && parts[2] === "invalid") view = renderResetInvalid();
     else if (root === "auth" && parts[1] === "reset") {
       view = renderReset(url.searchParams.get("userId"), url.searchParams.get("token"));
     }
-    else if (root === "auth") view = renderAuth();
+    else if (root === "auth") view = renderAuth(loginDestination(url.searchParams.get("next")));
     else if (root === "settings") view = await renderSettings(url.searchParams.get("tab") ?? "account");
     else if (root === "profile") view = await renderProfile(Math.max(1, Number(url.searchParams.get("page")) || 1));
-    else if (root === "topic" && parts[1] && parts[2] === "assessment" && parts.length === 4) {
-      view = await renderAssessmentBrief(parts[1], parts[3]);
+    else if ((root === "topic" || root === "lesson") && parts[1]) {
+      try {
+        if (root === "lesson") view = await renderLesson(parts[1]);
+        else if (parts.length === 2) view = await renderTopic(parts[1]);
+        else if (parts[2] === "assessment" && parts.length === 3) view = await renderAssessmentSelect(parts[1]);
+        else if (parts[2] === "assessment" && parts.length === 4) view = await renderAssessmentBrief(parts[1], parts[3]);
+        else view = renderNotFound();
+      } catch (error) {
+        if (error.code !== "TopicLocked") throw error;
+        view = await renderLockedTopic(error.topicId ?? (root === "topic" ? parts[1] : null));
+      }
     }
-    else if (root === "topic" && parts.length === 3 && parts[2] === "assessment") {
-      view = await renderAssessmentSelect(parts[1]);
-    }
-    else if (root === "topic" && parts.length === 2) view = await renderTopic(parts[1]);
-    else if (root === "lesson" && parts[1]) view = await renderLesson(parts[1]);
     else if (root === "attempt" && parts[1]) view = await renderAttempt(parts[1]);
     else if (root === "instructions") view = await renderInstructions();
     else if (root === "topics") view = await renderTopics();
@@ -187,7 +196,7 @@ export async function handleRoute() {
     else if (root === "shop") view = await renderShop(url.searchParams.get("tab") ?? "shop");
     else if (root === "completion") view = await renderCompletion(parts[1] ?? null);
     else if (root === "demo") view = renderDemo();
-    else if (root === "session") view = renderSessionExpired();
+    else if (parts.join("/") === "session") view = renderSessionExpired();
     else {
       document.body.classList.add("is-public-design");
       document.querySelector(".app-body")?.classList.add("is-public");
@@ -202,6 +211,7 @@ export async function handleRoute() {
       view.dispose = () => trial.dispose?.();
     }
     app.replaceChildren(view); dispose = () => view.dispose?.();
+    view.querySelector("dialog[data-guest-gate]")?.showModal();
     markActiveNav(window.location.hash || "#/");
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;

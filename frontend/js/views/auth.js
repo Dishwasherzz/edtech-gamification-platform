@@ -4,7 +4,7 @@ import { errorNotice } from "../ui.js";
 import { bindForm } from "./auth-layout.js";
 import { publicShell, publicAuthHero } from "../components/public-shell.js";
 
-export function renderAuth() {
+export function renderAuth(next = "#/") {
   const root = publicShell(`
     <div class="cv-main">
       ${publicAuthHero({ title: "Вход", id: "login-title", illustration: "mascots-studying.png", width: 684, height: 617,
@@ -61,6 +61,6 @@ export function renderAuth() {
     if (!password) throw new Error("Введите пароль.");
     await api.login(email, password);
     await refreshProfile();
-    window.location.hash = "#/";
+    window.location.hash = next;
   });
 }

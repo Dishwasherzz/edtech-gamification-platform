@@ -1,3 +1,4 @@
+import { heroDisplayName } from "../assets.js";
 import { api } from "../api.js";
 import { refreshProfile } from "../state.js";
 import { escapeHtml as e, render } from "../ui.js";
@@ -6,13 +7,11 @@ import { publicShell } from "../components/public-shell.js";
 
 const HERO_META = {
   phase: {
-    name: "Алекс",
     role: "Технический наставник",
     quote: "«Разберёмся в электротехнике вместе!»",
     image: "/assets/character-select/alex.png"
   },
   ampere: {
-    name: "Мира",
     role: "Технический наставник",
     quote: "«Сложные вещи могут быть простыми!»",
     image: "/assets/character-select/mira.png"
@@ -20,7 +19,7 @@ const HERO_META = {
 };
 
 function getHeroMeta(hero) {
-  if (HERO_META[hero.key]) return HERO_META[hero.key];
+  if (HERO_META[hero.key]) return { ...HERO_META[hero.key], name: heroDisplayName(hero) };
   const isFemale = hero.key.includes("ampere") || hero.key.includes("female");
   return {
     name: hero.name ?? (isFemale ? "Мира" : "Алекс"),

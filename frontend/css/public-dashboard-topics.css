@@ -824,6 +824,13 @@
   .public-design .cv-shop-tabs {
     display: grid;
     width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .public-design .cv-shop-tabs .cv-tabs__item {
+    min-width: 0;
+    padding: 0 4px;
+    font-size: clamp(13px, 4vw, 15px);
   }
 
   .public-design .cv-profile-head,
@@ -1091,23 +1098,27 @@
 }
 
 @media (max-width: 960px) {
+  .public-design .cv-settings-grid > * {
+    min-width: 0;
+  }
+
   .public-design .cv-settings-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
   .public-design .cv-settings-nav {
     flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 8px;
-    scrollbar-width: thin;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px;
   }
 
   .public-design .cv-settings-nav__item {
     width: auto;
-    flex: none;
-    white-space: nowrap;
+    max-width: 100%;
+    padding: 4px 10px;
+    white-space: normal;
     border-left: 0;
     border-bottom: 2px solid transparent;
   }
@@ -1341,6 +1352,27 @@
   margin: 16px 0;
 }
 
+.public-design .cv-theory .cv-btn {
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+.public-design .cv-theory .cv-state-card__body .cv-btn-row { margin-top: 20px; }
+
+.public-design [data-quick-actions]:empty {
+  display: none;
+}
+
+.public-design .cv-lesson-body .math-inline {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow-x: auto;
+  padding-block: 0.18em;
+  scrollbar-width: thin;
+}
+
 .public-design .cv-lesson-body .math-display,
 .public-design .cv-lesson-body .katex-display {
   overflow-x: auto;
@@ -1350,7 +1382,7 @@
 
 @media (max-width: 1060px) {
   .public-design .cv-theory-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 }
@@ -1397,24 +1429,18 @@
   color: var(--text-soft);
 }
 
-.public-design .cv-modal-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgb(8 8 14 / 0.84);
-  backdrop-filter: blur(6px);
+.public-design .cv-consent-doc ul {
+  padding-left: 1.25em;
+  list-style: disc;
 }
 
-.public-design .cv-guest-modal {
-  width: 100%;
-  max-width: 540px;
+.public-design .cv-consent-doc li + li {
+  margin-top: 6px;
 }
 
 .public-design .cv-guest-modal .cv-cyber-panel__body {
+  overflow-y: auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;

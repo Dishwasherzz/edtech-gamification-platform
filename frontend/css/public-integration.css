@@ -11,7 +11,57 @@ body.is-public-design .app-body.is-public .content,
 body.is-public-design .app-body .content { max-width: none; width: 100%; padding: 0; margin: 0; min-width: 0; }
 body.is-public-design #app { max-width: none; width: 100%; min-width: 0; }
 body.is-public-design #global-error:empty { display: none; }
-.public-design { line-height: 1.5; isolation: isolate; }
+.public-design {
+  line-height: 1.5;
+  isolation: isolate;
+  /* Общие компоненты форм, испытаний и разбора используют палитру сайта. */
+  --bg-surface: var(--surface);
+  --bg-raised: var(--input);
+  --bg-sunken: #20233a;
+  --surface-2: var(--bg-raised);
+  --surface-3: var(--bg-sunken);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-soft);
+  --text-tertiary: var(--text-muted);
+  --ink: var(--text);
+  --ink-muted: var(--text-soft);
+  --ink-subtle: var(--text-muted);
+  --border-solid: var(--line);
+  --border-strong: #424a69;
+  --border-dashed: #4a5578;
+  --line-strong: var(--border-strong);
+  --accent-blue: var(--blue);
+  --accent-pink: var(--pink);
+  --accent-outline: #62779e;
+}
+
+.public-design .notice,
+.public-design .feedback {
+  --signal: #60baff;
+  --tint: #131e35;
+  color: var(--text-soft);
+  background: linear-gradient(105deg, var(--tint), var(--surface));
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--signal);
+  border-radius: 4px;
+  line-height: 1.55;
+}
+.public-design .notice h3 { color: var(--signal); }
+.public-design .notice.error,
+.public-design .feedback.is-wrong {
+  --signal: #ff799b;
+  --tint: #2a1426;
+}
+.public-design .notice.success,
+.public-design .feedback.is-correct {
+  --signal: #61e6d0;
+  --tint: #102629;
+}
+.public-design .notice .button,
+.public-design .notice .cv-btn { align-self: flex-start; }
+.public-design .notice + .notice { margin-top: 16px; }
+.public-design .button.outline:not(:disabled):not(.is-disabled):hover { background: #70c4ff; }
+.public-design .button.outline:not(:disabled):not(.is-disabled):hover .button-edge { background: #182b47; }
 .public-design p { max-width: none; }
 .public-design h2, .public-design h3 { line-height: 1.25; }
 .public-design a { text-decoration: underline; }
@@ -162,14 +212,6 @@ body.is-public-design #global-error:empty { display: none; }
 }
 
 /* Модальные окна и мобильное меню */
-.public-design .cv-modal-layer {
-  animation: scrim-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.public-design .cv-guest-modal {
-  animation: modal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
-}
-
 dialog.cv-dialog {
   width: min(560px, calc(100vw - 32px));
   max-width: 560px;
