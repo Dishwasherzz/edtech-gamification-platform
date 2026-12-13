@@ -24,8 +24,12 @@ public static class GameEndpoints
             Results.Ok(await game.AbandonAsync(attemptId, user.GetUserId(), token))).Produces<AttemptResponse>();
         group.MapGet("/me/attempts/active", async (ClaimsPrincipal user, GameService game, CancellationToken token) =>
             Results.Ok(await game.ActiveAsync(user.GetUserId(), token))).Produces<AttemptResponse>();
-        group.MapGet("/me/attempts", async (ClaimsPrincipal user, GameService game, CancellationToken token, int page = 1) =>
-            Results.Ok(await game.HistoryAsync(user.GetUserId(), page, token))).Produces<List<HistoryResponse>>();
+        group.MapGet("/me/attempts", async (ClaimsPrincipal user, GameService game, HttpResponse response, CancellationToken token, int page = 1) =>
+        {
+            var history = await game.HistoryAsync(user.GetUserId(), page, token);
+            response.Headers["X-Has-Next-Page"] = history.HasNextPage ? "true" : "false";
+            return Results.Ok(history.Items);
+        }).Produces<List<HistoryResponse>>();
         group.MapGet("/instructions", (IOptions<GameOptions> options) => Results.Ok(new
         {
             lessonXp = options.Value.LessonXp, firstWinXp = options.Value.FirstWinXp, firstWinCoins = options.Value.FirstWinCoins,

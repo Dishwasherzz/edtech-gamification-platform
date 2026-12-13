@@ -216,19 +216,25 @@ public sealed class GameService(AppDbContext database, ProgressService progress,
         return await ViewAsync(attempt, null, token);
     }, token);
 
-    public async Task<List<HistoryResponse>> HistoryAsync(Guid userId, int page, CancellationToken token)
+    public async Task<(List<HistoryResponse> Items, bool HasNextPage)> HistoryAsync(Guid userId, int page, CancellationToken token)
     {
-        if (page is < 1 or > 10000) throw new GameRuleException(400, "InvalidPage", "Недопустимый номер страницы.");
+        const int pageSize = 20;
+        const int maxPage = 10000;
+        if (page is < 1 or > maxPage) throw new GameRuleException(400, "InvalidPage", "Недопустимый номер страницы.");
         var now = GameTime.Now(clock);
         if (await database.Attempts.AnyAsync(a => a.UserId == userId && a.Status == AttemptStatus.Active && a.ExpiresAt <= now, token))
             await ActiveAsync(userId, token);
-        return await database.Attempts.AsNoTracking().Where(attempt => attempt.UserId == userId && attempt.BegunAt != null)
-            .OrderByDescending(attempt => attempt.BegunAt).ThenByDescending(attempt => attempt.Id).Skip((page - 1) * 20).Take(20)
+        var items = await database.Attempts.AsNoTracking().Where(attempt => attempt.UserId == userId && attempt.BegunAt != null)
+            .OrderByDescending(attempt => attempt.BegunAt).ThenByDescending(attempt => attempt.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize + 1)
             .Select(attempt => new HistoryResponse(attempt.Id, attempt.TopicId, attempt.Topic.Title, attempt.AssessmentVersion.Assessment.Mode,
                 attempt.Status, attempt.BegunAt!.Value, attempt.FinishedAt, attempt.CorrectAnswers, attempt.ErrorCount,
                 database.RewardGrants.Where(reward => reward.AttemptId == attempt.Id).Select(reward => reward.XpAmount).FirstOrDefault(),
                 database.RewardGrants.Where(reward => reward.AttemptId == attempt.Id).Select(reward => reward.CoinsAmount).FirstOrDefault()))
             .ToListAsync(token);
+        var hasMore = items.Count > pageSize;
+        if (hasMore) items.RemoveAt(pageSize);
+        return (items, hasMore && page < maxPage);
     }
 
     private async Task<Attempt> LoadAsync(Guid id, Guid userId, CancellationToken token) => await database.Attempts

@@ -278,6 +278,47 @@ public sealed class GameTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task HistoryAdvertisesOnlyPagesWithMoreStartedAttemptsForThisStudent()
+    {
+        using var client = await Ready();
+        using var other = await Ready();
+        var student = (await client.GetFromJsonAsync<ProfileResponse>("/api/me"))!;
+        // Neither the student's QTE preparation nor another student's boss fight belongs in this history.
+        await SendStart(client, DemoGameContent.CrisisId());
+        var boss = await SendStart(other, DemoGameContent.BossId());
+        await using var db = fixture.CreateDatabase();
+        var versionId = await db.Attempts.Where(a => a.Id == boss.Id).Select(a => a.AssessmentVersionId).SingleAsync();
+        var now = fixture.Clock.GetUtcNow();
+        var attempts = Enumerable.Range(0, 41).Select(index =>
+        {
+            var start = now.AddMinutes(index - 41);
+            return new Attempt
+            {
+                UserId = student.UserId, TopicId = boss.TopicId, AssessmentId = boss.AssessmentId,
+                AssessmentVersionId = versionId, QuestionCount = boss.QuestionCount, Status = AttemptStatus.Abandoned,
+                StartedAt = start, BegunAt = start, FinishedAt = start.AddSeconds(5)
+            };
+        }).ToArray();
+
+        var inserted = 0;
+        foreach (var count in new[] { 0, 19, 20, 21, 40, 41 })
+        {
+            db.Attempts.AddRange(attempts[inserted..count]);
+            await db.SaveChangesAsync();
+            inserted = count;
+            for (var page = 1; page <= count / 20 + 1; page++)
+            {
+                using var response = await client.GetAsync($"/api/me/attempts?page={page}");
+                response.EnsureSuccessStatusCode();
+                Assert.Equal(count > page * 20 ? "true" : "false", Assert.Single(response.Headers.GetValues("X-Has-Next-Page")));
+                var rows = (await response.Content.ReadFromJsonAsync<List<HistoryResponse>>(Json))!;
+                var expected = attempts.Take(count).Reverse().Skip((page - 1) * 20).Take(20);
+                Assert.Equal(expected.Select(a => a.Id), rows.Select(row => row.Id));
+            }
+        }
+    }
+
+    [Fact]
     public async Task HistoryUsesActualStartAndRefreshesExpiredAttemptsWithoutWorker()
     {
         using var client = await Ready();
